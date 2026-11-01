@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cache } from "react";
 import HtmlGameFrame from "./HtmlGameFrame";
+import GameShell from "./GameShell";
 
 /**
  * Server-side loader for the self-contained HTML assessments.
@@ -16,6 +17,30 @@ import HtmlGameFrame from "./HtmlGameFrame";
  */
 
 const ASSESSMENT_ROOT = "src/games/html-assessments";
+
+// The native arena and first-party frames read the same palette definitions.
+const ARENA_THEME = readFileSync(join(process.cwd(), "src/games/shell/game-theme.css"), "utf8");
+const FRAME_STYLE = `<style>${ARENA_THEME}
+@font-face { font-family: Parkinsans; src: url('/fonts/Parkinsans-VariableFont_wght.ttf') format('truetype'); font-display: swap; }
+.game-environment, .game-environment.dark, .dark .game-environment {
+  --bg-page: var(--background); --bg-card: var(--card); --bg-subtle: var(--game-panel);
+  --border-light: var(--border); --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground); --text-muted: var(--muted-foreground);
+  --primary-fg: var(--primary-foreground); --timer-bg: var(--game-panel);
+  --timer-border: var(--border); --timer-text: var(--foreground);
+  --dot-bg: var(--game-panel); --dot-active: var(--primary);
+  --muted: var(--muted-foreground);
+  --bg: var(--background); --ink: var(--foreground); --line: var(--border);
+  --brand: var(--primary); --brand2: var(--primary); --brand-ink: var(--primary-foreground);
+  --soft: var(--accent); --good: var(--success); --bad: var(--danger);
+  --goodbg: color-mix(in srgb, var(--success) 10%, var(--card));
+  --badbg: color-mix(in srgb, var(--danger) 10%, var(--card));
+  --topbg: var(--card); --topbg2: var(--game-panel); --topink: var(--foreground);
+  --topsub: var(--muted-foreground); --statsbg: var(--card); --statsline: var(--border); --track: var(--game-panel);
+}
+body.game-environment { font-family: Parkinsans, system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+.game-environment :where(.btn, .opt, .sectionbtn) { min-height: 44px; border-radius: 12px; }
+</style>`;
 
 /** Prevents an inlined script from terminating its own <script> block. */
 function escapeInlineScript(script: string): string {
@@ -45,9 +70,11 @@ const THEME_BRIDGE = `
     function apply(theme) {
       var t = theme === "dark" ? "dark" : "light";
       document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add("game-environment");
       document.documentElement.style.colorScheme = t;
       document.documentElement.classList.toggle("dark", t === "dark");
       if (document.body) {
+        document.body.classList.add("game-environment");
         document.body.classList.toggle("dark", t === "dark");
         document.body.style.colorScheme = t;
       }
@@ -94,16 +121,17 @@ const readAssessment = cache((folder: string, scriptFile: string) => {
       new RegExp(`<script\\s+src=["']${scriptFile}["']\\s*(?:defer\\s*)?></script>`),
       `<script>${escapeInlineScript(script)}</script>`
     )
-    .replace("</head>", `${THEME_BRIDGE}</head>`);
+    .replace("</head>", `${FRAME_STYLE}${THEME_BRIDGE}</head>`);
 });
 
 /** Single-file assessments (no sibling script to inline). */
 const readSingleFile = cache((relativePath: string) => {
   const html = readFileSync(join(process.cwd(), ASSESSMENT_ROOT, relativePath), "utf8");
-  return html.replace("</head>", `${THEME_BRIDGE}</head>`);
+  return html.replace("</head>", `${FRAME_STYLE}${THEME_BRIDGE}</head>`);
 });
 
 export interface HtmlGameProps {
+  slug: string;
   /** Folder under src/games/html-assessments, or a path for single-file rounds. */
   folder: string;
   /** Sibling script to inline. Omit for single-file assessments. */
@@ -112,12 +140,12 @@ export interface HtmlGameProps {
   allow?: string;
 }
 
-export default function HtmlGame({ folder, scriptFile, title, allow }: HtmlGameProps) {
+export default function HtmlGame({ slug, folder, scriptFile, title, allow }: HtmlGameProps) {
   const srcDoc = scriptFile ? readAssessment(folder, scriptFile) : readSingleFile(folder);
 
   return (
-    <div className="min-h-screen bg-background pt-16 sm:pt-20 lg:pt-24">
+    <GameShell slug={slug} title={title} wide>
       <HtmlGameFrame srcDoc={srcDoc} title={title} allow={allow} />
-    </div>
+    </GameShell>
   );
 }

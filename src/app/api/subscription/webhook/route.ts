@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { users, subscriptions } from "@/lib/schema";
+import { users, subscriptions, payments } from "@/lib/schema";
 import { eq } from "drizzle-orm";
 import { createHmac } from "crypto";
 import { NextResponse } from "next/server";
@@ -59,15 +59,20 @@ async function handleEvent(
   eventType: string,
   subscriptionId: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _event: any
+  event: any
 ): Promise<NextResponse> {
   switch (eventType) {
     case "subscription.activated":
     case "subscription.charged":
-    case "payment.captured": {
+    case "payment.captured":
+    case "payment.refunded": {
       // Look up plan type from subscriptions table to calculate correct expiry
       const [sub] = await db
-        .select()
+        .select({
+          id: subscriptions.id,
+          userId: subscriptions.userId,
+          planType: subscriptions.planType,
+        })
         .from(subscriptions)
         .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId))
         .limit(1);
@@ -76,17 +81,72 @@ async function handleEvent(
         PLAN_DURATION_DAYS[sub?.planType ?? "monthly"] ?? 32;
       const expiresAt = addDays(new Date(), durationDays);
 
-      // Update subscriptions table
-      await db
-        .update(subscriptions)
-        .set({ status: "active", expiresAt, updatedAt: new Date() })
-        .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId));
+      const payment = event.payload?.payment?.entity;
+      if (sub && payment?.id && typeof payment.amount === "number") {
+        const paymentStatus = eventType === "payment.refunded" ||
+          (payment.amount_refunded > 0 && payment.amount_refunded >= payment.amount)
+          ? "refunded"
+          : payment.status === "captured" ? "succeeded" : "pending";
+        const paymentCreatedAt = typeof payment.created_at === "number"
+          ? new Date(payment.created_at * 1000)
+          : new Date();
+        await db
+          .insert(payments)
+          .values({
+            id: payment.id,
+            userId: sub.userId,
+            subscriptionId: sub.id,
+            razorpayPaymentId: payment.id,
+            amount: payment.amount,
+            currency: payment.currency ?? "INR",
+            planType: sub.planType,
+            provider: "razorpay",
+            status: paymentStatus,
+            method: payment.method ?? null,
+            email: payment.email ?? null,
+            contact: payment.contact ?? null,
+            refundedAmount: payment.amount_refunded ?? 0,
+            metadata: { notes: payment.notes ?? null },
+            createdAt: paymentCreatedAt,
+            updatedAt: new Date(),
+          })
+          .onConflictDoUpdate({
+            target: payments.id,
+            set: {
+              amount: payment.amount,
+              currency: payment.currency ?? "INR",
+              status: paymentStatus,
+              refundedAmount: payment.amount_refunded ?? 0,
+              method: payment.method ?? null,
+              email: payment.email ?? null,
+              contact: payment.contact ?? null,
+              createdAt: paymentCreatedAt,
+              updatedAt: new Date(),
+            },
+          });
+      }
 
-      // Update users table (quick-access isPro flag)
-      await db
-        .update(users)
-        .set({ isPro: true, subscriptionStatus: "active" })
-        .where(eq(users.razorpaySubscriptionId, subscriptionId));
+      if (eventType === "payment.refunded") {
+        if (payment?.amount > 0 && payment.amount_refunded >= payment.amount) {
+          await db
+            .update(subscriptions)
+            .set({ status: "cancelled", expiresAt: new Date(), updatedAt: new Date() })
+            .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId));
+          await db
+            .update(users)
+            .set({ isPro: false, subscriptionStatus: "refunded" })
+            .where(eq(users.razorpaySubscriptionId, subscriptionId));
+        }
+      } else {
+        await db
+          .update(subscriptions)
+          .set({ status: "active", expiresAt, updatedAt: new Date() })
+          .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId));
+        await db
+          .update(users)
+          .set({ isPro: true, subscriptionStatus: "active" })
+          .where(eq(users.razorpaySubscriptionId, subscriptionId));
+      }
       break;
     }
 

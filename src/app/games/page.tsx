@@ -3,9 +3,9 @@ import { siteConfig, gamesConfig } from "@/config/site";
 import GamesHubClient from "@/components/games/GamesHubClient";
 
 export const metadata: Metadata = {
-  title: "Cognitive Games Hub — Aptitude Practice & Brain Training | Blync Pro",
+  title: "Game-Based Aptitude Practice for Placement Tests",
   description:
-    "Master cognitive games online. Practice memory, deductive reasoning, pattern recognition & number sequences. Tailored for Capgemini & Cognizant placement prep with Blync Pro.",
+    "Explore cognitive games for Capgemini, Cognizant and Accenture preparation. Read free guides for Switch, Grid and Motion challenges, then practise with Blync Pro.",
   keywords: [
     "cognitive games online",
     "memory games online",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: `${siteConfig.url}/games` },
   openGraph: {
-    title: "Cognitive Games Hub — Aptitude Practice & Brain Training | Blync Pro",
+    title: "Game-Based Aptitude Practice for Placement Tests",
     description:
       "Master cognitive games for Capgemini & Cognizant placement prep. Memory, deductive, pattern games with Blync Pro.",
     url: `${siteConfig.url}/games`,

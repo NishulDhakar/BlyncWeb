@@ -1,9 +1,16 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { users, subscriptions, gameScores, payments, mockTestAttempts } from "@/lib/schema";
+import { users, subscriptions, gameScores, payments, mockTestAttempts, supportTickets } from "@/lib/schema";
 import { requireAdmin } from "./auth";
 import { sql, eq, and, gte, lt, desc } from "drizzle-orm";
+
+export interface AttentionSummary {
+  unresolvedTickets: number;
+  urgentTickets: number;
+  pendingPayments: number;
+  failedPayments7d: number;
+}
 
 export interface OverviewMetrics {
   totalUsers: number;
@@ -48,6 +55,25 @@ export async function getOverviewData() {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
   const oneYearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+
+  // Read-only operational counts. Both tables are already available to support staff.
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const [[ticketCounts], [paymentCounts]] = await Promise.all([
+    db.select({
+      unresolved: sql<number>`count(*) filter (where status in ('open', 'in_progress'))::int`,
+      urgent: sql<number>`count(*) filter (where status in ('open', 'in_progress') and priority in ('high', 'urgent'))::int`,
+    }).from(supportTickets),
+    db.select({
+      pending: sql<number>`count(*) filter (where status = 'pending')::int`,
+      failed: sql<number>`count(*) filter (where status = 'failed' and ${gte(payments.createdAt, sevenDaysAgo)})::int`,
+    }).from(payments),
+  ]);
+  const attention: AttentionSummary = {
+    unresolvedTickets: ticketCounts?.unresolved ?? 0,
+    urgentTickets: ticketCounts?.urgent ?? 0,
+    pendingPayments: paymentCounts?.pending ?? 0,
+    failedPayments7d: paymentCounts?.failed ?? 0,
+  };
 
   // 1. Total users
   const [totalUsersRes] = await db
@@ -220,16 +246,17 @@ export async function getOverviewData() {
   activity.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
   // 9. Revenue timeline (last 365 days grouped by day)
+  const paymentDay = sql`to_char(${payments.createdAt} at time zone 'UTC' at time zone 'Asia/Kolkata', 'YYYY-MM-DD')`;
   const revenueTimeline = await db
     .select({
-      date: sql<string>`to_char("createdAt", 'YYYY-MM-DD')`,
-      gross: sql<number>`coalesce(sum(amount), 0)::int`,
+      date: sql<string>`${paymentDay}`,
+      gross: sql<number>`coalesce(sum(case when status in ('succeeded', 'refunded') then amount else 0 end), 0)::int`,
       refunds: sql<number>`coalesce(sum("refundedAmount"), 0)::int`,
     })
     .from(payments)
     .where(gte(payments.createdAt, oneYearAgo))
-    .groupBy(sql`to_char("createdAt", 'YYYY-MM-DD')`)
-    .orderBy(sql`to_char("createdAt", 'YYYY-MM-DD')`);
+    .groupBy(paymentDay)
+    .orderBy(paymentDay);
 
   const revenuePoints: RevenuePoint[] = revenueTimeline.map((r) => ({
     date: r.date,
@@ -271,6 +298,7 @@ export async function getOverviewData() {
 
   return {
     metrics,
+    attention,
     revenuePoints,
     userGrowthPoints,
     activity: activity.slice(0, 10),

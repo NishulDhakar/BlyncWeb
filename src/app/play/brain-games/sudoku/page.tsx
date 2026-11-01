@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   title: "Sudoku — 9×9 Number Logic Challenge | Blync Pro",
   description:
     "Play classic Sudoku puzzles online. Fill the 9×9 grid using logic and deduction with Blync Pro.",
-  alternates: { canonical: `${siteConfig.url}/games/brain/sudoku` },
+  alternates: { canonical: `${siteConfig.url}/play/brain-games/sudoku` },
   openGraph: {
     title: "Sudoku | Blync Pro Brain Games",
     description: "Play Sudoku online — classic 9×9 number logic puzzle with Blync Pro.",
-    url: `${siteConfig.url}/games/brain/sudoku`,
+    url: `${siteConfig.url}/play/brain-games/sudoku`,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Sudoku — Blync" }],
   },
 };
@@ -22,7 +22,7 @@ const schema = {
   operatingSystem: "Web",
   applicationCategory: "GameApplication",
   offers: { "@type": "Offer", price: "49", priceCurrency: "INR" },
-  url: `${siteConfig.url}/games/brain/sudoku`,
+  url: `${siteConfig.url}/play/brain-games/sudoku`,
   description: "Classic 9×9 Sudoku number logic puzzle — online brain training with Blync Pro.",
 };
 

@@ -1,16 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import Container from '@/components/common/Container';
 import GamePage from '@/components/common/GamePage';
 import GridChallengeUI, { type GridPhase } from './ui';
-import {
-  generateDots,
-  generateSymmetryChallenge,
-  getLevelConfig,
-  type GridDot,
-  type SymmetryChallenge,
-} from './logic';
+import { generateDots, generateSymmetryChallenge, getLevelConfig, type GridDot, type SymmetryChallenge } from './logic';
 import { saveScore } from '@/features/scoring/actions';
 
 const MAX_LIVES = 3;
@@ -252,9 +245,12 @@ export default function GridGame() {
       : '—';
 
   return (
-    <Container>
+    <>
       <GamePage
         title="Grid Challenge"
+        score={state.score}
+        lives={state.lives}
+        streak={state.streak}
         level={state.phase === 'results' ? 1 : state.level}
         timer={timerLabel}
       >
@@ -283,6 +279,6 @@ export default function GridGame() {
           onReset={handleReset}
         />
       </GamePage>
-    </Container>
+    </>
   );
 }

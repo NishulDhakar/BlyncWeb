@@ -113,6 +113,10 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
 
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.analyticsId}`}
+          strategy="afterInteractive"
+        />
         {/* ✅ Google Analytics config */}
         <Script id="google-analytics" strategy="afterInteractive">
           {`

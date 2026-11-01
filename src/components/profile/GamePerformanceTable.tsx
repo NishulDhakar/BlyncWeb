@@ -25,14 +25,6 @@ const GAME_ICONS: Record<string, LucideIcon> = {
   "bubble-math": Binary,
 };
 
-const DEFAULT_FEATURED_GAMES: GameStat[] = [
-  { gameId: "switch-challenge", gameName: "Switch Challenge", bestScore: 0, gamesPlayed: 0 },
-  { gameId: "grid-challenge", gameName: "Grid Challenge", bestScore: 0, gamesPlayed: 0 },
-  { gameId: "digit-challenge", gameName: "Digit Challenge", bestScore: 0, gamesPlayed: 0 },
-  { gameId: "motion-challenge", gameName: "Motion Challenge", bestScore: 0, gamesPlayed: 0 },
-  { gameId: "deductive-challenge", gameName: "Deductive Challenge", bestScore: 0, gamesPlayed: 0 },
-];
-
 export interface GamePerformanceTableProps {
   gameStats: GameStat[];
   className?: string;
@@ -42,12 +34,12 @@ export function GamePerformanceTable({
   gameStats,
   className,
 }: GamePerformanceTableProps) {
-  const displayStats = gameStats.length > 0 ? gameStats : DEFAULT_FEATURED_GAMES;
+  const displayStats = gameStats.filter((game) => game.gamesPlayed > 0);
 
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/60 bg-card p-4 sm:p-5 shadow-2xs",
+        "rounded-xl border border-border bg-card p-4 sm:p-5",
         className
       )}
     >
@@ -55,21 +47,29 @@ export function GamePerformanceTable({
         <div className="flex items-center gap-2">
           <Gamepad2 className="h-4 w-4 text-primary shrink-0" />
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            Assessment Game Breakdown
+            Practice by game
           </h2>
         </div>
         <Link
           href="/dashboard/games"
           className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
-          All 26 challenges →
+          Browse games →
         </Link>
       </div>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        Individual round performance, sessions completed, and personal best scores.
+        Sessions completed and your best score for each game.
       </p>
 
-      <div className="mt-4 divide-y divide-border/40">
+      {displayStats.length === 0 ? (
+        <div className="mt-4 rounded-lg border border-dashed border-border p-6 text-center">
+          <p className="text-sm font-medium text-foreground">No games played yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Start a practice session and your results will show here.</p>
+          <Link href="/dashboard/games" className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Browse games <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      ) : <div className="mt-4 divide-y divide-border/40">
         {displayStats.map((game) => {
           const Icon = GAME_ICONS[game.gameId] ?? Gamepad2;
           const gameDef = getGame(game.gameId);
@@ -105,13 +105,9 @@ export function GamePerformanceTable({
 
               <div className="flex items-center gap-4 shrink-0">
                 <div className="text-right">
-                  <span className="block text-[11px] text-muted-foreground">Personal Best</span>
+                  <span className="block text-[11px] text-muted-foreground">Best score</span>
                   <span className="text-xs font-semibold tabular-nums text-foreground">
-                    {game.bestScore > 0
-                      ? game.bestScore > 20
-                        ? `${game.bestScore} pts`
-                        : `${game.bestScore * 10}%`
-                      : "—"}
+                    {game.bestScore > 0 ? game.bestScore : "—"}
                   </span>
                 </div>
 
@@ -120,7 +116,7 @@ export function GamePerformanceTable({
                     const reg = getGame(game.gameId);
                     return reg ? playHref(reg) : `/play/${game.gameId}`;
                   })()}
-                  className="inline-flex h-7 items-center justify-center gap-1 rounded-md border border-border/60 bg-muted/30 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-border bg-muted/30 px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>{game.gamesPlayed > 0 ? "Drill" : "Start"}</span>
                   <ArrowRight className="h-3 w-3" />
@@ -129,8 +125,7 @@ export function GamePerformanceTable({
             </div>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }
-

@@ -1,3 +1,4 @@
+import { authPageHref, getSafeReturnPath } from "@/lib/auth-navigation";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/features/admin/auth";
@@ -22,7 +23,7 @@ export default async function AdminLayout({
 
   // 1. Unauthenticated -> Redirect to login
   if (!session?.user) {
-    redirect("/login?redirect=/admin");
+    redirect(authPageHref("/login", getSafeReturnPath(h.get("x-blync-request-path"), "/admin")));
   }
 
   // 2. Authenticated -> Check admin privileges

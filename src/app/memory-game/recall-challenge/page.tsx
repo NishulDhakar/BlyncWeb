@@ -3,9 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 
 
-import Container from "@/components/common/Container";
+import GameShell from "@/games/shell/GameShell";
 import MemoryChallengeFirstUI from "@/components/memory-games/RecallChallengeFirstUI";
-import Image from "next/image";
 import confetti from "canvas-confetti";
 import { ColorItem, generateLevelColors, LEVELS, pickTargetColor } from "./gameLogic";
 
@@ -155,20 +154,10 @@ export default function MemoryChallengeFirstPage() {
     /* ------------------------------------------------------------------ */
 
     return (
-        <div className="min-h-screen relative flex items-center justify-center">
-            {/* Background */}
-            <div className="fixed inset-0 backdrop-blur-sm">
-                <Image
-                    src="/bgg.jpg"
-                    alt="Background"
-                    fill
-                    priority
-                    className="object-cover backdrop-blur-sm "
-                />
-                <div className="absolute inset-0 backdrop-blur-sm" />
-            </div>
-<Container>
+        <GameShell slug="recall-challenge">
+
     <MemoryChallengeFirstUI
+        level={level}
         gameState={gameState}
         colors={colors}
         target={target}
@@ -187,8 +176,6 @@ export default function MemoryChallengeFirstPage() {
                 : "--"
         }
     />
-</Container>
-
-        </div>
+        </GameShell>
     );
 }

@@ -132,7 +132,7 @@ export default function PricingClient() {
         name: "Blync",
         description:
           selectedPlan === "monthly" ? "Pro — ₹49/month" : "Pro — ₹199/6 months",
-        image: "/images/og/og-logo.png",
+        image: "/og-logo.png",
         prefill,
         theme: { color: "#000000" },
         handler: async (response: {

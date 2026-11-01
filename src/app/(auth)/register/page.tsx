@@ -19,7 +19,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { authPageHref, getSafeReturnPath } from "@/lib/auth-navigation";
 import { Loader2 } from "lucide-react";
 
 // Google Icon
@@ -31,6 +32,8 @@ const GoogleIcon = (props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>) =>
 
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = getSafeReturnPath(searchParams.get("redirect"));
   const [loading, setLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,7 +60,7 @@ export default function RegisterPage() {
         },
         onSuccess: () => {
           toast.success("Account created successfully");
-          router.push("/");
+          router.push(returnTo);
           router.refresh();
           setLoading(false);
         },
@@ -78,7 +81,7 @@ export default function RegisterPage() {
         <p className="text-sm text-muted-foreground mb-8 text-center">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={authPageHref("/login", returnTo)}
             className="font-medium text-primary hover:text-primary/90"
           >
             Login
@@ -151,7 +154,7 @@ export default function RegisterPage() {
           <Button
             variant="outline"
             className="w-full flex items-center justify-center gap-2"
-            onClick={signInWithGoogle}
+            onClick={() => signInWithGoogle(returnTo)}
           >
             <GoogleIcon className="w-5 h-5" aria-hidden={true} />
             Continue with Google
@@ -161,14 +164,14 @@ export default function RegisterPage() {
         <p className="mt-6 text-xs text-muted-foreground text-center">
           By continuing, you agree to our{" "}
           <Link
-            href="#"
+            href="/terms-of-service"
             className="underline underline-offset-4 hover:text-primary"
           >
             Terms of Service
           </Link>{" "}
           and{" "}
           <Link
-            href="#"
+            href="/privacy-policy"
             className="underline underline-offset-4 hover:text-primary"
           >
             Privacy Policy

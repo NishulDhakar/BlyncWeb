@@ -94,7 +94,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
   return (
     <aside
       className={cn(
-        "relative flex flex-col border-r border-border/80 bg-card transition-all duration-200 select-none z-30 shrink-0",
+        "sticky top-0 h-dvh flex flex-col border-r border-border/80 bg-card transition-all duration-200 select-none z-30 shrink-0",
         collapsed ? "w-16" : "w-60"
       )}
     >
@@ -127,9 +127,11 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
           type="button"
           onClick={() => setCollapsed(!collapsed)}
           className={cn(
-            "rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer",
+            "flex min-h-11 min-w-11 items-center justify-center rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer",
             collapsed && "mx-auto mt-1"
           )}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -141,7 +143,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
       </div>
 
       {/* Navigation Links */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+      <nav aria-label="Admin navigation" className="custom-scrollbar flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
         {NAV_SECTIONS.map((section) => (
           <div key={section.title} className="space-y-1">
             {!collapsed && (
@@ -162,8 +164,10 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors group",
+                    "flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors group",
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
@@ -183,7 +187,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
             })}
           </div>
         ))}
-      </div>
+      </nav>
 
       {/* Footer / Profile */}
       <div className="border-t border-border/80 p-2.5 space-y-2">
@@ -209,6 +213,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
             <button
               onClick={() => signOut()}
               className="rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
+              aria-label="Sign out"
               title="Sign Out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -219,6 +224,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
             <button
               onClick={() => signOut()}
               className="rounded-md p-2 text-muted-foreground hover:text-rose-600 hover:bg-muted transition-colors cursor-pointer"
+              aria-label="Sign out"
               title="Sign Out"
             >
               <LogOut className="h-4 w-4" />

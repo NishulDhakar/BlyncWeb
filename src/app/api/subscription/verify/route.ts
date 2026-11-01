@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { subscriptions, users } from "@/lib/schema";
+import { subscriptions, users, payments } from "@/lib/schema";
 import { createHmac } from "crypto";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -75,6 +75,7 @@ export async function POST(req: Request) {
 
     const [subscription] = await db
       .select({
+        id: subscriptions.id,
         userId: subscriptions.userId,
         planType: subscriptions.planType,
       })
@@ -105,6 +106,26 @@ export async function POST(req: Request) {
           razorpaySubscriptionId: subscriptionId,
         })
         .where(eq(users.id, session.user.id)),
+      db
+        .insert(payments)
+        .values({
+          id: paymentId,
+          userId: session.user.id,
+          subscriptionId: subscription.id,
+          razorpayPaymentId: paymentId,
+          amount: subscription.planType === "monthly" ? 4900 : 19900,
+          currency: "INR",
+          planType: subscription.planType,
+          provider: "razorpay",
+          status: "succeeded",
+          email: session.user.email,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: payments.id,
+          set: { status: "succeeded", updatedAt: new Date() },
+        }),
     ]);
 
     return NextResponse.json({ isPro: true });

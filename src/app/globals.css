@@ -5,11 +5,13 @@
 @font-face {
   font-family: "Space Grotesk";
   src: url("/fonts/SpaceGrotesk-VariableFont_wght.ttf") format("truetype");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Parkinsans";
   src: url("/fonts/Parkinsans-VariableFont_wght.ttf") format("truetype");
+  font-display: swap;
 }
 
 @font-face {
@@ -37,16 +39,7 @@ body {
   overflow-x: hidden;
 }
 
-/* For WebKit browsers (Chrome, Safari) */
-::-webkit-scrollbar {
-  display: none;
-}
-
-/* For Firefox */
-body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
-}
+/* Preserve native scrollbars so overflow stays discoverable. */
 
 /* Visible scrollbar utility for admin panels, inner lists, and dense tables */
 .custom-scrollbar {
@@ -399,4 +392,16 @@ body {
   ::view-transition-old(root), ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
+}
+/* Shared interaction defaults for links, filters and custom controls. */
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  h1, h2 { text-wrap: balance; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-blur { opacity: 1; filter: none; }
 }

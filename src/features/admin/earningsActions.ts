@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { payments } from "@/lib/schema";
 import { requireAdmin } from "./auth";
-import { sql } from "drizzle-orm";
+import { gte, sql } from "drizzle-orm";
 
 export interface MonthlyEarningRow {
   month: string;
@@ -13,7 +13,7 @@ export interface MonthlyEarningRow {
   cumulative: number; // in Rupees
   percentageShare: number; // e.g. 34.4%
   momGrowth: number | null; // e.g. +91.2%
-  status: "verified" | "live";
+  status: "historical" | "live";
 }
 
 export interface EarningsData {
@@ -33,7 +33,8 @@ export interface EarningsData {
   };
 }
 
-// Exact official monthly earnings dataset verified by business administration
+// Verified historical months entered before payment records were connected.
+// September 2026 onward is sourced from the payment ledger.
 const VERIFIED_MONTHLY_EARNINGS_RAW = [
   { month: "March 2026", shortMonth: "Mar '26", yearMonth: "2026-03", earnings: 98 },
   { month: "April 2026", shortMonth: "Apr '26", yearMonth: "2026-04", earnings: 147 },
@@ -41,19 +42,69 @@ const VERIFIED_MONTHLY_EARNINGS_RAW = [
   { month: "June 2026", shortMonth: "Jun '26", yearMonth: "2026-06", earnings: 1410 },
   { month: "July 2026", shortMonth: "Jul '26", yearMonth: "2026-07", earnings: 2249 },
   { month: "August 2026", shortMonth: "Aug '26", yearMonth: "2026-08", earnings: 1568 },
-  { month: "September 2026", shortMonth: "Sep '26", yearMonth: "2026-09", earnings: 2998 },
 ];
 
 export async function getMonthlyEarningsData(): Promise<EarningsData> {
   await requireAdmin("support");
 
-  const totalEarnings = VERIFIED_MONTHLY_EARNINGS_RAW.reduce(
-    (acc, item) => acc + item.earnings,
-    0
-  ); // 8,715
+  const now = new Date();
+  const istOffsetMs = 330 * 60_000;
+  const nowInIndia = new Date(now.getTime() + istOffsetMs);
+  const lastHistoricalMonthKey = VERIFIED_MONTHLY_EARNINGS_RAW[VERIFIED_MONTHLY_EARNINGS_RAW.length - 1].yearMonth;
+  const [lastHistoricalYear, lastHistoricalMonth] = lastHistoricalMonthKey.split("-").map(Number);
+  const firstLiveMonth = new Date(Date.UTC(lastHistoricalYear, lastHistoricalMonth, 1));
+  const liveStart = new Date(firstLiveMonth.getTime() - istOffsetMs);
+  const currentMonth = new Date(Date.UTC(nowInIndia.getUTCFullYear(), nowInIndia.getUTCMonth(), 1));
+  // createdAt stores UTC without a time zone; attach UTC before converting to IST.
+  const paymentMonth = sql`date_trunc('month', ${payments.createdAt} at time zone 'UTC' at time zone 'Asia/Kolkata')`;
+  const [monthlyPayments, [dbAgg]] = await Promise.all([
+    db
+      .select({
+        yearMonth: sql<string>`to_char(${paymentMonth}, 'YYYY-MM')`,
+        grossPaise: sql<number>`coalesce(sum(case when status in ('succeeded', 'refunded') then amount else 0 end), 0)::int`,
+        refundedPaise: sql<number>`coalesce(sum("refundedAmount"), 0)::int`,
+      })
+      .from(payments)
+      .where(gte(payments.createdAt, liveStart))
+      .groupBy(paymentMonth)
+      .orderBy(paymentMonth),
+    db
+      .select({
+        totalGross: sql<number>`coalesce(sum(case when status in ('succeeded', 'refunded') then amount else 0 end), 0)::int`,
+        totalRefunded: sql<number>`coalesce(sum("refundedAmount"), 0)::int`,
+        txCount: sql<number>`count(*)::int`,
+      })
+      .from(payments),
+  ]);
+
+  const liveByMonth = new Map(monthlyPayments.map((row) => [
+    row.yearMonth,
+    Math.max(0, row.grossPaise - row.refundedPaise) / 100,
+  ]));
+  const rawRows: Array<{
+    month: string;
+    shortMonth: string;
+    yearMonth: string;
+    earnings: number;
+    status: "historical" | "live";
+  }> = VERIFIED_MONTHLY_EARNINGS_RAW.map((row) => ({ ...row, status: "historical" as const }));
+  for (let month = firstLiveMonth; month <= currentMonth; month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1))) {
+    const yearMonth = month.toISOString().slice(0, 7);
+    const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(month);
+    const shortName = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(month);
+    rawRows.push({
+      month: `${monthName} ${month.getUTCFullYear()}`,
+      shortMonth: `${shortName} '${String(month.getUTCFullYear()).slice(-2)}`,
+      yearMonth,
+      earnings: liveByMonth.get(yearMonth) ?? 0,
+      status: "live",
+    });
+  }
+
+  const totalEarnings = rawRows.reduce((acc, item) => acc + item.earnings, 0);
 
   let runningTotal = 0;
-  const rows: MonthlyEarningRow[] = VERIFIED_MONTHLY_EARNINGS_RAW.map(
+  const rows: MonthlyEarningRow[] = rawRows.map(
     (item, index, arr) => {
       runningTotal += item.earnings;
       const prevEarnings = index > 0 ? arr[index - 1].earnings : null;
@@ -74,7 +125,7 @@ export async function getMonthlyEarningsData(): Promise<EarningsData> {
         cumulative: runningTotal,
         percentageShare,
         momGrowth,
-        status: "verified" as const,
+        status: item.status,
       };
     }
   );
@@ -89,31 +140,14 @@ export async function getMonthlyEarningsData(): Promise<EarningsData> {
     if (r.earnings < lowest.earnings) lowest = r;
   }
 
-  const latestMoMGrowth = rows[rows.length - 1].momGrowth;
-  const activeMonth = rows[rows.length - 1].month;
-
-  // Query live DB summary for telemetry/audit comparison
-  let liveDbSummary: EarningsData["liveDbSummary"];
-  try {
-    const [dbAgg] = await db
-      .select({
-        totalGross: sql<number>`coalesce(sum(case when status in ('succeeded', 'refunded') then amount else 0 end), 0)::int`,
-        totalRefunded: sql<number>`coalesce(sum("refundedAmount"), 0)::int`,
-        txCount: sql<number>`count(*)::int`,
-      })
-      .from(payments);
-
-    if (dbAgg) {
-      liveDbSummary = {
-        totalGrossPaise: dbAgg.totalGross,
-        totalRefundedPaise: dbAgg.totalRefunded,
-        netPaise: Math.max(0, dbAgg.totalGross - dbAgg.totalRefunded),
-        transactionCount: dbAgg.txCount,
-      };
-    }
-  } catch {
-    // If DB read fails, verified earnings table continues flawlessly
-  }
+  const latestMoMGrowth = rows[rows.length - 1]?.momGrowth ?? null;
+  const activeMonth = rows[rows.length - 1]?.month ?? "—";
+  const liveDbSummary = dbAgg ? {
+    totalGrossPaise: dbAgg.totalGross,
+    totalRefundedPaise: dbAgg.totalRefunded,
+    netPaise: Math.max(0, dbAgg.totalGross - dbAgg.totalRefunded),
+    transactionCount: dbAgg.txCount,
+  } : undefined;
 
   return {
     rows,

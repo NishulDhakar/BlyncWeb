@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   const data = await getSettingsData();
 
   if (!data) {
-    redirect("/register");
+    redirect("/register?redirect=/dashboard/settings");
   }
 
   return <SettingsClient initialData={data} />;

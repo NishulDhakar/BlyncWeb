@@ -190,7 +190,7 @@ export function formatGameHistoryChart(
 
   return sorted.map((entry, idx) => ({
     sessionNumber: idx + 1,
-    score: Math.min(100, Math.max(10, entry.score > 20 ? Math.round((entry.score / 30) * 100) : entry.score * 10)),
+    score: entry.score,
     dateStr: new Date(entry.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
   }));
 }

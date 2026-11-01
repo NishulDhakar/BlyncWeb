@@ -1,212 +1,106 @@
 'use client';
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  Shuffle, Hash, Brain, MoveRight, Eye, Grid2X2,
-  BookOpen, ArrowRight, Zap, Layers, Play,
-  Puzzle, Bomb, Snail, Bug, Dice5, Gamepad2,
-  Send,
-} from "lucide-react";
-import { gamesConfig } from "@/config/site";
+import { ArrowRight, BookOpen, Clock, Gamepad2, Search, X } from "lucide-react";
+import { activeCategories, liveGames, seoHref } from "@/games/registry";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-const GAME_META: Record<string, { icon: React.ElementType }> = {
-  "switch-challenge": { icon: Shuffle },
-  "digit-challenge": { icon: Hash },
-  "deductive-challenge": { icon: Brain },
-  "motion-challenge": { icon: MoveRight },
-  "inductive-challenge": { icon: Eye },
-  "grid-challenge": { icon: Grid2X2 },
-  "recall-challenge": { icon: BookOpen },
-  // Brain Games
-  "sudoku": { icon: Grid2X2 },
-  "15-puzzle": { icon: Puzzle },
-  "minesweeper": { icon: Bomb },
-  "tic-tac-toe": { icon: Hash },
-  "snake": { icon: Snail },
-  "memory-match-pairs": { icon: Layers },
-  "ant-smasher": { icon: Bug },
-  "dice-roller": { icon: Dice5 },
-};
-
-const categories = [
-  {
-    slug: "cognitive",
-    name: "Cognitive Games",
-    href: "/games/cognitive",
-    description:
-      "Switch, Digit, Motion, Grid, Inductive & Deductive challenges — the exact games used in placement tests.",
-    count: gamesConfig.filter((g) => g.category === "cognitive").length,
-    Icon: Zap,
-    badge: "Placement Ready",
-    image: "/games/games.png",
-  },
-  {
-    slug: "memory",
-    name: "Memory Games",
-    href: "/games/memory",
-    description:
-      "Memory and Recall challenges to improve working memory, recall speed, and short-term retention.",
-    count: gamesConfig.filter((g) => g.category === "memory").length,
-    Icon: Layers,
-    badge: "Brain Training",
-    image: "/games/memory.png",
-  },
-  {
-    slug: "brain",
-    name: "Brain Games",
-    href: "/games/brain",
-    description:
-      "Classic brain teasers — Sudoku, Minesweeper, 15 Puzzle, Snake & more. Sharpen logic, reflexes, and strategy.",
-    count: gamesConfig.filter((g) => g.category === "brain").length,
-    Icon: Gamepad2,
-    badge: "Fun & Logic",
-    image: "/games/braingames.png",
-  },
-];
+const games = liveGames();
+const categories = activeCategories();
 
 export default function GamesHubClient() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return games.filter((game) =>
+      (category === "all" || game.category === category) &&
+      [game.name, game.tagline, game.company, ...game.skills].join(" ").toLowerCase().includes(term)
+    );
+  }, [query, category]);
+
+  function reset() {
+    setQuery("");
+    setCategory("all");
+  }
+
   return (
-    <div className="min-h-screen relative selection:bg-white/20">
-      {/* Subtle Background Pattern */}
-      {/* <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none -z-10" /> */}
+    <div className="mx-auto mt-14 max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+      <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">Home</Link>
+        <span aria-hidden="true" className="mx-2">/</span>
+        <span aria-current="page" className="text-foreground">Games</span>
+      </nav>
+      <header className="mb-8 max-w-2xl">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Your practice library</p>
+        <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">Game-based aptitude practice</h1>
+        <p className="mt-4 text-base leading-7 text-muted-foreground">
+          Prepare for Capgemini, Cognizant and Accenture assessments. Find a challenge, learn the rules, then practise at your own pace.
+        </p>
+        <p className="mt-3 text-sm text-muted-foreground">Explore game guides for free. Playing games requires Blync Pro. <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">View plans</Link></p>
+      </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-16 md:py-24 relative z-10 mt-8">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted-foreground mb-16 tracking-wide">
-          <ol className="flex items-center gap-2">
-            <li>
-              <Link href="/" className="text-muted-foreground">
-                Home
-              </Link>
-            </li>
-            <li aria-hidden className="opacity-50">/</li>
-            <li className="text-foreground">Games</li>
-          </ol>
-        </nav>
-
-        {/* Hero Section */}
-        <div className="relative mb-24 max-w-3xl">
-
-          <h1 className="text-2xl md:text-2xl lg:text-[2rem] font-bold tracking-tighter mb-8 leading-[1.05] text-balance">
-            Choose Your
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/50">{" "}Challenge.</span>
-          </h1>
-
-          <p className="text-sm md:text-md text-muted-foreground leading-relaxed max-w-xl font-light">
-            Practice online cognitive games for <strong className="font-semibold text-foreground">Capgemini &amp; Cognizant</strong> aptitude rounds. Train memory, logic, and pattern recognition with Blync Pro.
-          </p>
-          <div className="mt-6">
-            <Button asChild size="sm" variant="outline" className="border-sky-500/30 hover:border-sky-500/50 hover:bg-sky-500/10 text-sky-500 gap-2">
-              <a href="https://t.me/Savvyop" target="_blank" rel="noopener noreferrer">
-                <Send className="w-4 h-4" /> Join Student Community
-              </a>
-            </Button>
+      <section aria-labelledby="start-heading" className="mb-10 flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-4">
+          <BookOpen aria-hidden="true" className="mt-1 size-6 shrink-0 text-muted-foreground" />
+          <div>
+            <h2 id="start-heading" className="text-lg font-semibold">Preparing for your first assessment?</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">Start with the rules and examples before a timed session.</p>
           </div>
         </div>
+        <Button asChild variant="outline" className="min-h-11"><Link href="/rules/switch-challenge">Learn Switch Challenge <ArrowRight aria-hidden="true" /></Link></Button>
+      </section>
 
-        {/* Categories Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-32">
-          {categories.map((cat) => (
-            <Link
-              key={cat.slug}
-              href={cat.href}
-              className="relative flex flex-col overflow-hidden rounded-[2rem] bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] hover:border-white/[0.08] transition-all duration-300 group"
-            >
-              {/* Category Image Cover */}
-              <div className="relative w-full aspect-[16/10] overflow-hidden">
-                <Image
-                  src={cat.image}
-                  alt={cat.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-
-              {/* Content */}
-              <div className="p-8 flex flex-col flex-1 justify-between">
-                <div>
-                  <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4 tracking-tight">
-                    {cat.name}
-                  </h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed font-light">
-                    {cat.description}
-                  </p>
-                </div>
-
-                {/* CTA */}
-                <div className="flex items-center gap-2 mt-8 text-sm font-bold text-foreground/50 group-hover:text-foreground transition-colors duration-200">
-                  <span className="tracking-wide">Explore Category</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </div>
-              </div>
-            </Link>
+      <section aria-labelledby="library-heading">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="library-heading" className="text-2xl font-semibold tracking-tight">Find your next challenge</h2>
+          <div className="relative w-full sm:w-80">
+            <label htmlFor="game-search" className="sr-only">Search by game, company or skill</label>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" />
+            <Input id="game-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games, companies or skills" className="h-11 bg-card pl-10" />
+          </div>
+        </div>
+        <div aria-label="Filter games by category" className="mb-4 flex flex-wrap gap-2">
+          {["all", ...categories].map((item) => (
+            <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium capitalize transition-colors", category === item ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground")}>
+              {item === "all" ? "All games" : item} <span className="ml-1 tabular-nums">{item === "all" ? games.length : games.filter((game) => game.category === item).length}</span>
+            </button>
           ))}
         </div>
-
-        {/* All Games Grid */}
-        <div className="relative">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pb-8 border-b border-white/[0.05]">
-            <div>
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight mb-2">All Games</h2>
-              <p className="text-muted-foreground font-light">
-                The complete training collection
-              </p>
-            </div>
-            <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.05] text-sm font-medium text-foreground/80">
-              {gamesConfig.length} Modules Available
-            </div>
+        <p role="status" className="mb-5 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "challenge" : "challenges"}{category !== "all" ? ` in ${category}` : " available"}</p>
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+            <Search aria-hidden="true" className="mx-auto mb-4 size-7 text-muted-foreground" />
+            <h3 className="text-lg font-semibold">No matching challenges</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Try a game name, company or skill such as memory.</p>
+            <Button variant="outline" onClick={reset} className="mt-5 min-h-11"><X aria-hidden="true" />Clear search and filters</Button>
           </div>
-
-          {/* Grid */}
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {gamesConfig.map((game) => {
-              const meta = GAME_META[game.slug] ?? { icon: Zap };
-              const Icon = meta.icon;
-
-              return (
-                <li key={game.slug}>
-                  <Link
-                    href={`/games/${game.category}/${game.slug}`}
-                    className="relative flex flex-col h-full p-6 rounded-3xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.03] hover:border-white/[0.1] transition-colors duration-200 ease-in-out"
-                  >
-                    <div className="relative z-10 flex flex-col h-full">
-                      {/* Top: Icon + Tag */}
-                      {/* <div className="flex items-start justify-between mb-8">
-                        <div className="p-3 rounded-xl bg-white/[0.05] border border-white/[0.05] text-foreground/70">
-                          <Icon className="w-5 h-5" strokeWidth={2} />
-                        </div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md bg-white/[0.03] text-muted-foreground">
-                          {game.category}
-                        </span>
-                      </div> */}
-
-                      {/* Content */}
-                      <div className="flex-1">
-                        <h3 className="text-xl font-bold text-foreground mb-3 tracking-tight">
-                          {game.name}
-                        </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed font-light">
-                          {game.description}
-                        </p>
-                      </div>
-
-                      {/* CTA */}
-                      <div className="flex items-center gap-2 mt-8 text-sm font-bold text-foreground/40">
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>Play Now</span>
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((game) => (
+              <li key={game.slug}>
+                <Link href={seoHref(game)} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/30 hover:bg-accent/40">
+                  <div className="mb-5 flex items-center justify-between gap-3">
+                    <Gamepad2 aria-hidden="true" className="size-5 text-muted-foreground" />
+                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium">{game.pro ? "Pro" : "Free"}</span>
+                  </div>
+                  <p className="mb-2 text-xs font-medium capitalize text-muted-foreground">{game.category} · {game.company === "general" ? "Brain training" : game.company}</p>
+                  <h3 className="text-xl font-semibold tracking-tight">{game.name}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="size-3.5" />{game.duration}</span>
+                    <span className="capitalize">{game.difficulty}</span>
+                  </div>
+                  <span className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold">View challenge <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
+              </li>
+            ))}
           </ul>
-        </div>
-      </main>
+        )}
+      </section>
     </div>
   );
 }

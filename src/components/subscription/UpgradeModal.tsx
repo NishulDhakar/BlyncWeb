@@ -66,7 +66,7 @@ export default function UpgradeModal() {
         subscription_id: subscriptionId,
         name: "Blync",
         description: "Pro — ₹49/month",
-        image: "/images/og/og-logo.png",
+        image: "/og-logo.png",
         prefill,
         theme: { color: "#000000" },
         handler: () => {

@@ -1,10 +1,12 @@
 'use client';
 
+import { GameFeedback } from "@/games/shell/GameScreens";
+
 import React, { useEffect, useRef } from "react";
 import { Puzzle, Symbol as GameSymbol } from "@/types/game";
 import ResultCard from "@/components/common/Result";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGameSounds } from "@/lib/useGameSounds";
@@ -70,63 +72,12 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
           correct={correct}
           wrong={wrong}
           resetGame={resetGame}
-          onCheckRank={() => router.push("/leaderboard")}
+          onCheckRank={() => router.push("/dashboard/leaderboard")}
         />
       ) : (
         <>
-          {/* ── Centered Feedback Modal ── */}
-          <AnimatePresence>
-            {isAnswered && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 flex items-center justify-center pointer-events-none z-50"
-              >
-                <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  className={cn(
-                    "w-64 h-64 rounded-3xl flex flex-col items-center justify-center gap-4 backdrop-blur-sm border-2",
-                    isCorrect
-                      ? "bg-emerald-500/20 border-emerald-500/60"
-                      : "bg-rose-500/20 border-rose-500/60"
-                  )}
-                >
-                  {isCorrect ? (
-                    <>
-                      <motion.div
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 0.6, repeat: 2 }}
-                      >
-                        <CheckCircle2 className="w-20 h-20 text-emerald-400" />
-                      </motion.div>
-                      <div className="text-center">
-                        <p className="text-xl font-bold text-emerald-400">Correct!</p>
-                        <p className="text-sm text-emerald-300 mt-1">Excellent work</p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <motion.div
-                        animate={{ rotate: [0, -5, 5, 0] }}
-                        transition={{ duration: 0.4, repeat: 2 }}
-                      >
-                        <XCircle className="w-20 h-20 text-rose-400" />
-                      </motion.div>
-                      <div className="text-center">
-                        <p className="text-xl font-bold text-rose-400">Wrong</p>
-                        <p className="text-sm text-rose-300 mt-1">Keep trying!</p>
-                      </div>
-                    </>
-                  )}
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* ── Answer feedback ── */}
+          <GameFeedback active={isAnswered} correct={isCorrect} />
 
           <motion.div
             key={puzzle?.targetCell.row}
@@ -138,17 +89,17 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
             {/* ── Stats bar ── */}
             <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex items-center gap-3 text-sm font-medium">
-              <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="flex items-center gap-1.5 text-success">
                 <CheckCircle2 className="w-4 h-4" /> {correct}
               </span>
-              <span className="flex items-center gap-1.5 text-rose-400">
+              <span className="flex items-center gap-1.5 text-danger">
                 <XCircle className="w-4 h-4" /> {wrong}
               </span>
             </div>
             <div className={cn(
               "flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-mono font-semibold transition-colors duration-300",
               timeLeft <= 5
-                ? "border-rose-500/50 text-rose-400 bg-rose-500/10 animate-pulse"
+                ? "border-rose-500/50 text-danger bg-rose-500/10 animate-pulse"
                 : "border-border/50 text-muted-foreground"
             )}>
               <Timer className="w-3.5 h-3.5" />
@@ -229,8 +180,8 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
                           "h-14 rounded-xl text-xl font-bold border transition-all duration-200",
                           showResult
                             ? isCorrect
-                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-400"
-                              : "bg-rose-500/15 border-rose-500 text-rose-400"
+                              ? "bg-emerald-500/15 border-emerald-500 text-success"
+                              : "bg-rose-500/15 border-rose-500 text-danger"
                             : isAnswered
                               ? "bg-muted/30 border-border/30 text-foreground/30 cursor-default"
                               : "bg-muted/40 border-border/50 text-foreground hover:border-primary/50 hover:bg-primary/5 cursor-pointer"

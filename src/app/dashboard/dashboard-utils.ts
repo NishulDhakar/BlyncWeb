@@ -216,7 +216,7 @@ export interface RecentActivityItem {
 }
 
 export function buildRecentActivity(scoreHistory?: Record<string, ScoreEntry[]>): RecentActivityItem[] {
-  const realEntries: RecentActivityItem[] = [];
+  const realEntries: (RecentActivityItem & { timestamp: number })[] = [];
 
   if (scoreHistory) {
     for (const [gameSlug, entries] of Object.entries(scoreHistory)) {
@@ -241,6 +241,7 @@ export function buildRecentActivity(scoreHistory?: Record<string, ScoreEntry[]>)
         );
 
         realEntries.push({
+          timestamp: entryTime,
           id: `${gameSlug}-${entryTime}`,
           title: game?.name ?? gameSlug,
           score: scorePercent,
@@ -253,8 +254,10 @@ export function buildRecentActivity(scoreHistory?: Record<string, ScoreEntry[]>)
   }
 
   // Sort descending by most recent
-  realEntries.sort((a, b) => b.id.localeCompare(a.id));
-  return realEntries.slice(0, 5);
+  realEntries.sort((a, b) => b.timestamp - a.timestamp);
+  return realEntries.slice(0, 5).map(({ id, title, score, timeAgo, type, href }) => ({
+    id, title, score, timeAgo, type, href,
+  }));
 }
 
 export interface PersonalRecommendationData {

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { generateSwitchPuzzle, checkSwitchAnswer, SwitchPuzzle } from "./logic";
-import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import SwitchChallengeUI from "./ui";
 import { formatTime } from "@/lib/gameUtils";
@@ -83,8 +82,8 @@ export default function SwitchGame() {
   };
 
   return (
-    <Container>
-      <GamePage title="Switch Operator Challenge" level={level} timer={formatTime(sessionTime)}>
+    <>
+      <GamePage score={correct} title="Switch Operator Challenge" level={level} timer={formatTime(sessionTime)}>
         <SwitchChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -98,6 +97,6 @@ export default function SwitchGame() {
           resetGame={resetGame}
         />
       </GamePage>
-    </Container>
+    </>
   );
 }

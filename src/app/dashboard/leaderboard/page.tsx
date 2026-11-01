@@ -19,7 +19,7 @@ interface PageProps {
 
 export default async function DashboardLeaderboardPage(props: PageProps) {
   const session = await getCachedSession();
-  if (!session) redirect("/register");
+  if (!session) redirect("/register?redirect=/dashboard/leaderboard");
 
   const searchParams = await props.searchParams;
   const game = typeof searchParams.game === "string" ? searchParams.game : "overall";

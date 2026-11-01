@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PracticeGuideSection from "@/components/games/PracticeGuideSection";
+import { getPracticeGuide } from "@/data/practiceGuides";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Clock, Gauge, Play, Sparkles } from "lucide-react";
@@ -110,13 +112,14 @@ export default async function GameLandingPage({ params }: Props) {
           </div>
         </dl>
 
-        <div className="mb-14 flex flex-wrap gap-3">
+        <div className="mb-8 flex flex-wrap gap-3">
+          {getPracticeGuide(slug) && <a href="#practice-example" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border px-6 py-3 font-semibold hover:bg-accent">Try a free example</a>}
           <Link
             href={playUrl}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Play className="size-4" aria-hidden="true" />
-            Start {game.name} (Pro)
+            Practise {game.name}{game.pro ? " (Pro)" : ""}
           </Link>
           {game.hasRulesPage && (
             <Link
@@ -128,13 +131,16 @@ export default async function GameLandingPage({ params }: Props) {
           )}
         </div>
 
+        <p className="mb-8 text-sm leading-7 text-muted-foreground">Guides and learning examples are free. Timed gameplay requires Blync Pro. <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">View plans</Link></p>
+        <PracticeGuideSection slug={slug} />
+
         <section className="mb-12">
           <h2 className="mb-4 text-2xl font-semibold">What is {game.name}?</h2>
           <p className="leading-7 text-muted-foreground">
             {game.name} is a comprehensive, browser-based {category} exercise: {game.tagline.toLowerCase()}{" "}
-            It trains {game.skills.map((s) => s.toLowerCase()).join(", ")}, and mirrors the format
-            used in real placement assessments, so the pacing you practise against is the pacing
-            you will face.
+            Use it to practise {game.skills.map((s) => s.toLowerCase()).join(", ")}
+            in a focused session. Blync is an independent preparation platform; actual assessment
+            formats and timing may differ.
           </p>
           <p className="mt-4 leading-7 text-muted-foreground">
             A session runs about {game.duration}. Nothing to download or install — it runs in the
@@ -145,7 +151,7 @@ export default async function GameLandingPage({ params }: Props) {
         <section className="mb-12 rounded-xl border border-border bg-muted/40 p-5">
           <h2 className="mb-3 text-lg font-semibold">Why practise {game.name}?</h2>
           <ul className="list-inside list-disc space-y-2 text-sm text-muted-foreground">
-            <li>Matches the {game.name} format used in real assessment rounds</li>
+            <li>Build familiarity with {game.name} mechanics before a timed session</li>
             <li>Unlimited drills & exam simulation with Blync Pro</li>
             <li>Timed sessions that reproduce actual test pressure</li>
             <li>Instant scoring and a leaderboard placement after every run</li>

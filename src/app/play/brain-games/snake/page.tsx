@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   title: "Snake — Reflex & Strategy Challenge | Blync Pro",
   description:
     "Play the classic Snake game online. Navigate the growing snake to eat food while avoiding collisions with Blync Pro.",
-  alternates: { canonical: `${siteConfig.url}/games/brain/snake` },
+  alternates: { canonical: `${siteConfig.url}/play/brain-games/snake` },
   openGraph: {
     title: "Snake | Blync Pro Brain Games",
     description: "Play Snake online — classic reflex and spatial awareness game with Blync Pro.",
-    url: `${siteConfig.url}/games/brain/snake`,
+    url: `${siteConfig.url}/play/brain-games/snake`,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Snake — Blync" }],
   },
 };
@@ -22,7 +22,7 @@ const schema = {
   operatingSystem: "Web",
   applicationCategory: "GameApplication",
   offers: { "@type": "Offer", price: "49", priceCurrency: "INR" },
-  url: `${siteConfig.url}/games/brain/snake`,
+  url: `${siteConfig.url}/play/brain-games/snake`,
   description: "Classic Snake game — online reflex and spatial awareness training with Blync Pro.",
 };
 

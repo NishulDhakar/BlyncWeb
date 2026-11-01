@@ -31,15 +31,13 @@ import {
   Target,
   Dices,
   Gamepad2,
-  SlidersHorizontal,
-  CheckCircle2,
   Crown,
   Lock,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/context/UserContext";
-import type { GameDefinition, GameCategory, CompanySlug } from "@/games/types";
+import type { GameDefinition } from "@/games/types";
 
 const GAME_ICON_MAP: Record<string, LucideIcon> = {
   "switch-challenge": ArrowRightLeft,
@@ -76,6 +74,7 @@ interface GameWithHref extends GameDefinition {
 
 interface Props {
   games: GameWithHref[];
+  initialSearch?: string;
 }
 
 const CATEGORIES: { id: string; label: string }[] = [
@@ -97,10 +96,10 @@ const COMPANIES: { id: string; label: string }[] = [
 
 const DIFFICULTIES = ["all", "easy", "medium", "hard"] as const;
 
-export default function GamesDirectoryClient({ games }: Props) {
+export default function GamesDirectoryClient({ games, initialSearch = "" }: Props) {
   const user = useUser();
   const isPro = user?.isPro ?? false;
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedCompany, setSelectedCompany] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");

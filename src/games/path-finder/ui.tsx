@@ -1,16 +1,12 @@
 "use client";
 
-import { Check, MapPin, RefreshCw, RotateCcw, Rocket, Shuffle, Timer, Trophy, Zap } from "lucide-react";
+import GameSession from "@/games/shell/GameSession";
+import { GameResultScreen, TimerBar } from "@/games/shell/GameScreens";
+
+import { Check, MapPin, RefreshCw, RotateCcw, Rocket, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type {
-  Board,
-  CellPosition,
-  PathGridSize,
-  PathDirection,
-  PathPhase,
-  SelectedBlock,
-} from "./logic";
+import type { Board, CellPosition, PathGridSize, PathDirection, PathPhase, SelectedBlock } from "./logic";
 
 type Props = {
   phase: PathPhase;
@@ -61,56 +57,6 @@ function formatTime(seconds: number) {
   return `${minutes}:${rest}`;
 }
 
-function StatPill({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string | number;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "min-w-0 rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4",
-        className
-      )}
-    >
-      <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-0.5 truncate font-game text-2xl leading-none text-card-foreground sm:text-3xl">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function Hud({
-  level,
-  score,
-  streak,
-  timeLeft,
-}: Pick<Props, "level" | "score" | "streak" | "timeLeft">) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <StatPill label="Level" value={level} />
-      <StatPill label="Score" value={score} />
-      <StatPill label="Timer" value={formatTime(timeLeft)} />
-      <div className="rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4">
-        <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Streak
-        </p>
-        <p className="mt-0.5 flex items-center gap-1 font-game text-2xl leading-none text-primary sm:text-3xl">
-          <Zap className="size-4 fill-arcade" />
-          {streak}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function GameShell({
   children,
   phaseLabel,
@@ -126,37 +72,7 @@ function GameShell({
   streak: number;
   timeLeft: number;
 }) {
-  return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
-      <Hud level={level} score={score} streak={streak} timeLeft={timeLeft} />
-      {children}
-    </div>
-  );
-}
-
-function TimerBar({ timeLeft, timeLimit }: Pick<Props, "timeLeft" | "timeLimit">) {
-  const progress = Math.max(0, Math.min(1, timeLeft / timeLimit));
-
-  return (
-    <div className="rounded-lg border-4 border-border bg-card p-3 text-card-foreground shadow-pop-md">
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-inter text-xs font-black uppercase tracking-wide text-muted-foreground">
-          <Timer className="size-4" />
-          Timer
-        </p>
-        <p className="font-game text-3xl leading-none text-primary">{formatTime(timeLeft)}</p>
-      </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-border bg-muted">
-        <div
-          className={cn(
-            "h-full transition-all duration-500",
-            progress > 0.5 ? "bg-success" : progress > 0.25 ? "bg-arcade" : "bg-danger"
-          )}
-          style={{ width: `${progress * 100}%` }}
-        />
-      </div>
-    </div>
-  );
+  return <GameSession level={level} score={score} streak={streak} timer={formatTime(timeLeft)} instruction={phaseLabel}>{children}</GameSession>;
 }
 
 function SizeSelector({
@@ -164,7 +80,7 @@ function SizeSelector({
   onSelectSize,
 }: Pick<Props, "gridSize" | "onSelectSize">) {
   return (
-    <div className="rounded-lg border-4 border-border bg-card p-3 text-card-foreground shadow-pop-md">
+    <div className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
       <p className="font-inter text-[10px] font-black uppercase tracking-wide text-muted-foreground">
         Grid size
       </p>
@@ -178,7 +94,7 @@ function SizeSelector({
               type="button"
               onClick={() => onSelectSize(size)}
               className={cn(
-                "h-10 rounded-md border-2 px-2 font-game text-xl leading-none shadow-pop-2xs",
+                "h-10 rounded-md border-2 px-2 font-heading text-xl leading-none shadow-pop-2xs",
                 selected
                   ? "border-arcade-ink bg-arcade text-black hover:bg-[#ffd84d]"
                   : "border-border bg-card text-card-foreground hover:bg-primary hover:text-primary-foreground"
@@ -238,7 +154,7 @@ function BoardView({
 
       <div
         className={cn(
-          "grid aspect-square overflow-hidden border-[3px] border-border bg-background shadow-pop-lg",
+          "grid aspect-square overflow-hidden border-[3px] border-border bg-background shadow-sm",
           phase === "failed" && "animate-[grid-shake_0.38s_ease-in-out]"
         )}
         style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
@@ -332,7 +248,7 @@ function ControlButton({
       disabled={disabled}
       onClick={onClick}
       title={title}
-      className="h-14 rounded-lg border-4 border-border bg-card px-4 font-game text-2xl text-card-foreground shadow-pop-sm hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
+      className="h-14 rounded-2xl border border-border bg-card px-4 font-heading text-2xl text-card-foreground shadow-sm hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
     >
       {children}
     </Button>
@@ -372,7 +288,7 @@ function ControlPanel({
   return (
     <div
       className={cn(
-        "rounded-lg border-4 bg-card p-4 text-card-foreground shadow-pop-lg",
+        "rounded-lg border-4 bg-card p-4 text-card-foreground shadow-sm",
         phase === "failed"
           ? "border-danger-ink"
           : phase === "animating"
@@ -384,7 +300,7 @@ function ControlPanel({
         <div>
           <p
             className={cn(
-              "font-game text-3xl leading-none",
+              "font-heading text-3xl leading-none",
               phase === "failed"
                 ? "text-danger"
                 : phase === "animating"
@@ -405,7 +321,7 @@ function ControlPanel({
           <Button
             type="button"
             onClick={onRetry}
-            className="h-11 rounded-md border-2 border-border bg-card px-4 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-primary hover:text-primary-foreground"
+            className="h-11 rounded-xl border border-border bg-card px-4 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-primary hover:text-primary-foreground"
           >
             Keep Editing
           </Button>
@@ -444,26 +360,7 @@ function ResultScreen({
       streak={streak}
       timeLeft={0}
     >
-      <section className="mx-auto grid w-full max-w-3xl gap-4 rounded-lg border-4 border-border bg-card p-5 text-center text-card-foreground shadow-pop-xl sm:grid-cols-3">
-        <div className="sm:col-span-3">
-          <Trophy className="mx-auto size-10 fill-arcade text-arcade" />
-          <h2 className="mt-3 font-game text-4xl leading-none text-card-foreground drop-shadow-pop-sm">
-            Routes Complete
-          </h2>
-        </div>
-        <StatPill label="Final Score" value={score} />
-        <StatPill label="Best Level" value={highestLevel} />
-        <StatPill label="Streak" value={streak} />
-        <Button
-          variant="pixel"
-          size="lg"
-          onClick={onRestart}
-          className="h-12 rounded-lg border-4 font-game text-2xl sm:col-span-3"
-        >
-          <RotateCcw className="size-5" />
-          Play Again
-        </Button>
-      </section>
+      <GameResultScreen title="Routes complete" score={score} levelsCleared={highestLevel} onRestart={onRestart}><p className="mt-3 text-sm text-muted-foreground">Final streak: {streak}</p></GameResultScreen>
     </GameShell>
   );
 }
@@ -517,20 +414,12 @@ export default function PathFinderUI({
       timeLeft={timeLeft}
     >
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-        <div className="grid gap-4 lg:grid-cols-[1fr_260px_240px]">
-          <div className="rounded-lg border-4 border-border bg-card p-3 text-card-foreground shadow-pop-md">
-            <p className="font-inter text-[10px] font-black uppercase tracking-wide text-muted-foreground">
-              Objective
-            </p>
-            <p className="mt-1 font-game text-2xl leading-none text-card-foreground sm:text-3xl">
-              Launch to Location
-            </p>
-          </div>
+        <div className="flex flex-col gap-3">
           <SizeSelector gridSize={gridSize} onSelectSize={onSelectSize} />
           <TimerBar timeLeft={timeLeft} timeLimit={timeLimit} />
         </div>
 
-        <div className="rounded-lg border-4 border-border bg-card p-4 shadow-pop-xl">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <BoardView
             board={board}
             selectedBlock={selectedBlock}

@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   title: "Ant Smasher — Reflex & Coordination Challenge | Blync Pro",
   description:
     "Smash the ants before they escape! Test reflexes and hand-eye coordination with Blync Pro.",
-  alternates: { canonical: `${siteConfig.url}/games/brain/ant-smasher` },
+  alternates: { canonical: `${siteConfig.url}/play/brain-games/ant-smasher` },
   openGraph: {
     title: "Ant Smasher | Blync Pro Brain Games",
     description: "Play Ant Smasher online — fast-paced reflex game with Blync Pro.",
-    url: `${siteConfig.url}/games/brain/ant-smasher`,
+    url: `${siteConfig.url}/play/brain-games/ant-smasher`,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Ant Smasher — Blync" }],
   },
 };
@@ -22,7 +22,7 @@ const schema = {
   operatingSystem: "Web",
   applicationCategory: "GameApplication",
   offers: { "@type": "Offer", price: "49", priceCurrency: "INR" },
-  url: `${siteConfig.url}/games/brain/ant-smasher`,
+  url: `${siteConfig.url}/play/brain-games/ant-smasher`,
   description: "Fast-paced ant smashing reflex game — online brain training with Blync Pro.",
 };
 

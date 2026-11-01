@@ -1,9 +1,10 @@
+import { headers } from "next/headers";
+import { authPageHref, getSafeReturnPath } from "@/lib/auth-navigation";
 import type { Metadata } from "next";
 import { getCachedSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { UserProvider } from "@/context/UserContext";
 import Header from "@/components/common/Header";
-import GameBackgroundGrid from "@/components/common/GameBackgroundGrid";
 import { getUserIsPro } from "@/lib/subscription";
 import GamePaywall from "@/components/games/GamePaywall";
 
@@ -20,12 +21,14 @@ export default async function DashboardLayout({
 }) {
   let user: any = null;
   let isPro = false;
+  const requestHeaders = await headers();
+  const returnTo = getSafeReturnPath(requestHeaders.get("x-blync-request-path"), "/games/cognitive");
 
   try {
     const session = await getCachedSession();
 
     if (!session) {
-      return redirect("/register?redirect=/play");
+      return redirect(authPageHref("/register", returnTo));
     }
 
     const sessionUser = session.user;
@@ -41,15 +44,14 @@ export default async function DashboardLayout({
       throw error;
     }
     // DB unreachable — redirect to register as safe fallback
-    return redirect("/register");
+    return redirect(authPageHref("/register", returnTo));
   }
 
   return (
     <UserProvider user={user}>
       <Header />
-      <GameBackgroundGrid />
 
-      <main className="relative z-10 flex-1 p-3 sm:p-6">
+      <main className="relative z-10 min-h-dvh flex-1 bg-muted/20 px-3 sm:px-6">
         {!isPro ? <GamePaywall /> : children}
       </main>
     </UserProvider>

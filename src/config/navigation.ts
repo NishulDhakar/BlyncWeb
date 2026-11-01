@@ -40,7 +40,7 @@ export const footerNavItems = {
 
     resources: [
         { label: "Game Guide", href: "/docs" },
-        { label: "Rules & Guides", href: "/rules/switch-challenge" },
+        { label: "Rules & Guides", href: "/rules" },
         { label: "Capgemini Prep", href: "/games/cognitive" },
         { label: "Cognizant Prep", href: "/cognizant-games" },
         { label: "Blog", href: "/blog" },

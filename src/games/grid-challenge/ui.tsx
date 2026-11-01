@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, XCircle, Heart, Zap } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ResultCard from '@/components/common/Result';
 import { useRouter } from 'next/navigation';
@@ -44,7 +44,6 @@ interface Props {
 // ── Dot Field ────────────────────────────────────────────────────────────────
 function DotField({
   dots,
-  memoryDotIds,
   blinkDotId,
   recallClicks,
   phase,
@@ -154,7 +153,6 @@ function GridPattern({ grid, label }: { grid: boolean[][]; label: string }) {
 export default function GridChallengeUI({
   phase,
   level,
-  lives,
   score,
   dots,
   memoryDotIds,
@@ -170,7 +168,6 @@ export default function GridChallengeUI({
   recallShake,
   symCorrect,
   symWrong,
-  streak,
   onAnswer,
   onDotClick,
   onReset,
@@ -236,7 +233,7 @@ export default function GridChallengeUI({
           wrong={symWrong}
           score={score}
           resetGame={onReset}
-          onCheckRank={() => router.push('/leaderboard')}
+          onCheckRank={() => router.push('/dashboard/leaderboard')}
         />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-border/40 bg-muted/20 p-4 text-center">
@@ -253,35 +250,10 @@ export default function GridChallengeUI({
   }
 
   // ── HUD (shared across blinking / symmetry / recall) ─────────────────────
-  const hud = (
-    <div className="flex items-center justify-between mb-4 px-1">
-      <div className="flex items-center gap-2">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Heart
-            key={i}
-            className={cn(
-              'w-4 h-4 transition-colors',
-              i < lives ? 'text-rose-400 fill-rose-400' : 'text-muted-foreground/30'
-            )}
-          />
-        ))}
-      </div>
-      <div className="flex items-center gap-3 text-sm">
-        {streak >= 2 && (
-          <span className="flex items-center gap-1 text-amber-400 font-bold">
-            <Zap className="w-3.5 h-3.5" /> ×{streak}
-          </span>
-        )}
-        <span className="font-mono font-bold tabular-nums">{score} pts</span>
-      </div>
-    </div>
-  );
-
   // ── Blinking phase ───────────────────────────────────────────────────────────
   if (phase === 'blinking') {
     return (
       <div className="w-full max-w-2xl mx-auto space-y-4">
-        {hud}
         <div className="flex items-center justify-between px-1 mb-2">
           <p className="text-sm font-semibold text-amber-400 animate-pulse">
             Remember this dot!
@@ -311,7 +283,6 @@ export default function GridChallengeUI({
     const progress = symmetryTimeLeft / symmetryTimeMax;
     return (
       <div className="w-full max-w-2xl mx-auto space-y-4">
-        {hud}
 
         {/* Timer bar */}
         <div className="w-full h-1.5 rounded-full bg-muted/40 overflow-hidden">
@@ -405,7 +376,6 @@ export default function GridChallengeUI({
   if (phase === 'recall') {
     return (
       <div className="w-full max-w-2xl mx-auto space-y-4">
-        {hud}
         <div className="flex items-center justify-between px-1">
           <p className="text-sm font-bold">Click the dots in correct sequence</p>
           <span className="text-xs font-mono text-muted-foreground">

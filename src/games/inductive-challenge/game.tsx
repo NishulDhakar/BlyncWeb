@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { generatePuzzle, checkAnswer, InductivePuzzle } from "./logic";
-import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import InductiveChallengeUI from "./ui";
 import { formatTime } from "@/lib/gameUtils";
@@ -85,8 +84,8 @@ export default function InductiveGame() {
   };
 
   return (
-    <Container>
-      <GamePage title="Inductive Challenge" level={level} timer={formatTime(sessionTime)}>
+    <>
+      <GamePage score={correct} title="Inductive Challenge" level={level} timer={formatTime(sessionTime)}>
         <InductiveChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -101,6 +100,6 @@ export default function InductiveGame() {
           level={level}
         />
       </GamePage>
-    </Container>
+    </>
   );
 }

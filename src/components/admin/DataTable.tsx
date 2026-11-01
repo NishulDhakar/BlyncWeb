@@ -78,14 +78,18 @@ export function DataTable<T>({
       list = list.filter((item) => searchKey(item).toLowerCase().includes(q));
     }
     if (sortKey) {
-      list.sort((a: any, b: any) => {
-        const valA = a[sortKey];
-        const valB = b[sortKey];
+      list.sort((a, b) => {
+        const valA = (a as Record<string, unknown>)[sortKey];
+        const valB = (b as Record<string, unknown>)[sortKey];
         if (valA === valB) return 0;
         if (valA == null) return 1;
         if (valB == null) return -1;
-        if (valA < valB) return sortOrder === "asc" ? -1 : 1;
-        return sortOrder === "asc" ? 1 : -1;
+        const comparison = typeof valA === "number" && typeof valB === "number"
+          ? valA - valB
+          : valA instanceof Date && valB instanceof Date
+            ? valA.getTime() - valB.getTime()
+            : String(valA).localeCompare(String(valB), undefined, { numeric: true, sensitivity: "base" });
+        return sortOrder === "asc" ? comparison : -comparison;
       });
     }
     return list;
@@ -93,12 +97,15 @@ export function DataTable<T>({
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const page = Math.min(currentPage, totalPages);
   const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (page - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage, pageSize]);
+  }, [filteredData, page, pageSize]);
 
   const handleSort = (key: string) => {
+    setCurrentPage(1);
+    setSelectedIds(new Set());
     if (sortKey === key) {
       if (sortOrder === "asc") setSortOrder("desc");
       else {
@@ -111,12 +118,11 @@ export function DataTable<T>({
     }
   };
 
+  // A bulk action can only affect selected records visible on the current page.
+  const visibleSelectedIds = paginatedData.map(keyExtractor).filter((id) => selectedIds.has(id));
+  const allPageSelected = paginatedData.length > 0 && visibleSelectedIds.length === paginatedData.length;
   const toggleSelectAll = () => {
-    if (selectedIds.size === paginatedData.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(paginatedData.map(keyExtractor)));
-    }
+    setSelectedIds(allPageSelected ? new Set() : new Set(paginatedData.map(keyExtractor)));
   };
 
   const toggleSelect = (id: string, e: React.MouseEvent) => {
@@ -131,15 +137,18 @@ export function DataTable<T>({
     <div className="flex flex-col gap-3">
       {/* Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 items-center gap-2 max-w-sm">
+        <div className="flex flex-1 items-center gap-2 min-w-0 flex-wrap sm:max-w-xl">
           {searchKey && (
             <div className="relative w-full">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
+                aria-label={searchPlaceholder}
+                type="search"
                 placeholder={searchPlaceholder}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
+                  setSelectedIds(new Set());
                   setCurrentPage(1);
                 }}
                 className="h-9 pl-8 text-xs font-medium"
@@ -154,12 +163,15 @@ export function DataTable<T>({
                 {filterOptions.map((f) => (
                   <button
                     key={f.value}
+                    type="button"
+                    aria-pressed={activeFilter === f.value}
                     onClick={() => {
                       onFilterChange(f.value);
+                      setSelectedIds(new Set());
                       setCurrentPage(1);
                     }}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                      "min-h-11 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                       activeFilter === f.value
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
@@ -174,10 +186,10 @@ export function DataTable<T>({
         </div>
 
         <div className="flex items-center gap-2">
-          {selectedIds.size > 0 && bulkActions && (
+          {visibleSelectedIds.length > 0 && bulkActions && (
             <div className="flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs text-foreground">
               <span className="font-semibold tabular-nums">
-                {selectedIds.size} selected
+                {visibleSelectedIds.length} selected
               </span>
               <div className="h-3 w-[1px] bg-border mx-1" />
               {bulkActions.map((ba) => (
@@ -185,7 +197,7 @@ export function DataTable<T>({
                   key={ba.label}
                   size="sm"
                   variant={ba.variant || "outline"}
-                  onClick={() => ba.action(Array.from(selectedIds))}
+                  onClick={() => ba.action(visibleSelectedIds)}
                   className="h-7 text-xs px-2"
                 >
                   {ba.label}
@@ -209,8 +221,8 @@ export function DataTable<T>({
       </div>
 
       {/* Table Box */}
-      <div className="relative overflow-x-auto rounded-xl border border-border/80 bg-card shadow-xs">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="custom-scrollbar relative overflow-x-auto rounded-xl border border-border/80 bg-card shadow-xs">
+        <table aria-label="Records" aria-busy={loading} className="w-full text-left text-sm border-collapse">
           <thead>
             <tr className="border-b border-border/80 bg-muted/30 text-muted-foreground text-[11px] uppercase tracking-wider font-semibold">
               {bulkActions && (
@@ -218,10 +230,12 @@ export function DataTable<T>({
                   <button
                     type="button"
                     onClick={toggleSelectAll}
-                    className="flex items-center justify-center cursor-pointer"
+                    aria-label="Select all records on this page"
+                    aria-pressed={allPageSelected}
+                    disabled={loading || paginatedData.length === 0}
+                    className="flex min-h-11 min-w-11 items-center justify-center cursor-pointer"
                   >
-                    {selectedIds.size === paginatedData.length &&
-                    paginatedData.length > 0 ? (
+                    {allPageSelected ? (
                       <CheckSquare className="h-3.5 w-3.5 text-primary" />
                     ) : (
                       <Square className="h-3.5 w-3.5 opacity-60" />
@@ -232,6 +246,8 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
+                  scope="col"
+                  aria-sort={col.sortable ? (sortKey === col.key ? (sortOrder === "asc" ? "ascending" : "descending") : "none") : undefined}
                   style={col.width ? { width: col.width } : undefined}
                   className={cn(
                     "px-3.5 py-2.5 font-medium whitespace-nowrap",
@@ -240,11 +256,13 @@ export function DataTable<T>({
                     col.sortable &&
                       "cursor-pointer select-none hover:text-foreground"
                   )}
-                  onClick={() => col.sortable && handleSort(col.key)}
                 >
-                  <div
+                  <button
+                    type="button"
+                    disabled={!col.sortable}
+                    onClick={() => handleSort(col.key)}
                     className={cn(
-                      "inline-flex items-center gap-1",
+                      "inline-flex min-h-11 items-center gap-1 disabled:cursor-default",
                       col.align === "right" && "justify-end",
                       col.align === "center" && "justify-center"
                     )}
@@ -260,7 +278,7 @@ export function DataTable<T>({
                         )}
                       />
                     )}
-                  </div>
+                  </button>
                 </th>
               ))}
             </tr>
@@ -292,11 +310,18 @@ export function DataTable<T>({
             ) : (
               paginatedData.map((item) => {
                 const id = keyExtractor(item);
-                const isSelected = selectedIds.has(id);
+                const isSelected = visibleSelectedIds.includes(id);
                 return (
                   <tr
                     key={id}
                     onClick={() => onRowClick && onRowClick(item)}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (onRowClick && event.target === event.currentTarget && event.key === "Enter") {
+                        event.preventDefault();
+                        onRowClick(item);
+                      }
+                    }}
                     className={cn(
                       "transition-colors hover:bg-muted/40",
                       isSelected && "bg-primary/[0.04]",
@@ -308,7 +333,9 @@ export function DataTable<T>({
                         <button
                           type="button"
                           onClick={(e) => toggleSelect(id, e)}
-                          className="flex items-center justify-center cursor-pointer"
+                          aria-label={`Select record ${id}`}
+                          aria-pressed={isSelected}
+                          className="flex min-h-11 min-w-11 items-center justify-center cursor-pointer"
                         >
                           {isSelected ? (
                             <CheckSquare className="h-3.5 w-3.5 text-primary" />
@@ -329,7 +356,7 @@ export function DataTable<T>({
                       >
                         {col.render
                           ? col.render(item)
-                          : ((item as any)[col.key] ?? "—")}
+                          : (((item as Record<string, unknown>)[col.key] ?? "—") as React.ReactNode)}
                       </td>
                     ))}
                   </tr>
@@ -341,33 +368,33 @@ export function DataTable<T>({
 
         {/* Pagination Bar */}
         {!loading && filteredData.length > 0 && (
-          <div className="flex items-center justify-between border-t border-border/80 px-4 py-2 text-xs text-muted-foreground">
-            <span className="tabular-nums">
-              Showing {(currentPage - 1) * pageSize + 1}–
-              {Math.min(currentPage * pageSize, filteredData.length)} of{" "}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 px-4 py-2 text-xs text-muted-foreground">
+            <span role="status" className="tabular-nums">
+              Showing {(page - 1) * pageSize + 1}–
+              {Math.min(page * pageSize, filteredData.length)} of{" "}
               {filteredData.length} records
             </span>
             <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 w-7 p-0"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
+                className="h-11 w-11 p-0"
+                aria-label="Previous page"
+                onClick={() => { setCurrentPage(Math.max(1, page - 1)); setSelectedIds(new Set()); }}
+                disabled={page === 1}
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
               <span className="tabular-nums px-2 font-medium text-foreground">
-                Page {currentPage} of {totalPages}
+                Page {page} of {totalPages}
               </span>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 w-7 p-0"
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                disabled={currentPage === totalPages}
+                className="h-11 w-11 p-0"
+                aria-label="Next page"
+                onClick={() => { setCurrentPage(Math.min(totalPages, page + 1)); setSelectedIds(new Set()); }}
+                disabled={page === totalPages}
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </Button>

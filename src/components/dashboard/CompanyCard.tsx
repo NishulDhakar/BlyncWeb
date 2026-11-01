@@ -23,9 +23,10 @@ export function CompanyCard({
   const targetHref = href || `/dashboard/companies/${company.slug}`;
 
   return (
-    <div
+    <Link
+      href={targetHref}
       className={cn(
-        "group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-4 transition-all duration-150 hover:border-border hover:shadow-2xs",
+        "group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
@@ -33,23 +34,23 @@ export function CompanyCard({
         <div className="flex items-center gap-3">
           <CompanyLogo company={company} size="sm" />
           <div className="min-w-0 flex-1">
-            <h4 className="truncate text-sm font-semibold tracking-tight text-foreground">
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
               {company.name}
-            </h4>
-            <p className="truncate text-xs text-muted-foreground">
+            </h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {totalGames} {totalGames === 1 ? "game" : "games"}
             </p>
           </div>
         </div>
 
         <div className="mt-4">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-muted-foreground">Progress</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground">Games practised</span>
             <span className="font-medium text-foreground">
-              {completedGames} / {totalGames} completed
+              {completedGames} / {totalGames}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${company.name} games practised`} aria-valuemin={0} aria-valuemax={totalGames} aria-valuenow={completedGames}>
             <div
               className="h-full rounded-full bg-primary transition-all duration-300"
               style={{ width: `${percent}%` }}
@@ -58,15 +59,10 @@ export function CompanyCard({
         </div>
       </div>
 
-      <div className="mt-4 pt-1">
-        <Link
-          href={targetHref}
-          className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg border border-border/70 bg-muted/30 px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
-        >
-          <span>Practice</span>
-          <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5" />
-        </Link>
+      <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4 text-sm font-medium text-primary">
+        <span>Explore assessment</span>
+        <ArrowRight aria-hidden="true" className="size-4" />
       </div>
-    </div>
+    </Link>
   );
 }

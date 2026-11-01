@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import MemoryChallengeUI from '@/components/memory-games/MemoryChallengeUI';
-import Container from '@/components/common/Container';
+
 import GamePage from '@/components/common/GamePage';
-import Image from 'next/image';
+
 import confetti from 'canvas-confetti';
-import {
-    Heart, Star, Zap, Cloud, Moon, Sun,
-    Music, Anchor, Bell, Snowflake, Ghost, Gamepad2
-} from 'lucide-react';
+import { Heart, Star, Zap, Cloud, Moon, Sun, Music, Anchor, Bell, Snowflake, Ghost, Gamepad2 } from 'lucide-react';
 import type { CardType } from '@/features/memory-challenge/types';
 
 // --- Constants & Config ---
@@ -234,11 +231,14 @@ export default function MemoryChallengePage() {
                 <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px]" />
             </div> */}
 
-            <div className="relative z-10 pt-24">
-                <Container>
+            <div className="relative z-10">
+                <>
                     <GamePage
                         title="Color Match"
                         level={level}
+                        score={score}
+                        streak={streak}
+                        extraHeaderContent={<span>{matchedPairs} / {cards.length / 2} pairs · {moves} moves</span>}
                         timer={formatTime(timeLeft)}
                     >
                         <MemoryChallengeUI
@@ -256,7 +256,7 @@ export default function MemoryChallengePage() {
                             startGame={() => startGame(1)}
                         />
                     </GamePage>
-                </Container>
+                </>
             </div>
         </div>
     );

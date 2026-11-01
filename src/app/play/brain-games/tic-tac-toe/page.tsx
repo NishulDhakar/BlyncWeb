@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   title: "Tic Tac Toe — Strategy & Logic Challenge | Blync Pro",
   description:
     "Play Tic Tac Toe online against the computer. Classic strategy brain game with Blync Pro.",
-  alternates: { canonical: `${siteConfig.url}/games/brain/tic-tac-toe` },
+  alternates: { canonical: `${siteConfig.url}/play/brain-games/tic-tac-toe` },
   openGraph: {
     title: "Tic Tac Toe | Blync Pro Brain Games",
     description: "Play Tic Tac Toe online — classic strategy game with Blync Pro.",
-    url: `${siteConfig.url}/games/brain/tic-tac-toe`,
+    url: `${siteConfig.url}/play/brain-games/tic-tac-toe`,
     images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Tic Tac Toe — Blync" }],
   },
 };
@@ -22,7 +22,7 @@ const schema = {
   operatingSystem: "Web",
   applicationCategory: "GameApplication",
   offers: { "@type": "Offer", price: "49", priceCurrency: "INR" },
-  url: `${siteConfig.url}/games/brain/tic-tac-toe`,
+  url: `${siteConfig.url}/play/brain-games/tic-tac-toe`,
   description: "Classic Tic Tac Toe strategy game — online brain training with Blync Pro.",
 };
 

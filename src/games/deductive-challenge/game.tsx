@@ -2,11 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { generatePuzzle, checkAnswer, Puzzle, Symbol as GameSymbol } from "./logic";
-import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import DeductiveChallengeUI from "./ui";
 import { saveScore } from "@/features/scoring/actions";
-import Image from "next/image";
 
 const TIME_PER_QUESTION = 20;
 const SESSION_TIME = 180;
@@ -91,9 +89,8 @@ export default function DeductiveGame() {
       {/* <div className="fixed inset-0">
         <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
       </div> */}
-      <div className="fixed inset-0 -z-0 bg-black/20" />
-      <Container>
-        <GamePage title="Deductive Challenge" level={level} timer={formatTime(sessionTime)}>
+      <>
+        <GamePage score={correct} title="Deductive Challenge" level={level} timer={formatTime(sessionTime)}>
           <DeductiveChallengeUI
             puzzle={puzzle}
             isAnswered={isAnswered}
@@ -108,7 +105,7 @@ export default function DeductiveGame() {
             level={level}
           />
         </GamePage>
-      </Container>
+      </>
     </div>
   );
 }

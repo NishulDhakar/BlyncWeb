@@ -27,9 +27,9 @@ const faqPageSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "Capgemini Cognitive Games Practice 2026 | Blync",
+  title: "Capgemini Cognitive Ability Games Practice",
   description:
-    "Master all 6 Capgemini cognitive games. Switch, Grid, Digit, Motion, Inductive & Deductive challenge drills. Trusted by 6,400+ candidates for 2026 placement prep.",
+    "Prepare for Capgemini cognitive ability games with Switch, Grid, Digit and Motion challenges. Explore free guides and timed practice with Blync Pro.",
   keywords: [
     "capgemini cognitive games",
     "capgemini game based aptitude",
@@ -79,11 +79,11 @@ export default function Home() {
       />
       <div>
         <Hero />
+        <GamesSection />
         <WhyUs />
         <LogoMarquee />
         <About />
         <NumbersSpeak />
-        {/* <GamesSection /> */}
         <HowItWorks />
         <Testimonial />
         <FAQ />

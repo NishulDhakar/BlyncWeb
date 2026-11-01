@@ -36,6 +36,7 @@ export default async function AssessmentPage({ params }: Props) {
 
   return (
     <HtmlGame
+      slug={slug}
       folder={game.htmlFolder}
       scriptFile={SCRIPT_FILE[slug]}
       title={game.name}

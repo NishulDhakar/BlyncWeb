@@ -20,7 +20,8 @@ function getCtx(ref: React.MutableRefObject<AudioContext | null>): AudioContext 
       ref.current = new (window.AudioContext ||
         (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext!)();
     }
-    if (ref.current.state === 'suspended') ref.current.resume();
+    // Navigation can close the context while a browser resume is pending.
+    if (ref.current.state === 'suspended') void ref.current.resume().catch(() => {});
     return ref.current;
   } catch {
     return null;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import MotionChallengeUI from "./ui";
 import { formatTime } from "@/lib/gameUtils";
@@ -59,8 +58,8 @@ export default function MotionGame() {
   };
 
   return (
-    <Container>
-      <GamePage title="Motion Challenge" level={level} timer={formatTime(sessionTime)}>
+    <>
+      <GamePage score={Math.max(0, correct * 4 - wrong)} title="Motion Challenge" level={level} timer={formatTime(sessionTime)}>
         <MotionChallengeUI
           key={gameKey}
           levelIndex={level - 1}
@@ -72,6 +71,6 @@ export default function MotionGame() {
           resetGame={resetGame}
         />
       </GamePage>
-    </Container>
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { authPageHref, getSafeReturnPath } from "@/lib/auth-navigation";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCachedSession } from "@/lib/auth";
@@ -20,7 +22,10 @@ export const metadata: Metadata = {
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getCachedSession();
 
-  if (!session) redirect("/register");
+  if (!session) {
+    const h = await headers();
+    redirect(authPageHref("/register", getSafeReturnPath(h.get("x-blync-request-path"))));
+  }
 
   const streak = await getStreak(session.user.id).catch(() => ({
     currentStreak: 0,

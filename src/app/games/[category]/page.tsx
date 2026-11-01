@@ -10,7 +10,7 @@ import { Github } from "lucide-react";
 // ── Category configuration ──────────────────────────────────────────────────
 const CATEGORY_CONFIG = {
   cognitive: {
-    title: "All 6 Capgemini Cognitive Games — Practice & Mock Tests 2026",
+    title: "Capgemini Cognitive Games Practice and Guides",
     description:
       "Practice all 6 Capgemini cognitive ability games. Switch, Digit, Motion, Grid, Inductive & Deductive challenges with full mock tests & solutions on Blync Pro.",
     keywords: [
@@ -40,15 +40,15 @@ const CATEGORY_CONFIG = {
     faq: [
       {
         name: "Is the Capgemini game round elimination based?",
-        text: "Yes. The Capgemini game-based aptitude test is typically an elimination round. You must clear the cut-off in games like Switch Challenge and Deductive Logic to proceed to the next interview stage.",
+        text: "Assessment stages and progression criteria depend on the role and recruitment process. Check your assessment invitation for the requirements that apply to you.",
       },
       {
         name: "How many games are in the Capgemini cognitive assessment?",
-        text: "Usually 4–6 games, most commonly Switch Challenge, Grid Challenge, Digit Challenge, and Deductive/Inductive reasoning puzzles.",
+        text: "The number and selection can vary. This library includes Switch, Grid, Digit and other cognitive exercises for independent preparation; use your invitation to confirm the actual assessment format.",
       },
       {
         name: "Are Cognizant GenC games similar to Capgemini?",
-        text: "Yes. Both companies often use the same assessment platform (Aon/cut-e). Practicing Switch Challenge and grid-based logic games helps you pass both.",
+        text: "Both preparation paths can involve reasoning and attention exercises, but the games and test provider may differ. Practise the skills relevant to your invitation; completing these exercises does not guarantee a pass.",
       },
       {
         name: "Are these cognitive games free to practice?",
@@ -58,7 +58,7 @@ const CATEGORY_CONFIG = {
     crossLink: null,
   },
   memory: {
-    title: "Memory Games Online — Brain Training & Recall Practice | Blync Pro",
+    title: "Memory Games Online and Recall Practice",
     description:
       "Play online memory games to improve recall speed, working memory, and short-term retention. Memory Challenge & Recall Challenge with Blync Pro.",
     keywords: [
@@ -74,7 +74,7 @@ const CATEGORY_CONFIG = {
       "Play online memory games. Improve recall, working memory & retention with Blync Pro.",
     ogAlt: "Memory Games — Blync",
     heading: "Memory Games",
-    heroText: (count: number) => (
+    heroText: () => (
       <p className="relative text-lg text-muted-foreground max-w-2xl leading-relaxed">
         Improve your{" "}
         <span className="text-foreground font-semibold">working memory, recall speed</span>, and
@@ -84,7 +84,7 @@ const CATEGORY_CONFIG = {
     faq: [
       {
         name: "Do memory games actually improve memory?",
-        text: "Yes. Regular practice with working memory tasks has been shown to improve short-term recall, attention span, and pattern retention — all of which help in cognitive assessments and daily tasks.",
+        text: "These exercises let you practise remembering and recalling information within the game. Your in-game progress does not establish an improvement in general memory or everyday cognitive ability.",
       },
       {
         name: "What is the difference between Memory Challenge and Recall Challenge?",
@@ -98,7 +98,7 @@ const CATEGORY_CONFIG = {
     crossLink: { label: "Also explore Cognitive Games", href: "/games/cognitive", description: "Switch, Digit, Motion & more — perfect for Capgemini &amp; Cognizant aptitude rounds." },
   },
   brain: {
-    title: "Brain Games Online — Logic, Puzzles & Reflex Training | Blync Pro",
+    title: "Brain Games Online: Logic and Puzzle Practice",
     description:
       "Play online brain games — Sudoku, Minesweeper, 15 Puzzle, Snake, Tic Tac Toe & more. Sharpen logic, strategy, reflexes, and memory with Blync Pro.",
     keywords: [
@@ -117,7 +117,7 @@ const CATEGORY_CONFIG = {
       "Play brain games — Sudoku, Minesweeper, Snake & more. Sharpen logic and reflexes with Blync Pro.",
     ogAlt: "Brain Games — Blync",
     heading: "Brain Games",
-    heroText: (count: number) => (
+    heroText: () => (
       <p className="relative text-lg text-muted-foreground max-w-2xl leading-relaxed">
         Sharpen your{" "}
         <span className="text-foreground font-semibold">logic, strategy, reflexes</span>, and
@@ -132,7 +132,7 @@ const CATEGORY_CONFIG = {
       },
       {
         name: "Do brain games actually improve cognitive function?",
-        text: "Research shows that regular practice with puzzles and logic games can improve problem-solving speed, working memory, and attention span. While they're not a substitute for broader cognitive training, they're an effective and enjoyable way to keep your brain sharp.",
+        text: "You can practise puzzle strategies and track your performance in these games. Blync does not measure or guarantee broader changes in cognitive function.",
       },
       {
         name: "Are these brain games free to play?",
@@ -146,7 +146,7 @@ const CATEGORY_CONFIG = {
     crossLink: { label: "Also explore Cognitive Games", href: "/games/cognitive", description: "Switch, Digit, Motion & more — perfect for Capgemini &amp; Cognizant aptitude rounds." },
   },
   quiz: {
-    title: "Placement Assessment Practice — Technical & Debugging Rounds | Blync Pro",
+    title: "Technical and Debugging Assessment Practice",
     description:
       "Practice full-length placement assessments online. A 150-question Accenture technical quiz and two timed Capgemini-style debugging rounds with instant explanations on Blync Pro.",
     keywords: [
@@ -246,6 +246,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: config.title,
+    robots: gamesConfig.some((game) => game.category === category) ? undefined : { index: false, follow: true },
     description: config.description,
     keywords: [...config.keywords],
     alternates: { canonical: `${siteConfig.url}/games/${category}` },

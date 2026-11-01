@@ -20,30 +20,34 @@ export default function Music() {
     };
   }, []);
 
-  const toggleMusic = () => {
+  const toggleMusic = async () => {
     if (!audioRef.current) return;
 
     if (isPlaying) {
       audioRef.current.pause();
+      setIsPlaying(false);
     } else {
-      audioRef.current
-        .play()
-        .catch((err) => console.error("Audio play error:", err));
+      try {
+        await audioRef.current.play();
+        setIsPlaying(true);
+      } catch (err) {
+        console.error("Audio play error:", err);
+      }
     }
-    setIsPlaying(!isPlaying);
   };
 
   return (
     <button
+      type="button"
       onClick={toggleMusic}
       title={isPlaying ? "Mute music" : "Play music"}
       aria-label={isPlaying ? "Mute music" : "Play music"}
       aria-pressed={isPlaying}
-      className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-200"
+      className="flex size-11 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {isPlaying
-        ? <Volume2 size={16} className="text-white/70" />
-        : <VolumeX size={16} className="text-white/60" />
+        ? <Volume2 size={16} aria-hidden="true" />
+        : <VolumeX size={16} aria-hidden="true" />
       }
     </button>
   );

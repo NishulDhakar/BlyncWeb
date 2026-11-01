@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  CheckCircle2,
-  Heart,
-  Lock,
-  RotateCcw,
-  Trash2,
-  Trophy,
-  XCircle,
-  Zap,
-} from "lucide-react";
+import { SessionHud } from "@/games/shell/GameSession";
+import { GameResultScreen, TimerBar } from "@/games/shell/GameScreens";
+
+import { CheckCircle2, Lock, Trash2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { QuickMathPhase, QuickMathProblem } from "./logic";
 
@@ -45,59 +39,8 @@ function HudStrip({
   timeLeft,
   timeLimit,
 }: Pick<Props, "lives" | "level" | "score" | "streak" | "timeLeft" | "timeLimit">) {
-  const progress = Math.max(0, timeLeft / timeLimit);
-  const timerColor =
-    progress > 0.25 ? "bg-primary" : "bg-destructive";
-
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
-      {/* Stats row */}
-      <div className="flex items-center justify-between gap-2">
-        {/* Lives */}
-        <div className="flex items-center gap-1">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Heart
-              key={i}
-              className={cn(
-                "size-5 transition-all duration-300",
-                i < lives
-                  ? "fill-rose-500 text-rose-500"
-                  : "fill-transparent text-muted-foreground/35"
-              )}
-            />
-          ))}
-        </div>
-
-        {/* Timer count */}
-        <span className="font-mono text-2xl font-black tabular-nums text-card-foreground">
-          {timeLeft}s
-        </span>
-
-        {/* Streak */}
-        <span className="flex items-center gap-1 rounded-xl border border-border bg-muted px-3 py-1 text-sm font-bold text-card-foreground">
-          <Zap className="size-3.5 fill-primary text-primary" />
-          {streak}x
-        </span>
-      </div>
-
-      {/* Timer bar */}
-      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn("h-full rounded-full transition-all duration-700", timerColor)}
-          style={{ width: `${progress * 100}%` }}
-        />
-      </div>
-
-      {/* Level / Score row */}
-      <div className="mt-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        <span>Level {level}</span>
-        <span className="text-card-foreground/70">{score} pts</span>
-      </div>
-    </div>
-  );
+  return <div className="space-y-3"><SessionHud level={level} score={score} lives={lives} streak={streak} timer={`${timeLeft}s`} /><TimerBar timeLeft={timeLeft} timeLimit={timeLimit} /></div>;
 }
-
-/* ─────────────────────────── Equation board ─────────────────────────── */
 
 function EquationBoard({
   problem,
@@ -339,56 +282,8 @@ function ResultsScreen({
   wrongCount,
   onReset,
 }: Pick<Props, "score" | "highestLevel" | "bestStreak" | "correctCount" | "wrongCount" | "onReset">) {
-  return (
-    <div className="flex flex-col items-center gap-6 py-4 text-center">
-      <div>
-        <Trophy className="mx-auto size-14 fill-primary text-primary" />
-        <h2 className="mt-3 text-4xl font-black tracking-tight text-foreground">Game Over</h2>
-        <p className="mt-1 text-sm font-medium text-muted-foreground">Here&apos;s how you did</p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3 w-full">
-        {[
-          { label: "Score", value: score },
-          { label: "Best Level", value: highestLevel },
-          { label: "Best Streak", value: bestStreak },
-        ].map(({ label, value }) => (
-          <div
-            key={label}
-            className="rounded-2xl border border-border bg-card p-4 text-center shadow-sm"
-          >
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
-            <p className="mt-1 text-3xl font-black text-foreground">{value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 w-full">
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 py-4">
-          <CheckCircle2 className="size-5 text-emerald-500" />
-          <span className="text-3xl font-black text-emerald-600">{correctCount}</span>
-          <span className="text-xs font-bold text-muted-foreground">correct</span>
-        </div>
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 py-4">
-          <XCircle className="size-5 text-rose-500" />
-          <span className="text-3xl font-black text-rose-600">{wrongCount}</span>
-          <span className="text-xs font-bold text-muted-foreground">wrong</span>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onClick={onReset}
-        className="flex items-center gap-2.5 rounded-2xl border-2 border-border bg-card px-8 py-4 text-base font-bold text-card-foreground shadow-sm transition-all hover:bg-muted hover:border-ring active:scale-95"
-      >
-        <RotateCcw className="size-4" />
-        Play Again
-      </button>
-    </div>
-  );
+  return <GameResultScreen score={score} correct={correctCount} wrong={wrongCount} levelsCleared={highestLevel} bestStreak={bestStreak} onRestart={onReset} />;
 }
-
-/* ─────────────────────────── Main export ─────────────────────────── */
 
 export default function QuickMathUI({
   phase,
@@ -410,7 +305,7 @@ export default function QuickMathUI({
   onReset,
 }: Props) {
   return (
-    <div className="mx-auto w-full max-w-sm">
+    <div className="mx-auto w-full max-w-3xl">
       {/* -- Results -- */}
       {phase === "results" && (
         <ResultsScreen
@@ -426,13 +321,6 @@ export default function QuickMathUI({
       {/* -- Playing / Correct / Wrong -- */}
       {(phase === "playing" || phase === "correct" || phase === "wrong") && (
         <div className="flex flex-col gap-4">
-          {/* Title label */}
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Quick Math
-            </p>
-          </div>
-
           {/* HUD */}
           <HudStrip
             lives={lives}

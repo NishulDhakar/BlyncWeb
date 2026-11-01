@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import GameShell from "@/games/shell/GameShell";
 import GameMount from "@/games/GameMount";
 import { hasReactModule } from "@/games/moduleRegistry";
 import { gamePlayMetadata } from "@/games/seo";
@@ -37,9 +36,5 @@ export default async function PlayGamePage({ params }: Props) {
   const game = getGame(slug);
   if (!game || !hasReactModule(slug) || game.comingSoon) notFound();
 
-  return (
-    <GameShell slug={slug} wide={game.slug === "motion-challenge-advanced"}>
-      <GameMount slug={slug} />
-    </GameShell>
-  );
+  return <GameMount slug={slug} />;
 }

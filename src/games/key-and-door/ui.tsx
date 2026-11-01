@@ -1,28 +1,12 @@
 "use client";
 
-import {
-  ArrowDown,
-  DoorOpen,
-  MapPin,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  CheckCircle2,
-  KeyRound,
-  RotateCcw,
-  Trophy,
-  Zap,
-} from "lucide-react";
+import GameSession from "@/games/shell/GameSession";
+import { GameResultScreen } from "@/games/shell/GameScreens";
+
+import { ArrowDown, DoorOpen, MapPin, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, KeyRound, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type {
-  Cell,
-  Direction,
-  GameMode,
-  KeyGoal,
-  KeyDoorPhase,
-  LevelDefinition,
-} from "./logic";
+import type { Cell, Direction, GameMode, KeyGoal, KeyDoorPhase, LevelDefinition } from "./logic";
 
 type Props = {
   phase: KeyDoorPhase;
@@ -68,67 +52,6 @@ function formatTime(seconds: number) {
   return `${minutes}:${rest}`;
 }
 
-function StatPill({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string | number;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "min-w-0 rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4",
-        className
-      )}
-    >
-      <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-0.5 truncate font-game text-2xl leading-none text-card-foreground sm:text-3xl">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function Hud({
-  level,
-  score,
-  streak,
-  elapsedSeconds,
-  hasKey,
-  keysLeft,
-}: Pick<Props, "level" | "score" | "streak" | "elapsedSeconds" | "hasKey" | "keysLeft">) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      <StatPill label="Score" value={score} />
-      <StatPill label="Level" value={level} />
-      <StatPill label="Time" value={formatTime(elapsedSeconds)} />
-      <div className="rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4">
-        <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Keys Left
-        </p>
-        <p className={cn("mt-0.5 flex items-center gap-1 font-game text-2xl leading-none sm:text-3xl", hasKey ? "text-primary" : "text-muted-foreground/45")}>
-          <KeyRound className={cn("size-5", hasKey && "fill-arcade")} />
-          {keysLeft === 0 ? "Done" : keysLeft}
-        </p>
-      </div>
-      <div className="rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4">
-        <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Streak
-        </p>
-        <p className="mt-0.5 flex items-center gap-1 font-game text-2xl leading-none text-success sm:text-3xl">
-          <Zap className="size-4 fill-success" />
-          {streak}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function GameShell({
   children,
   phaseLabel,
@@ -148,19 +71,7 @@ function GameShell({
   hasKey: boolean;
   keysLeft: number;
 }) {
-  return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
-      <Hud
-        level={level}
-        score={score}
-        streak={streak}
-        elapsedSeconds={elapsedSeconds}
-        hasKey={hasKey}
-        keysLeft={keysLeft}
-      />
-      {children}
-    </div>
-  );
+  return <GameSession level={level} score={score} streak={streak} timer={formatTime(elapsedSeconds)} hud={<span>{hasKey ? "Key collected" : `${keysLeft} keys remaining`}</span>} instruction={phaseLabel}>{children}</GameSession>;
 }
 
 function DirectionButton({
@@ -181,7 +92,7 @@ function DirectionButton({
       title={`Move ${direction}`}
       onClick={() => onMove(direction)}
       className={cn(
-        "size-12 rounded-md border-2 border-border bg-card p-0 text-card-foreground shadow-pop-xs hover:bg-primary hover:text-primary-foreground",
+        "size-12 rounded-xl border border-border bg-card p-0 text-card-foreground shadow-sm hover:bg-primary hover:text-primary-foreground",
         className
       )}
     >
@@ -232,7 +143,7 @@ function Board({
     <div className="mx-auto w-full max-w-[min(88vw,520px)]">
       <div
         className={cn(
-          "grid aspect-square overflow-hidden rounded-lg border-4 border-border bg-background shadow-pop-xl",
+          "grid aspect-square overflow-hidden rounded-lg border-4 border-border bg-background shadow-sm",
           phase === "locked" && "animate-[grid-shake_0.38s_ease-in-out]"
         )}
         style={{ gridTemplateColumns: `repeat(${levelData.size}, minmax(0, 1fr))` }}
@@ -362,26 +273,7 @@ export default function KeyDoorUI({
         hasKey={hasKey}
         keysLeft={keysLeft}
       >
-        <section className="mx-auto grid w-full max-w-3xl gap-4 rounded-lg border-4 border-border bg-card p-5 text-center text-card-foreground shadow-pop-xl sm:grid-cols-3">
-          <div className="sm:col-span-3">
-            <Trophy className="mx-auto size-10 fill-arcade text-arcade" />
-            <h2 className="mt-3 font-game text-4xl leading-none text-card-foreground drop-shadow-pop-sm">
-              All Locks Cleared
-            </h2>
-          </div>
-          <StatPill label="Final Score" value={score} />
-          <StatPill label="Best Level" value={highestLevel} />
-          <StatPill label="Time" value={formatTime(elapsedSeconds)} />
-          <Button
-            variant="pixel"
-            size="lg"
-            onClick={onReset}
-            className="h-12 rounded-lg border-4 font-game text-2xl sm:col-span-3"
-          >
-            <RotateCcw className="size-5" />
-            Play Again
-          </Button>
-        </section>
+        <GameResultScreen title="All locks cleared" score={score} levelsCleared={highestLevel} onRestart={onReset}><p className="mt-3 text-sm text-muted-foreground">Elapsed time: {formatTime(elapsedSeconds)}</p></GameResultScreen>
       </GameShell>
     );
   }
@@ -401,7 +293,7 @@ export default function KeyDoorUI({
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-3 rounded-lg border-4 bg-card p-3 shadow-pop-md",
+            "flex flex-wrap items-center justify-between gap-3 rounded-lg border-4 bg-card p-3 shadow-sm",
             phase === "locked"
               ? "border-danger-ink text-danger"
               : phase === "level-complete"
@@ -419,7 +311,7 @@ export default function KeyDoorUI({
               <Button
                 type="button"
                 onClick={onToggleSolution}
-                className="h-10 rounded-md border-2 border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-success-ink hover:text-white"
+                className="h-10 rounded-xl border border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-success-ink hover:text-white"
               >
                 {showSolution ? "Hide Solution" : "Show Solution"}
               </Button>
@@ -427,7 +319,7 @@ export default function KeyDoorUI({
             <Button
               type="button"
               onClick={onReset}
-              className="h-10 rounded-md border-2 border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-primary hover:text-primary-foreground"
+              className="h-10 rounded-xl border border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-primary hover:text-primary-foreground"
             >
               <RotateCcw className="size-4" />
               Reset

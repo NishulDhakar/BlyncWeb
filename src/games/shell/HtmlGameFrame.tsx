@@ -106,7 +106,7 @@ export default function HtmlGameFrame({
   }, [visible, syncTheme]);
 
   const frameClass =
-    "block h-[calc(100vh-4rem)] min-h-[720px] w-full border-0 bg-background sm:h-[calc(100vh-5rem)] lg:h-[calc(100vh-6rem)]";
+    "block h-[80dvh] min-h-[640px] w-full rounded-xl border-0 bg-background";
 
   return (
     <div ref={holderRef}>

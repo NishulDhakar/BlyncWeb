@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import GameShell from "./shell/GameShell";
 
 /**
  * Client mount point for every React game module.
@@ -20,7 +21,7 @@ import type { ComponentType } from "react";
  */
 
 const loading = () => (
-  <div className="flex min-h-[420px] items-center justify-center text-sm text-muted-foreground">
+  <div role="status" className="flex min-h-[360px] items-center justify-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground">
     Loading game…
   </div>
 );
@@ -48,5 +49,5 @@ const GAME_MODULES: Record<string, ComponentType> = {
 export default function GameMount({ slug }: { slug: string }) {
   const Game = GAME_MODULES[slug];
   if (!Game) return null;
-  return <Game />;
+  return <GameShell slug={slug} wide={slug === "motion-challenge-advanced" || slug === "path-finder"}><Game /></GameShell>;
 }

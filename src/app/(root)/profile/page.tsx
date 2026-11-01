@@ -8,20 +8,15 @@ import { db } from "@/lib/db";
 import { subscriptions } from "@/lib/schema";
 import { eq, and } from "drizzle-orm";
 import ProfileClient from "./ProfileClient";
-import {
-  computePercentile,
-  computeCognitiveSkills,
-  computeCompanyReadiness,
-} from "./profile-utils";
 
 export const metadata: Metadata = {
-  title: "Candidate Profile & Assessment Portfolio | Blync",
+  title: "Profile & Progress | Blync",
   robots: { index: false },
 };
 
 export default async function ProfilePage() {
   const session = await getCachedSession();
-  if (!session) redirect("/register");
+  if (!session) redirect("/register?redirect=/profile");
 
   const [isPro, stats, streak] = await Promise.all([
     getUserIsPro(session.user.id).catch(() => false),
@@ -43,28 +38,12 @@ export default async function ProfilePage() {
     }
   }
 
-  const percentile = computePercentile(stats.rank);
-  const cognitiveSkills = computeCognitiveSkills(stats.gameStats);
-  const companyReadiness = computeCompanyReadiness(stats.gameStats);
-
-  // Compute average accuracy from scores
-  const allScores = Object.values(stats.scoreHistory ?? {}).flat();
-  let averageAccuracy = 0;
-  if (allScores.length > 0) {
-    const avg = allScores.reduce((acc, s) => acc + s.score, 0) / allScores.length;
-    averageAccuracy = Math.min(100, Math.max(10, Math.round(avg > 20 ? (avg / 30) * 100 : avg * 10)));
-  }
-
   return (
     <ProfileClient
       user={{ ...session.user, isPro }}
       stats={stats}
       streak={streak}
       subscription={activeSub}
-      percentile={percentile}
-      cognitiveSkills={cognitiveSkills}
-      companyReadiness={companyReadiness}
-      averageAccuracy={averageAccuracy}
     />
   );
 }

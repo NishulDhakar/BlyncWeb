@@ -1,131 +1,94 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CircleHelp, Gamepad2, Maximize2, Minimize2, Trophy } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import Music from "@/components/common/music";
+import ThemeToggle from "@/components/common/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { getGame, relatedGames } from "@/games/registry";
+import GameSession, { type SessionProps } from "./GameSession";
+import "./game-theme.css";
 
-/**
- * The chrome every game renders inside: HUD, centred play area, and the
- * internal-link footer.
- *
- * This is a server component — the HUD values arrive as already-formatted
- * strings from the game's client module, so none of this markup ships JS.
- * `Music` is the only interactive child.
- */
-export interface GameShellProps {
-  /** Registry slug. Drives the title and the related-games footer links. */
+const InGameEnvironment = createContext(false);
+
+export interface GameShellProps extends SessionProps {
   slug: string;
-  /** Overrides the registry name in the HUD (e.g. "Round 2"). */
   title?: string;
-  level?: number | string;
-  /** Pre-formatted, e.g. "02:14". */
-  timer?: string | number;
-  score?: number;
-  /** Extra HUD content — lives, streak, a mode toggle. */
-  hud?: React.ReactNode;
   children: React.ReactNode;
-  /** Widen the play area for board games that need the room. */
   wide?: boolean;
 }
 
-function HudTile({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex min-w-14 flex-col items-center rounded-xl border border-border/40 bg-muted/50 px-3 py-1.5">
-      <span className="mb-0.5 text-[9px] font-bold uppercase leading-none tracking-widest text-muted-foreground">
-        {label}
-      </span>
-      <span className="text-base font-black leading-none tabular-nums">{value}</span>
-    </div>
-  );
-}
-
-export default function GameShell({
-  slug,
-  title,
-  level,
-  timer,
-  score,
-  hud,
-  children,
-  wide = false,
-}: GameShellProps) {
+/** A single arena host for native, memory, and framed games. */
+export default function GameShell({ slug, title, children, wide = false, ...session }: GameShellProps) {
+  const isNested = useContext(InGameEnvironment);
   const game = getGame(slug);
-  const heading = title ?? game?.name ?? "Challenge";
-  const related = relatedGames(slug).slice(0, 4);
-  const hasHud = level !== undefined || timer !== undefined || score !== undefined || hud !== undefined;
+  const heading = title ?? game?.name ?? slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  const related = relatedGames(slug).slice(0, 3);
+  const root = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
+
+  useEffect(() => {
+    if (isNested) return;
+    setCanFullscreen(document.fullscreenEnabled);
+    const update = () => setFullscreen(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, [isNested]);
+
+  async function toggleFullscreen() {
+    try {
+      setFullscreenError("");
+      if (document.fullscreenElement === root.current) await document.exitFullscreen();
+      else await root.current?.requestFullscreen();
+    } catch {
+      setFullscreenError("Fullscreen is unavailable in this browser.");
+    }
+  }
+
+  // Older game pages supply their HUD here; their route already owns the host.
+  if (isNested) return <GameSession {...session}>{children}</GameSession>;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center overflow-x-hidden pt-16 sm:pt-20">
-      {/* ── HUD (only when game provides HUD items) ── */}
-      {hasHud && (
-        <header className="z-10 w-full px-4 sm:px-6 mb-4">
-          <div className={cn("mx-auto", wide ? "max-w-5xl" : "max-w-2xl")}>
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card px-4 py-2.5 shadow-sm">
-              <div className="flex shrink-0 items-center gap-2.5">
+    <InGameEnvironment.Provider value={true}>
+      <MotionConfig reducedMotion="user">
+        <div ref={root} className={cn("game-environment relative mx-auto flex min-h-[calc(100dvh-5rem)] w-full flex-col gap-5 pb-10 pt-24 sm:pt-28", wide ? "max-w-6xl" : "max-w-5xl")}>
+          <header className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <Link href="/dashboard/games" className="game-button game-button-secondary !px-3"><ArrowLeft aria-hidden="true" className="size-4" /><span className="hidden sm:inline">All games</span><span className="sr-only sm:hidden">Back to all games</span></Link>
+              <div className="flex items-center gap-1 sm:gap-2" aria-label="Game controls">
                 <Music />
-                {level !== undefined && <HudTile label="Level" value={level} />}
-                {score !== undefined && <HudTile label="Score" value={score} />}
-              </div>
-
-              {/* The H1 lives on the SEO landing page, not here — this is a
-                  noindex play route, so a <p> keeps the outline clean. */}
-              <div className="hidden flex-1 justify-center sm:flex">
-                <p className="rounded-xl border border-primary/15 bg-primary/8 px-4 py-1.5 text-sm font-semibold tracking-wide text-primary/80">
-                  {heading}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2.5">
-                {hud && <div className="hidden sm:block">{hud}</div>}
-                {timer !== undefined && <HudTile label="Time" value={<span className="font-mono">{timer}</span>} />}
-                <Link
-                  href="/leaderboard"
-                  className="flex items-center gap-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 transition-all duration-200 hover:border-amber-400/35 hover:bg-amber-500/15"
-                >
-                  <Trophy className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  <span className="hidden text-xs font-bold text-amber-300 xs:block">Rank</span>
-                </Link>
+                <ThemeToggle className="!size-11 !rounded-xl" />
+                {canFullscreen && <button type="button" className="game-button game-button-secondary !px-3" aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}</button>}
+                <details className="relative">
+                  <summary className="game-button game-button-secondary list-none !px-3"><CircleHelp aria-hidden="true" className="size-4" /><span className="sr-only">How to play</span></summary>
+                  <div className="absolute right-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-3rem))] space-y-3 rounded-2xl border border-border bg-card p-5 text-sm leading-6 shadow-lg">
+                    <h2 className="font-semibold">How to play</h2>
+                    <p className="text-muted-foreground">{game?.seo.faq?.[0]?.answer ?? game?.tagline ?? "Follow the on-screen instructions and use the board controls to complete each round."}</p>
+                    <p className="text-xs text-muted-foreground">Session timers continue while these instructions are open.</p>
+                  </div>
+                </details>
+                <Link href="/dashboard/leaderboard" className="game-button game-button-secondary !px-3"><Trophy aria-hidden="true" className="size-4" /><span className="hidden sm:inline">Leaderboard</span><span className="sr-only sm:hidden">Leaderboard</span></Link>
               </div>
             </div>
-
-            <div className="mt-2 flex items-center justify-between px-1 sm:hidden">
-              <p className="text-xs font-semibold tracking-wide text-primary/70">{heading}</p>
-              {hud}
+            <div>
+              <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Gamepad2 aria-hidden="true" className="size-3.5" />Blync · Practice arena</p>
+              <h1 className="text-xl font-semibold leading-8 tracking-tight sm:text-2xl">{heading}</h1>
             </div>
-          </div>
-        </header>
-      )}
-
-      {/* ── Play area ── */}
-      <main
-        className={cn(
-          "relative z-10 mb-16 flex w-full flex-col items-center px-4 md:px-0",
-          wide ? "max-w-5xl" : "max-w-2xl"
-        )}
-      >
-        {children}
-      </main>
-
-      {/* ── Internal links — registry-driven, so new games are never orphans ── */}
-      <footer className="relative z-10 mb-12 w-full max-w-2xl px-4 md:px-0">
-        <nav aria-label="More challenges" className="border-t border-border/30 pt-8">
-          <p className="mb-4 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-            More Challenges
-          </p>
-          <ul className="flex flex-wrap justify-center gap-2">
-            {related.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={`/games/${item.category}/${item.slug}`}
-                  className="rounded-full border border-border/30 px-3 py-1.5 text-xs font-medium text-muted-foreground/50 transition-all duration-200 hover:border-border/60 hover:bg-muted/30 hover:text-foreground/80"
-                >
-                  {item.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </footer>
-    </div>
+          </header>
+          {fullscreenError && <p role="status" className="text-sm text-danger">{fullscreenError}</p>}
+          <section aria-label={`${heading} workspace`} className="game-stage relative min-w-0 rounded-3xl border border-border p-4 sm:p-6 lg:p-8">
+            <GameSession {...session}>{children}</GameSession>
+          </section>
+          {related.length > 0 && <nav aria-label="Try another game" className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted-foreground">
+            <span className="font-medium">Explore next</span>
+            {related.map((item) => <Link key={item.slug} href={`/games/${item.category}/${item.slug}`} className="inline-flex min-h-9 items-center gap-1 hover:text-foreground">{item.name}<ArrowUpRight aria-hidden="true" className="size-3" /></Link>)}
+          </nav>}
+        </div>
+      </MotionConfig>
+    </InGameEnvironment.Provider>
   );
 }

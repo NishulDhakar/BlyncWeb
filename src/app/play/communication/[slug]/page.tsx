@@ -37,6 +37,7 @@ export default async function CommunicationRoundPage({ params }: Props) {
 
   return (
     <HtmlGame
+      slug={slug}
       folder={game.htmlFolder}
       title={game.name}
       allow={NEEDS_MEDIA.has(slug) ? "microphone; autoplay" : undefined}

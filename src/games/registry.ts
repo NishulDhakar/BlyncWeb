@@ -979,7 +979,7 @@ export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => ({
   seo: {
     ...game.seo,
     headline: game.seo.headline.replace(/Free\s+/gi, "").replace(/\s+Free/gi, ""),
-    description: game.seo.description.replace(/free\s+online/gi, "online").replace(/\bfree\b/gi, "pro"),
+    description: `Practise ${game.name} online with Blync Pro. Train ${game.skills.slice(0, 2).join(" and ").toLowerCase()} with timed sessions. Read the guide before you play.`,
   },
 }));
 

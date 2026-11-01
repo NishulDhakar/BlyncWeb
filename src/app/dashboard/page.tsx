@@ -5,17 +5,14 @@ import { getStreak } from "@/features/streak/actions";
 import {
   computePerformanceOverview,
   buildContinuePractice,
-  computePlacementReadiness,
   buildCompanyPreparation,
   buildRecentActivity,
-  buildPersonalRecommendation,
-  buildUserGoal,
 } from "./dashboard-utils";
 import DashboardClient from "./DashboardClient";
 
 export default async function DashboardPage() {
   const session = await getCachedSession();
-  if (!session) redirect("/register");
+  if (!session) redirect("/register?redirect=/dashboard");
 
   const [stats, streak] = await Promise.all([
     getProfileStats(session.user.id),
@@ -28,14 +25,8 @@ export default async function DashboardPage() {
     stats.scoreHistory
   );
   const continuePractice = buildContinuePractice(stats.gameStats, stats.scoreHistory);
-  const readiness = computePlacementReadiness(
-    stats.totalGamesPlayed,
-    overview.averageAccuracy.value
-  );
   const companies = buildCompanyPreparation(stats.gameStats);
   const recentActivity = buildRecentActivity(stats.scoreHistory);
-  const recommendation = buildPersonalRecommendation(continuePractice);
-  const goal = buildUserGoal(readiness.score);
 
   return (
     <DashboardClient
@@ -43,11 +34,8 @@ export default async function DashboardPage() {
       streak={streak}
       overview={overview}
       continuePractice={continuePractice}
-      readiness={readiness}
       companies={companies}
       recentActivity={recentActivity}
-      recommendation={recommendation}
-      goal={goal}
     />
   );
 }

@@ -27,7 +27,7 @@ export default function Navbar() {
 
                 {/* CTA */}
                 <div className="hidden md:block">
-                    <Link href="/sign-in">
+                    <Link href="/login">
                         <PixelButton className="text-xs py-2 px-4 bg-cyan-400 hover:bg-cyan-300 border-black cursor-pointer">
                             Login
                         </PixelButton>
@@ -51,7 +51,7 @@ export default function Navbar() {
                     <Link href="#features" onClick={() => setIsOpen(false)} className="font-mono text-white">Features</Link>
                     <Link href="/games" onClick={() => setIsOpen(false)} className="font-mono text-white">Showcase</Link>
                     <Link href="/docs" onClick={() => setIsOpen(false)} className="font-mono text-white">Docs</Link>
-                    <Link href="/sign-in" onClick={() => setIsOpen(false)}>
+                    <Link href="/login" onClick={() => setIsOpen(false)}>
                         <PixelButton className="w-full text-center">Login</PixelButton>
                     </Link>
                 </div>

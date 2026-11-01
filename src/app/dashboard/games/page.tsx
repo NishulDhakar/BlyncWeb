@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function DashboardGamesPage() {
+export default async function DashboardGamesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  const { q } = await searchParams;
+  const initialSearch = typeof q === "string" ? q.trim().slice(0, 200) : "";
   const allLive = liveGames();
 
   const games = allLive.map((g) => ({
@@ -15,5 +21,5 @@ export default function DashboardGamesPage() {
     href: playHref(g),
   }));
 
-  return <GamesDirectoryClient games={games} />;
+  return <GamesDirectoryClient key={initialSearch} games={games} initialSearch={initialSearch} />;
 }

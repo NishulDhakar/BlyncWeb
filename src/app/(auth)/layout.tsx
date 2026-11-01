@@ -1,23 +1,24 @@
+import { getSafeReturnPath } from "@/lib/auth-navigation"
+import type { Metadata } from "next"
+
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import HlsVideo from "@/components/common/HlsVideo"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: true },
+}
 
 export default async function AuthLayout({
    children,
 }: Readonly<{
    children: React.ReactNode;
 }>) {
-   try {
-      const session = await auth.api.getSession({
-         headers: await headers()
-      })
-
-      if (session) {
-         return redirect("/")
-      }
-   } catch {
-      // DB unreachable — skip redirect, show auth page as guest
+   const requestHeaders = await headers();
+   const session = await auth.api.getSession({ headers: requestHeaders }).catch(() => null);
+   if (session) {
+      const requestedUrl = new URL(requestHeaders.get("x-blync-request-path") || "/login", "https://blync.invalid");
+      redirect(getSafeReturnPath(requestedUrl.searchParams.get("redirect")));
    }
    return (
       <main className="relative h-screen">

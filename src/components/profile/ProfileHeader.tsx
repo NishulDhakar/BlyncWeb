@@ -1,31 +1,24 @@
-import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   LogOut,
   Zap,
   Calendar,
-  Share2,
-  Check,
-  Award,
 } from "lucide-react";
 import { formatMemberSince } from "@/app/(root)/profile/profile-utils";
 import type { User } from "@/types/user";
 
 export interface ProfileHeaderProps {
   user: User & { isPro?: boolean };
-  percentile: string;
   memberSince?: Date | string;
   onSignOut: () => void;
 }
 
 export function ProfileHeader({
   user,
-  percentile,
   memberSince,
   onSignOut,
 }: ProfileHeaderProps) {
-  const [copied, setCopied] = useState(false);
 
   const initials = user.name
     ? user.name
@@ -35,14 +28,6 @@ export function ProfileHeader({
         .slice(0, 2)
         .toUpperCase()
     : user.email[0]?.toUpperCase() ?? "U";
-
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   return (
     <div className="rounded-xl border border-border/60 bg-card p-4 sm:p-5 shadow-2xs">
@@ -58,9 +43,9 @@ export function ProfileHeader({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              <h2 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
                 {user.name ?? "Assessment Candidate"}
-              </h1>
+              </h2>
               {user.isPro ? (
                 <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
                   <Zap className="h-2.5 w-2.5" />
@@ -75,15 +60,10 @@ export function ProfileHeader({
 
             <p className="truncate text-xs text-muted-foreground mt-0.5">{user.email}</p>
 
-            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[11px] text-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3 w-3 opacity-70" />
                 Joined {formatMemberSince(memberSince)}
-              </span>
-              <span>•</span>
-              <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                <Award className="h-3 w-3 text-primary" />
-                {percentile}
               </span>
             </div>
           </div>
@@ -92,29 +72,10 @@ export function ProfileHeader({
         {/* Right: Actions */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Button
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            className="h-8 border-border/60 text-xs font-medium hover:bg-muted/70 cursor-pointer shadow-2xs"
-          >
-            {copied ? (
-              <>
-                <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Share2 className="mr-1.5 h-3.5 w-3.5" />
-                Share
-              </>
-            )}
-          </Button>
-
-          <Button
             variant="ghost"
             size="sm"
             onClick={onSignOut}
-            className="h-8 text-xs font-medium text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer"
+            className="h-10 text-sm font-medium text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600"
           >
             <LogOut className="mr-1.5 h-3.5 w-3.5" />
             Sign Out
@@ -124,4 +85,3 @@ export function ProfileHeader({
     </div>
   );
 }
-

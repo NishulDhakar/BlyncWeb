@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { EarningsData } from "@/features/admin/earningsActions";
 import {
   IndianRupee,
@@ -13,6 +14,7 @@ import {
   ArrowDownRight,
   Layers,
   Sparkles,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -22,8 +24,14 @@ export interface EarningsClientProps {
 }
 
 export function EarningsClient({ initialData }: EarningsClientProps) {
-  const [data] = useState<EarningsData>(initialData);
+  const data = initialData;
   const [viewMode, setViewMode] = useState<"monthly" | "cumulative">("monthly");
+  const router = useRouter();
+
+  useEffect(() => {
+    const interval = window.setInterval(() => router.refresh(), 60_000);
+    return () => window.clearInterval(interval);
+  }, [router]);
 
   const formatRupees = (val: number) => {
     return "₹" + val.toLocaleString("en-IN");
@@ -54,7 +62,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
         data.totalEarnings,
         '"100%"',
         '""',
-        '"Verified Ledger"',
+        '"Monthly ledger"',
       ];
 
       const csvContent =
@@ -76,6 +84,11 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
 
   const maxMonthlyEarnings = Math.max(...data.rows.map((r) => r.earnings), 1);
   const maxCumulative = data.totalEarnings || 1;
+  const baselineEarnings = data.rows[0]?.earnings ?? 0;
+  const latestEarnings = data.rows[data.rows.length - 1]?.earnings ?? 0;
+  const overallGrowth = baselineEarnings > 0
+    ? ((latestEarnings - baselineEarnings) / baselineEarnings) * 100
+    : null;
 
   return (
     <div className="space-y-8">
@@ -88,7 +101,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
             </h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <CheckCircle2 className="h-3 w-3" />
-              Verified Ledger
+              DB connected · refreshes every minute
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -97,6 +110,15 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => router.refresh()}
+            className="h-9 gap-1.5 text-xs"
+          >
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -179,7 +201,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
         <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Latest Month (Sep 2026)
+              Latest Month ({data.activeMonth})
             </span>
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <Sparkles className="h-4 w-4" />
@@ -197,7 +219,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
             )}
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Highest monthly revenue recorded
+            Current month to date · net of recorded refunds
           </p>
         </div>
       </div>
@@ -212,7 +234,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
             <p className="text-xs text-muted-foreground">
               {viewMode === "monthly"
                 ? "Monthly individual revenues and relative share"
-                : "Cumulative earnings growth over time reaching ₹8,715 total"}
+                : `Cumulative recorded earnings: ${formatRupees(data.totalEarnings)}`}
             </p>
           </div>
 
@@ -262,7 +284,7 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
                         ? "bg-primary/20 border-r-2 border-primary"
                         : "bg-emerald-500/20 border-r-2 border-emerald-500"
                     }`}
-                    style={{ width: `${pct}%` }}
+                    style={{ width: currentVal > 0 ? `${pct}%` : "0%" }}
                   />
                   <div className="relative z-10 flex items-center justify-between w-full">
                     <span className="font-mono text-xs font-semibold text-foreground">
@@ -286,10 +308,10 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
         <div className="border-b border-border/80 px-5 py-4 flex items-center justify-between bg-muted/20">
           <div>
             <h3 className="text-sm font-semibold text-foreground">
-              Official Monthly Earnings Breakdown
+              Monthly Earnings Breakdown
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Exact record of total earnings per month till now
+              Historical figures are retained; recent months use captured payments less refunds.
             </p>
           </div>
           <span className="text-xs text-muted-foreground font-mono">
@@ -396,8 +418,12 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
                     {/* Status */}
                     <td className="py-3.5 px-5 text-center">
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        <CheckCircle2 className="h-2.5 w-2.5" />
-                        Verified
+                        {row.status === "live" ? (
+                          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                        ) : (
+                          <CheckCircle2 className="h-2.5 w-2.5" />
+                        )}
+                        {row.status === "live" ? "Live" : "Historical"}
                       </span>
                     </td>
                   </tr>
@@ -420,10 +446,10 @@ export function EarningsClient({ initialData }: EarningsClientProps) {
                   100.0%
                 </td>
                 <td className="py-4 px-5 text-right font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                  +2,959% Overall
+                  {overallGrowth === null ? "—" : `${overallGrowth > 0 ? "+" : ""}${overallGrowth.toFixed(1)}%`}
                 </td>
                 <td className="py-4 px-5 text-center text-[11px] font-mono text-muted-foreground">
-                  7 Months Total
+                  {data.totalMonths} months
                 </td>
               </tr>
             </tfoot>

@@ -20,6 +20,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import GameSession from "@/games/shell/GameSession";
+import { GameFeedback } from "@/games/shell/GameScreens";
 
 // ─── Shape definitions ────────────────────────────────────────────────────────
 
@@ -145,23 +147,23 @@ function Funnel({ direction }: { direction: "down" | "up" }) {
       {/* Body */}
       <polygon
         points={`${topX},7 ${topX + topW},7 ${botX + botW},${H - 7} ${botX},${H - 7}`}
-        fill="#4a4a4a"
+        fill="var(--muted)"
       />
       {/* Inner highlight */}
       <polygon
         points={`${topX + 5},10 ${topX + topW - 5},10 ${botX + botW - 5},${H - 10} ${botX + 5},${H - 10}`}
-        fill="#606060"
+        fill="var(--border)"
         opacity="0.5"
       />
       {/* Top bar */}
-      <rect x={topX - 5} y={1} width={topW + 10} height={11} rx={3} fill="#383838" />
+      <rect x={topX - 5} y={1} width={topW + 10} height={11} rx={3} fill="var(--border)" />
       {Array.from({ length: DOTS }).map((_, n) => (
-        <circle key={n} cx={topX + 4 + n * (topW / (DOTS - 1))} cy={6.5} r={2.8} fill="#bebebe" />
+        <circle key={n} cx={topX + 4 + n * (topW / (DOTS - 1))} cy={6.5} r={2.8} fill="var(--muted-foreground)" />
       ))}
       {/* Bottom bar */}
-      <rect x={botX - 5} y={H - 12} width={botW + 10} height={11} rx={3} fill="#383838" />
+      <rect x={botX - 5} y={H - 12} width={botW + 10} height={11} rx={3} fill="var(--border)" />
       {Array.from({ length: DOTS }).map((_, n) => (
-        <circle key={n} cx={botX + 4 + n * (botW / (DOTS - 1))} cy={H - 6.5} r={2.8} fill="#bebebe" />
+        <circle key={n} cx={botX + 4 + n * (botW / (DOTS - 1))} cy={H - 6.5} r={2.8} fill="var(--muted-foreground)" />
       ))}
     </svg>
   );
@@ -171,13 +173,13 @@ function Funnel({ direction }: { direction: "down" | "up" }) {
 
 function ShapeRow({ shapes }: { shapes: Shape[] }) {
   return (
-    <div className="flex gap-3">
+    <div className="grid w-full max-w-sm grid-cols-4 gap-2 sm:gap-3">
       {shapes.map((shape, i) => (
         <div
           key={`${shape.id}-${i}`}
-          className="flex size-[76px] items-center justify-center rounded-[20px] bg-[#e2e2e2] shadow-[3px_4px_0_0_rgba(0,0,0,0.22)]"
+          className="flex aspect-square min-w-0 items-center justify-center rounded-xl border border-border bg-muted/50"
         >
-          <ShapeSVG shape={shape} size={46} />
+          <span className="sr-only">Position {i + 1}: {shape.id}</span><span aria-hidden="true"><ShapeSVG shape={shape} size={42} /></span>
         </div>
       ))}
     </div>
@@ -205,26 +207,26 @@ function NumbersRow({
     <div className="relative flex w-full items-center justify-center">
       {/* Horizontal connecting pipe */}
       <div className="absolute inset-0 flex items-center">
-        <div className="h-7 w-full rounded-full bg-[#d0d0d0] shadow-[inset_0_2px_6px_rgba(0,0,0,0.20)]" />
+        <div className="h-px w-full bg-border" />
       </div>
 
       {/* Option buttons */}
-      <div className="relative z-10 flex gap-4 px-3 py-2">
+      <div className="relative z-10 grid w-full grid-cols-3 gap-2 py-2">
         {options.map((op) => {
           const isSelected = selected === op;
           const isRight    = op === answer;
 
           let cls =
-            "min-w-[90px] rounded-[18px] border-[3px] px-4 py-3 text-center font-inter text-[22px] font-black leading-none transition-all duration-150 ";
+            "min-h-14 min-w-0 rounded-xl border px-2 py-3 text-center font-mono text-xl font-semibold leading-none tracking-wider transition-colors duration-150 ";
 
           if (!isAnswered) {
-            cls += "bg-card border-border text-card-foreground cursor-pointer hover:bg-muted hover:border-ring hover:-translate-y-0.5";
+            cls += "bg-card border-border text-card-foreground cursor-pointer hover:bg-muted hover:border-ring";
           } else if (isSelected && isCorrect) {
-            cls += "bg-success/35 border-success text-success-ink cursor-default";
+            cls += "bg-success/10 border-success text-success cursor-default";
           } else if (isSelected && !isCorrect) {
-            cls += "bg-danger/30 border-danger text-danger-ink cursor-default";
+            cls += "bg-danger/10 border-danger text-danger cursor-default";
           } else if (!isSelected && isRight && isAnswered) {
-            cls += "bg-success/20 border-success text-success-ink cursor-default";
+            cls += "bg-success/10 border-success text-success cursor-default";
           } else {
             cls += "bg-muted border-border text-muted-foreground opacity-60 cursor-default";
           }
@@ -280,28 +282,17 @@ export default function ShapeSwitchGame() {
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   return (
-    <div className="flex flex-col items-center gap-0 select-none">
-      {/* INPUT row */}
-      <ShapeRow shapes={puzzle.input} />
-
-      {/* Top funnel (wide end up → narrows down) */}
-      <Funnel direction="down" />
-
-      {/* NUMBER options on horizontal pipe */}
-      <NumbersRow
-        options={puzzle.options}
-        answer={puzzle.answer}
-        selected={selected}
-        isAnswered={isAnswered}
-        isCorrect={isCorrect}
-        onSelect={handleSelect}
-      />
-
-      {/* Bottom funnel (narrow end up → widens down) */}
-      <Funnel direction="up" />
-
-      {/* OUTPUT row */}
-      <ShapeRow shapes={puzzle.output} />
-    </div>
+    <GameSession instruction="Select the operator that maps the input positions to the output positions." hud={<span>Continuous practice · A new puzzle follows each answer</span>}>
+      <GameFeedback active={isAnswered} correct={isCorrect} />
+      <div className="mx-auto flex w-full max-w-xl select-none flex-col items-center rounded-2xl border border-border bg-card p-4 sm:p-7">
+        <p className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Input positions</p>
+        <ShapeRow shapes={puzzle.input} />
+        <Funnel direction="down" />
+        <NumbersRow options={puzzle.options} answer={puzzle.answer} selected={selected} isAnswered={isAnswered} isCorrect={isCorrect} onSelect={handleSelect} />
+        <Funnel direction="up" />
+        <ShapeRow shapes={puzzle.output} />
+        <p className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Output positions</p>
+      </div>
+    </GameSession>
   );
 }

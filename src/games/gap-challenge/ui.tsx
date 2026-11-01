@@ -1,22 +1,12 @@
 "use client";
 
-import {
-  BrainCircuit,
-  CheckCircle2,
-  Heart,
-  RotateCcw,
-  Timer,
-  Trophy,
-  XCircle,
-  Zap,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import GameSession from "@/games/shell/GameSession";
+import { GameResultScreen } from "@/games/shell/GameScreens";
+
+import { BrainCircuit, CheckCircle2, Timer, XCircle } from "lucide-react";
+
 import { cn } from "@/lib/utils";
-import type {
-  DeductivePhase,
-  DeductivePuzzle,
-  DeductiveSymbol,
-} from "./logic";
+import type { DeductivePhase, DeductivePuzzle, DeductiveSymbol } from "./logic";
 
 type Props = {
   phase: DeductivePhase;
@@ -46,66 +36,6 @@ const symbolStyles: Record<DeductiveSymbol, string> = {
   F: "text-[#a78bfa]",
 };
 
-function StatPill({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string | number;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "min-w-0 rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4",
-        className
-      )}
-    >
-      <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-0.5 truncate font-game text-2xl leading-none text-card-foreground sm:text-3xl">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function Hud({ lives, level, score, streak }: Pick<Props, "lives" | "level" | "score" | "streak">) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <StatPill label="Level" value={level} />
-      <StatPill label="Score" value={score} />
-      <div className="rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4">
-        <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Lives
-        </p>
-        <div className="mt-1 flex h-7 items-center gap-1.5">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Heart
-              key={index}
-              className={cn(
-                "size-5",
-                index < lives ? "fill-danger text-danger" : "text-muted-foreground/35"
-              )}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="rounded-md border-2 border-border bg-card px-3 py-2 text-card-foreground shadow-pop-xs sm:px-4">
-        <p className="font-inter text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Streak
-        </p>
-        <p className="mt-0.5 flex items-center gap-1 font-game text-2xl leading-none text-primary sm:text-3xl">
-          <Zap className="size-4 fill-arcade" />
-          {streak}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function GameShell({
   children,
   phaseLabel,
@@ -121,25 +51,20 @@ function GameShell({
   score: number;
   streak: number;
 }) {
-  return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
-      <Hud lives={lives} level={level} score={score} streak={streak} />
-      {children}
-    </div>
-  );
+  return <GameSession level={level} score={score} lives={lives} streak={streak} instruction={phaseLabel}>{children}</GameSession>;
 }
 
 function TimerBar({ timeLeft, timeLimit }: Pick<Props, "timeLeft" | "timeLimit">) {
   const progress = Math.max(0, timeLeft / timeLimit);
 
   return (
-    <div className="rounded-lg border-4 border-border bg-card p-3 text-card-foreground shadow-pop-md">
+    <div className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-inter text-xs font-black uppercase tracking-wide text-muted-foreground">
           <Timer className="size-4" />
           Timer
         </p>
-        <p className="font-game text-3xl leading-none text-primary">{timeLeft}s</p>
+        <p className="font-heading text-3xl leading-none text-primary">{timeLeft}s</p>
       </div>
       <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-border bg-muted">
         <div
@@ -156,7 +81,7 @@ function TimerBar({ timeLeft, timeLimit }: Pick<Props, "timeLeft" | "timeLimit">
 
 function DeductionBadge() {
   return (
-    <div className="flex items-center gap-3 rounded-lg border-4 border-border bg-card p-3 text-card-foreground shadow-pop-md">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
       <div className="flex size-12 items-center justify-center rounded-md border-2 border-arcade-ink bg-arcade text-black">
         <BrainCircuit className="size-7" />
       </div>
@@ -164,7 +89,7 @@ function DeductionBadge() {
         <p className="font-inter text-[10px] font-black uppercase tracking-wide text-muted-foreground">
           Objective
         </p>
-        <p className="font-game text-2xl leading-none text-card-foreground sm:text-3xl">
+        <p className="font-heading text-2xl leading-none text-card-foreground sm:text-3xl">
           Missing Symbol
         </p>
       </div>
@@ -225,7 +150,7 @@ function SymbolTile({
   return (
     <span
       className={cn(
-        "flex size-8 items-center justify-center rounded-full border-2 border-current/50 font-game text-2xl leading-none sm:size-10 sm:text-3xl",
+        "flex size-8 items-center justify-center rounded-full border-2 border-current/50 font-heading text-2xl leading-none sm:size-10 sm:text-3xl",
         symbolStyles[symbol],
         className
       )}
@@ -245,7 +170,7 @@ function PuzzleBoard({
   return (
     <div
       className={cn(
-        "rounded-lg border-4 border-border bg-card p-5 text-card-foreground shadow-pop-lg transition",
+        "rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm transition",
         phase === "correct" && "border-success-ink",
         phase === "wrong" && "border-danger-ink animate-[grid-shake_0.38s_ease-in-out]"
       )}
@@ -313,7 +238,7 @@ function OptionsPad({
   const canPlay = phase === "playing";
 
   return (
-    <div className="rounded-lg border-4 border-border bg-card p-3 shadow-pop-lg sm:p-4">
+    <div className="rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
       <div className="grid grid-cols-2 gap-3">
         {puzzle.options.map((symbol) => {
           const isSelected = selected === symbol;
@@ -368,28 +293,7 @@ export default function DeductiveChallengeUI({
         score={score}
         streak={streak}
       >
-        <section className="mx-auto grid w-full max-w-3xl gap-4 rounded-lg border-4 border-border bg-card p-5 text-center text-card-foreground shadow-pop-xl sm:grid-cols-3">
-          <div className="sm:col-span-3">
-            <Trophy className="mx-auto size-10 fill-arcade text-arcade" />
-            <h2 className="mt-3 font-game text-4xl leading-none text-card-foreground drop-shadow-pop-sm">
-              Game Over
-            </h2>
-          </div>
-          <StatPill label="Final Score" value={score} />
-          <StatPill label="Best Level" value={highestLevel} />
-          <StatPill label="Best Streak" value={bestStreak} />
-          <StatPill label="Correct" value={correctCount} className="border-success-ink" />
-          <StatPill label="Wrong" value={wrongCount} className="border-danger-ink" />
-          <Button
-            variant="pixel"
-            size="lg"
-            onClick={onReset}
-            className="h-12 rounded-lg border-4 font-game text-2xl sm:col-span-3"
-          >
-            <RotateCcw className="size-5" />
-            Play Again
-          </Button>
-        </section>
+        <GameResultScreen score={score} correct={correctCount} wrong={wrongCount} levelsCleared={highestLevel} bestStreak={bestStreak} onRestart={onReset} />
       </GameShell>
     );
   }
@@ -417,7 +321,7 @@ export default function DeductiveChallengeUI({
         {(phase === "correct" || phase === "wrong") && (
           <div
             className={cn(
-              "flex items-center justify-center gap-2 rounded-lg border-4 bg-card p-3 font-inter text-sm font-black shadow-pop-md",
+              "flex items-center justify-center gap-2 rounded-lg border-4 bg-card p-3 font-inter text-sm font-black shadow-sm",
               phase === "correct"
                 ? "border-success-ink text-success"
                 : "border-danger-ink text-danger"

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
-import { Play, BookOpen, ChevronRight, Eye, EyeOff, Lock } from "lucide-react";
-import HlsVideo from "./HlsVideo";
-import { ShimmerButton } from "../ui/shimmer-button";
-import { CoolMode } from "../ui/cool-mode";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Play } from "lucide-react";
 import { useUser } from "@/context/UserContext";
+import { liveGames, playHref, seoHref } from "@/games/registry";
+import PracticeGuideSection from "@/components/games/PracticeGuideSection";
+import { Button } from "@/components/ui/button";
 
 export interface RuleData {
   title: string;
@@ -18,151 +18,53 @@ export interface RuleData {
 
 export default function RulePage({ data }: { data: RuleData }) {
   const user = useUser();
-  const isPro = user?.isPro ?? false;
-  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
-  const [showSolution, setShowSolution] = useState(false);
+  const game = liveGames().find((entry) => playHref(entry) === data.playLink);
+  const guideHref = game ? seoHref(game) : "/games";
 
   return (
-    <main className="min-h-screen relative overflow-hidden bg-neutral-950">
-      {/* Video background */}
-      <div className="fixed inset-0 z-0" aria-hidden="true">
-        <HlsVideo
-          src="https://stream.mux.com/01yW6GoUz01OTXk5w1Rt1MHkJWlCGIwj46SUONJZ4DJUE.m3u8"
-          className="absolute inset-0 w-full h-full object-cover z-0"
-        />
-        <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" />
-      </div>
-
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        {/* Title */}
-        <div className="text-center mb-8 sm:mb-10">
-          <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight mb-3">
-            {data.title}
-          </h1>
-          <div className="w-16 h-0.5 bg-white/20 mx-auto mt-4" />
-        </div>
-
-        {/* Card */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md glass-optimized shadow-2xl overflow-hidden">
-          {/* Description */}
-          <div className="px-6 sm:px-10 py-6 sm:py-8 border-b border-white/10">
-            <p className="text-white/65 text-base sm:text-lg leading-relaxed text-center">
-              {data.description}
-            </p>
+    <main className="min-h-screen bg-background px-4 py-10 text-foreground sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Link href="/games" className="hover:text-foreground">Games</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={guideHref} className="hover:text-foreground">{data.title}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-foreground">Rules</span>
+        </nav>
+        <header className="mb-8">
+          <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground"><BookOpen aria-hidden="true" className="size-4" />Free practice guide</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{data.title}: rules and examples</h1>
+          <p className="mt-4 text-base leading-8 text-muted-foreground">{data.description}</p>
+        </header>
+        <section aria-labelledby="rules-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <h2 id="rules-heading" className="mb-5 text-xl font-semibold">How to play</h2>
+          <ol className="space-y-4">
+            {data.howToPlay.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span aria-hidden="true" className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold">{index + 1}</span>
+                <span className="text-sm leading-7 text-muted-foreground">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        {game && <PracticeGuideSection slug={game.slug} />}
+        {data.Solution && (
+          <details className="my-8 rounded-xl border border-border bg-card p-5">
+            <summary className="cursor-pointer py-2 font-medium">View the illustrated solution</summary>
+            {data.Solution.match(/\.(png|jpg|jpeg)$/i) ? (
+              <Image src={data.Solution} alt={`${data.title} worked solution`} width={960} height={540} className="mt-4 h-auto w-full rounded-lg" />
+            ) : <p className="mt-4 text-sm leading-7 text-muted-foreground">{data.Solution}</p>}
+          </details>
+        )}
+        <section aria-labelledby="next-heading" className="mt-8 rounded-2xl border border-border bg-secondary/40 p-5 sm:p-7">
+          <h2 id="next-heading" className="text-xl font-semibold">Ready for a timed session?</h2>
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">This guide is free to read. Timed games require an active Blync Pro subscription. Review the plans before you choose.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild className="min-h-11"><Link href={user?.isPro ? data.playLink : "/pricing"}>{user?.isPro ? <Play aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}{user?.isPro ? "Start timed practice" : "View Pro plans"}</Link></Button>
+            <Button asChild variant="outline" className="min-h-11"><Link href="/games">Explore other challenges</Link></Button>
           </div>
-
-          {/* How to Play */}
-          <div className="px-6 sm:px-10 py-6 sm:py-8">
-            <div className="flex items-center mb-5 sm:mb-6">
-              <BookOpen className="text-white/50 mr-2.5" size={18} />
-              <h2 className="text-lg sm:text-xl font-semibold text-white">
-                How to Play
-              </h2>
-            </div>
-
-            <div className="space-y-2.5">
-              {data.howToPlay.map((step, index) => (
-                <div
-                  key={index}
-                  className={`group p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-default ${
-                    hoveredStep === index
-                      ? "border-white/25 bg-white/10"
-                      : "border-white/8 bg-white/3 hover:border-white/15 hover:bg-white/6"
-                  }`}
-                  onMouseEnter={() => setHoveredStep(index)}
-                  onMouseLeave={() => setHoveredStep(null)}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-200 ${
-                        hoveredStep === index
-                          ? "bg-white text-neutral-900 scale-110"
-                          : "bg-white/10 text-white/60"
-                      }`}
-                    >
-                      {index + 1}
-                    </div>
-                    <p className="text-white/75 flex-1 text-sm sm:text-base leading-relaxed pt-0.5">
-                      {step}
-                    </p>
-                    <ChevronRight
-                      className={`mt-0.5 flex-shrink-0 transition-all duration-200 ${
-                        hoveredStep === index
-                          ? "translate-x-1 text-white/60"
-                          : "text-white/20"
-                      }`}
-                      size={15}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Buttons */}
-            <div className="mt-8 flex flex-col sm:flex-row justify-center items-center gap-3">
-              {data.Solution && (
-                <CoolMode>
-                  <button
-                    onClick={() => setShowSolution(!showSolution)}
-                    className="inline-flex items-center px-5 sm:px-6 py-2.5 sm:py-3 bg-white/8 text-white/80 rounded-xl font-medium border border-white/15 hover:bg-white/15 hover:text-white hover:border-white/25 transition-all duration-200 hover:scale-105 text-sm sm:text-base"
-                  >
-                    {showSolution ? (
-                      <><EyeOff className="mr-2" size={16} /> Hide Solution</>
-                    ) : (
-                      <><Eye className="mr-2" size={16} /> Show Solution</>
-                    )}
-                  </button>
-                </CoolMode>
-              )}
-
-              <CoolMode>
-                <ShimmerButton
-                  href={isPro ? data.playLink : "/pricing"}
-                  borderRadius="0.75rem"
-                  background="#ffffff"
-                  shimmerColor="rgba(0, 0, 0, 0.3)"
-                  className="h-12 px-6 sm:px-8 text-sm sm:text-base font-semibold text-neutral-900 shadow-xl"
-                >
-                  {isPro ? (
-                    <>
-                      <Play className="mr-2 fill-neutral-900 size-4" />
-                      Play Mock Test Now
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="mr-2 size-4 text-neutral-900" />
-                      Unlock Mock Test with Pro
-                    </>
-                  )}
-                </ShimmerButton>
-              </CoolMode>
-            </div>
-
-            {/* Solution content */}
-            {showSolution && data.Solution && (
-              <div className="mt-6 animate-in fade-in slide-in-from-top-2 duration-300">
-                <div className="p-5 rounded-xl border border-white/10 bg-white/5">
-                  <h3 className="text-sm font-semibold text-white/65 uppercase tracking-widest mb-3">
-                    Solution
-                  </h3>
-                  {data.Solution.match(/\.(png|jpg|jpeg)$/i) ? (
-                    <Image
-                      src={data.Solution}
-                      alt="Solution"
-                      width={960}
-                      height={540}
-                      className="mx-auto h-auto w-full max-w-2xl rounded-lg shadow-md cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                    />
-                  ) : (
-                    <p className="text-base text-white/65 leading-relaxed">
-                      {data.Solution}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        </section>
+        <p className="mt-7 text-xs leading-6 text-muted-foreground">Blync provides independent practice exercises. Employers may use different assessment formats, rules and timing.</p>
       </div>
     </main>
   );

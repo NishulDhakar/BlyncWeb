@@ -6,18 +6,12 @@ import { ArrowLeft } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { CandidateKpis } from "@/components/profile/CandidateKpis";
-import { CognitiveMatrix } from "@/components/profile/CognitiveMatrix";
-import { CompanyReadinessGrid } from "@/components/profile/CompanyReadinessGrid";
 import { ScoreHistoryChart } from "@/components/profile/ScoreHistoryChart";
 import { GamePerformanceTable } from "@/components/profile/GamePerformanceTable";
 import { AccountPlanCard } from "@/components/profile/AccountPlanCard";
 import type { ProfileStats } from "@/features/profile/actions";
 import type { StreakData } from "@/features/streak/actions";
 import type { User } from "@/types/user";
-import type {
-  CognitiveSkill,
-  CompanyReadinessItem,
-} from "./profile-utils";
 
 interface Subscription {
   planType: string;
@@ -29,10 +23,6 @@ interface Props {
   stats: ProfileStats;
   streak: StreakData;
   subscription: Subscription | null;
-  percentile: string;
-  cognitiveSkills: CognitiveSkill[];
-  companyReadiness: CompanyReadinessItem[];
-  averageAccuracy: number;
 }
 
 const AVAILABLE_GAMES = [
@@ -47,10 +37,6 @@ export default function ProfileClient({
   stats,
   streak,
   subscription,
-  percentile,
-  cognitiveSkills,
-  companyReadiness,
-  averageAccuracy,
 }: Props) {
   const handleSignOut = useCallback(async () => {
     await signOut();
@@ -58,87 +44,46 @@ export default function ProfileClient({
   }, []);
 
   return (
-    <div className="min-h-screen pt-20 pb-16 px-4 sm:px-6 max-w-4xl mx-auto flex flex-col gap-6">
-      {/* ── Top Navigation Bar ─────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-12 pt-24 sm:px-6">
+      <header className="border-b border-border pb-5">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Dashboard</span>
+          Dashboard
         </Link>
-        <span className="text-[11px] font-medium text-muted-foreground/80">
-          Candidate Assessment Dossier
-        </span>
-      </div>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Profile &amp; progress</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Your account details and practice history.</p>
+      </header>
 
-      {/* ── Candidate Profile Header ───────────────────────────────────── */}
       <ProfileHeader
         user={user}
-        percentile={percentile}
         memberSince={stats.memberSince}
         onSignOut={handleSignOut}
       />
 
-      {/* ── Candidate Performance KPIs Strip ───────────────────────────── */}
       <CandidateKpis
         rank={stats.rank}
         totalScore={stats.totalScore}
         gamesPlayed={stats.totalGamesPlayed}
         streakDays={streak.currentStreak}
-        averageAccuracy={averageAccuracy}
       />
 
-      {/* ── Cognitive Competencies Matrix ──────────────────────────────── */}
-      <CognitiveMatrix skills={cognitiveSkills} />
-
-      {/* ── Target Company Readiness ───────────────────────────────────── */}
-      <CompanyReadinessGrid companies={companyReadiness} />
-
-      {/* ── Performance Progression Chart ──────────────────────────────── */}
       <ScoreHistoryChart
         scoreHistory={stats.scoreHistory}
         availableGames={AVAILABLE_GAMES}
       />
 
-      {/* ── Assessment Games Breakdown Table ───────────────────────────── */}
-      <GamePerformanceTable gameStats={stats.gameStats} />
+      {stats.gameStats.some((game) => game.gamesPlayed > 0) && (
+        <GamePerformanceTable gameStats={stats.gameStats} />
+      )}
 
-      {/* ── Account & Subscription Plan ────────────────────────────────── */}
       <AccountPlanCard
         isPro={Boolean(user.isPro)}
         planType={subscription?.planType}
         expiresAt={subscription?.expiresAt}
       />
-
-      {/* ── Minimal Footer ─────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-4 text-xs text-muted-foreground">
-        <span>CognitiveGames.me</span>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard/mock-tests"
-            className="hover:text-foreground transition-colors cursor-pointer"
-          >
-            Mock Tests
-          </Link>
-          <span>•</span>
-          <Link
-            href="/dashboard/games"
-            className="hover:text-foreground transition-colors cursor-pointer"
-          >
-            All Games
-          </Link>
-          <span>•</span>
-          <Link
-            href="/leaderboard"
-            className="hover:text-foreground transition-colors cursor-pointer"
-          >
-            Leaderboard
-          </Link>
-        </div>
-      </div>
-    </div>
+    </main>
   );
 }
-

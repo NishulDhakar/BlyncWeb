@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import { generateDigitProblem, checkAnswer, DigitProblem } from "./logic";
 import DigitChallengeUI from "./ui";
 import { saveScore } from "@/features/scoring/actions";
-import Image from "next/image";
 
 const TIME_PER_QUESTION = 30;
 const SESSION_TIME = 180;
@@ -125,9 +123,8 @@ export default function DigitGame() {
       {/* <div className="fixed inset-0">
         <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
       </div> */}
-      <div className="fixed inset-0 -z-0 bg-black/20" />
-      <Container>
-        <GamePage title="Digit Challenge" level={level} timer={formatTime(sessionTime)}>
+      <>
+        <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)}>
           <DigitChallengeUI
             problem={problem}
             userDigits={userDigits}
@@ -144,7 +141,7 @@ export default function DigitGame() {
             resetGame={resetGame}
           />
         </GamePage>
-      </Container>
+      </>
     </div>
   );
 }

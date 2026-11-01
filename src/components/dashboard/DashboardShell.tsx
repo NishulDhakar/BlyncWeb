@@ -3,24 +3,20 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import Form from "next/form";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Building2,
   Gamepad2,
-  ClipboardList,
   FileQuestion,
   LineChart,
-  Bookmark,
   BookOpen,
   Settings,
   Search,
-  Bell,
   Menu,
-  X,
   LogOut,
   Crown,
-  PanelLeftClose,
   PanelLeftOpen,
   PanelLeft,
   Trophy,
@@ -46,20 +42,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import ThemeToggle from "@/components/common/ThemeToggle";
+import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Companies", href: "/dashboard/companies", icon: Building2 },
   { label: "Games", href: "/dashboard/games", icon: Gamepad2 },
-  { label: "Communication", href: "/dashboard/communication", icon: Mic },
-  { label: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
-  // { label: "Practice", href: "/games", icon: ClipboardList },
-  { label: "Mock Tests", href: "/dashboard/mock-tests", icon: FileQuestion },
+  { label: "Companies", href: "/dashboard/companies", icon: Building2 },
   { label: "Progress", href: "/profile", icon: LineChart },
-  // { label: "Bookmarks", href: "/dashboard/bookmarks", icon: Bookmark },
 ] as const;
 
-const OTHER_ITEMS = [
+const MORE_ITEMS = [
+  { label: "Communication", href: "/dashboard/communication", icon: Mic },
+  { label: "Mock Tests", href: "/dashboard/mock-tests", icon: FileQuestion },
+  { label: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
   { label: "Documentation", href: "/docs", icon: BookOpen },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ] as const;
@@ -91,12 +86,13 @@ function NavLink({
             href={item.href}
             onClick={onClick}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer",
+              "flex size-11 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active
-                ? "bg-secondary text-foreground font-semibold"
+                ? "bg-primary/8 text-primary font-semibold"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             )}
             aria-label={item.label}
+            aria-current={active ? "page" : undefined}
           >
             <Icon className="h-4 w-4 shrink-0" />
           </Link>
@@ -112,10 +108,11 @@ function NavLink({
     <Link
       href={item.href}
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer",
+        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-secondary text-foreground font-semibold shadow-2xs"
+          ? "bg-primary/8 text-primary font-semibold"
           : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
       )}
     >
@@ -139,7 +136,7 @@ function SidebarInner({
   const user = useUser();
 
   return (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex min-h-full flex-col justify-between gap-6">
       <div>
         {/* Logo / Header */}
         {isCollapsed ? (
@@ -154,7 +151,7 @@ function SidebarInner({
                   <div className="relative h-7 w-7 shrink-0">
                     <Image
                       src={navbarConfig.logo.src}
-                      alt="CognitiveGames"
+                      alt="Blync"
                       fill
                       className="object-contain"
                     />
@@ -162,7 +159,7 @@ function SidebarInner({
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right" sideOffset={12}>
-                <span>CognitiveGames</span>
+                <span>Blync</span>
               </TooltipContent>
             </Tooltip>
 
@@ -193,14 +190,14 @@ function SidebarInner({
               <div className="relative h-8 w-8 shrink-0">
                 <Image
                   src={navbarConfig.logo.src}
-                  alt="CognitiveGames"
+                  alt="Blync"
                   fill
                   className="object-contain"
                 />
               </div>
               <div className="min-w-0">
                 <span className="text-sm font-bold tracking-tight text-foreground truncate block leading-tight">
-                  CognitiveGames<span className="text-primary font-semibold"></span>
+                  Blync
                 </span>
                 <span className="text-[10px] text-muted-foreground truncate block">
                   Placement Prep
@@ -208,22 +205,7 @@ function SidebarInner({
               </div>
             </Link>
 
-            {/* {onToggleCollapse && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={onToggleCollapse}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
-                    aria-label="Collapse sidebar (⌘B)"
-                  >
-                    <PanelLeftClose className="h-4 w-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={8}>
-                  <span>Collapse sidebar (⌘B)</span>
-                </TooltipContent>
-              </Tooltip>
-            )} */}
+
           </div>
         )}
 
@@ -249,7 +231,7 @@ function SidebarInner({
         <div className="mt-6 border-t border-border/60 pt-4">
           {!isCollapsed && (
             <span className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
-              General
+              More
             </span>
           )}
           <div
@@ -258,7 +240,7 @@ function SidebarInner({
               isCollapsed && "items-center"
             )}
           >
-            {OTHER_ITEMS.map((item) => (
+            {MORE_ITEMS.map((item) => (
               <NavLink
                 key={item.label}
                 item={item}
@@ -271,75 +253,25 @@ function SidebarInner({
         </div>
       </div>
 
-      {/* Pro Membership / Upgrade Callout */}
-      <div className="mt-4">
-        {user?.isPro ? (
-          isCollapsed ? (
-            <div className="flex justify-center">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-500">
-                    <Crown className="h-4 w-4" />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={12}>
-                  <span>Pro Member (Active)</span>
-                </TooltipContent>
-              </Tooltip>
+      <div className="mt-6 border-t border-border pt-4">
+        <Link
+          href={user?.isPro ? "/dashboard/settings" : "/pricing"}
+          aria-label={user?.isPro ? "Manage your Pro membership" : "Explore Blync Pro"}
+          title={isCollapsed ? (user?.isPro ? "Pro membership active" : "Explore Blync Pro") : undefined}
+          onClick={onNavigate}
+          className={cn(
+            "flex min-h-11 items-center rounded-xl bg-muted/40 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isCollapsed ? "size-11 justify-center" : "gap-3 p-3"
+          )}
+        >
+          <Crown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          {!isCollapsed && (
+            <div>
+              <p className="text-sm font-medium">{user?.isPro ? "Pro membership active" : "Explore Blync Pro"}</p>
+              <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{user?.isPro ? "Manage your subscription" : "Unlock timed practice"}</p>
             </div>
-          ) : (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3.5">
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                  <Crown className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                  <span>Pro Member</span>
-                </div>
-                <span className="rounded border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.2 text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
-                  Active
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-                All mock tests, detailed analytics, and company batteries unlocked.
-              </p>
-            </div>
-          )
-        ) : isCollapsed ? (
-          <div className="flex justify-center">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/pricing"
-                  onClick={onNavigate}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/70 bg-card text-foreground transition-colors hover:bg-muted cursor-pointer"
-                  aria-label="Upgrade to Pro"
-                >
-                  <Crown className="h-4 w-4 text-amber-500" />
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={12}>
-                <span>Upgrade to Pro</span>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.2 text-[9px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
-                All Access
-              </span>
-            </div>
-            <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
-              Full access to company mock test batteries and in-depth performance analytics.
-            </p>
-            <Link
-              href="/pricing"
-              onClick={onNavigate}
-              className="mt-3 flex h-7 items-center justify-center rounded-lg border border-border/80 bg-foreground px-3 text-xs font-semibold text-background transition-opacity hover:opacity-90 cursor-pointer"
-            >
-              Upgrade Now
-            </Link>
-          </div>
-        )}
+          )}
+        </Link>
       </div>
     </div>
   );
@@ -401,11 +333,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="flex min-h-screen bg-background">
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+      <div className="flex min-h-screen bg-muted/20">
+        <a href="#dashboard-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">Skip to content</a>
         {/* Desktop sidebar */}
         <aside
           className={cn(
-            "sticky top-0 hidden h-screen shrink-0 border-r border-border/80 bg-card/60 transition-all duration-200 ease-in-out lg:flex flex-col",
+            "sticky top-0 hidden h-dvh shrink-0 overflow-y-auto border-r border-border bg-card transition-[width] duration-200 ease-in-out motion-reduce:transition-none lg:flex flex-col",
             isCollapsed ? "w-16 px-2.5 py-4" : "w-60 px-3.5 py-4"
           )}
         >
@@ -416,49 +350,32 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           />
         </aside>
 
-        {/* Mobile sidebar */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <div
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-            <aside className="relative h-full w-72 bg-card px-4 py-5 shadow-2xl">
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
-                aria-label="Close menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-              <SidebarInner
-                pathname={pathname}
-                isCollapsed={false}
-                onNavigate={() => setMobileOpen(false)}
-              />
-            </aside>
-          </div>
-        )}
+          <SheetContent side="left" className="w-72 overflow-y-auto p-5 lg:hidden">
+            <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
+            <SheetDescription className="sr-only">Choose a practice area or manage your account.</SheetDescription>
+            <SidebarInner pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+          </SheetContent>
 
         <div className="flex min-h-screen flex-1 min-w-0 flex-col">
           {/* Topbar */}
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-md sm:px-6">
             <div className="flex items-center gap-2">
+              <SheetTrigger asChild>
               <button
-                onClick={() => setMobileOpen(true)}
+                type="button"
                 className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground lg:hidden cursor-pointer"
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
+              </SheetTrigger>
 
               {/* Desktop sidebar collapse toggle */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     onClick={toggleCollapse}
-                    className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    className="hidden lg:flex size-11 items-center justify-center rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label={isCollapsed ? "Expand sidebar (⌘B)" : "Collapse sidebar (⌘B)"}
                   >
                     {isCollapsed ? (
@@ -473,18 +390,21 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 </TooltipContent>
               </Tooltip>
 
-              <div className="relative hidden w-72 items-center sm:flex md:w-80">
+              <Form action="/dashboard/games" role="search" className="relative hidden w-60 items-center sm:flex md:w-72">
+                <label htmlFor="dashboard-search" className="sr-only">Search practice games</label>
                 <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   ref={searchInputRef}
+                  id="dashboard-search"
+                  name="q"
                   type="search"
-                  placeholder="Search games, companies or topics..."
-                  className="h-8 w-full rounded-lg border border-border/80 bg-muted/30 py-1 pl-8 pr-12 text-xs text-foreground placeholder:text-muted-foreground focus:border-border focus:bg-background focus:outline-none"
+                  placeholder="Search practice games…"
+                  className="h-10 w-full rounded-xl border border-border bg-muted/30 py-2 pl-9 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-4 select-none items-center gap-0.5 rounded border border-border/70 bg-muted/60 px-1 font-mono text-[9px] font-medium text-muted-foreground">
                   ⌘K
                 </kbd>
-              </div>
+              </Form>
             </div>
 
             <div className="flex items-center gap-2">
@@ -494,7 +414,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 hover:bg-muted/60 transition-colors cursor-pointer border border-transparent hover:border-border/60">
+                  <button aria-label="Open account menu" className="flex min-h-11 items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-muted/60 transition-colors border border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <Avatar className="h-7 w-7 border border-border/70">
                       <AvatarImage src={user?.image || undefined} alt={user?.email ?? "User"} />
                       <AvatarFallback className="bg-muted text-[10px] font-bold text-foreground">
@@ -529,9 +449,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </div>
           </header>
 
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">{children}</main>
+          <main id="dashboard-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">{children}</main>
         </div>
       </div>
+      </Sheet>
     </TooltipProvider>
   );
 }

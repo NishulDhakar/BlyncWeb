@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  outputFileTracingIncludes: {
+    "/play/**/*": ["./src/games/html-assessments/**/*", "./src/games/shell/game-theme.css"],
+  },
 
   images: {
     remotePatterns: [
@@ -66,6 +69,9 @@ const nextConfig: NextConfig = {
   // causing infinite redirect loops (ERR_TOO_MANY_REDIRECTS).
   async redirects() {
     return [
+      { source: "/sign-in", destination: "/login", permanent: true },
+      { source: "/play", destination: "/games/cognitive", permanent: true },
+      { source: "/memory-game", destination: "/games/memory", permanent: true },
       {
         source: "/games/switchchallenge",
         destination: "/games/cognitive/switch-challenge",

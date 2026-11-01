@@ -113,7 +113,6 @@ export const COMPANIES: readonly CompanyEntry[] = [
     games: ["Numerical Ability", "Verbal Ability", "Reasoning Ability", "Advanced Quant", "Cognitive Assessment"],
     monogram: "TCS",
     accent: "blue",
-    logo: "/scraped/logo-img14.png",
   },
   {
     slug: "ey",

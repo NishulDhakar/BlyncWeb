@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { MetricCard } from "@/components/admin/MetricCard";
 import {
   Users,
@@ -12,13 +13,14 @@ import {
   Gamepad2,
   FileCheck2,
   Percent,
-  CreditCard,
   ArrowRight,
   Clock,
   Sparkles,
+  RefreshCw,
 } from "lucide-react";
 import type {
   OverviewMetrics,
+  AttentionSummary,
   RevenuePoint,
   UserGrowthPoint,
   ActivityItem,
@@ -30,6 +32,7 @@ import { GrantPremiumDialog } from "@/components/admin/GrantPremiumDialog";
 export interface OverviewClientProps {
   initialData: {
     metrics: OverviewMetrics;
+    attention: AttentionSummary;
     revenuePoints: RevenuePoint[];
     userGrowthPoints: UserGrowthPoint[];
     activity: ActivityItem[];
@@ -48,9 +51,15 @@ function timeAgo(date: Date): string {
 }
 
 export function OverviewClient({ initialData }: OverviewClientProps) {
-  const { metrics, revenuePoints, userGrowthPoints, activity } = initialData;
-  const [revenueRange, setRevenueRange] = useState<"7d" | "30d" | "90d" | "12m">("30d");
+  const { metrics, attention, revenuePoints, userGrowthPoints, activity } = initialData;
+  const router = useRouter();
+  const [revenueRange, setRevenueRange] = useState<"7d" | "30d" | "90d" | "12m">("12m");
   const [growthRange, setGrowthRange] = useState<"7d" | "30d" | "90d" | "1y">("30d");
+
+  useEffect(() => {
+    const interval = window.setInterval(() => router.refresh(), 60_000);
+    return () => window.clearInterval(interval);
+  }, [router]);
 
   const formatRupees = (paise: number) => {
     return "₹" + (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -58,6 +67,32 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
 
   // 1. Filtered & Aggregated Revenue Points
   const revenueFilterData = useMemo(() => {
+    if (revenueRange === "12m") {
+      const currentDate = new Date(Date.now() + 330 * 60_000);
+      const firstMonth = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth() - 11, 1));
+      const firstMonthKey = firstMonth.toISOString().slice(0, 7);
+      const monthlyMap = new Map<string, { date: string; gross: number; refunds: number; net: number }>();
+      for (let offset = 0; offset < 12; offset += 1) {
+        const month = new Date(Date.UTC(firstMonth.getUTCFullYear(), firstMonth.getUTCMonth() + offset, 1));
+        const monthKey = month.toISOString().slice(0, 7);
+        monthlyMap.set(monthKey, { date: monthKey, gross: 0, refunds: 0, net: 0 });
+      }
+      for (const point of revenuePoints) {
+        const monthKey = point.date.slice(0, 7);
+        if (monthKey < firstMonthKey) continue;
+        const existing = monthlyMap.get(monthKey);
+        if (!existing) continue;
+        existing.gross += point.gross;
+        existing.refunds += point.refunds;
+        existing.net += point.net;
+      }
+      const points = Array.from(monthlyMap.values());
+      const totalGross = points.reduce((acc, point) => acc + point.gross, 0);
+      const totalRefunds = points.reduce((acc, point) => acc + point.refunds, 0);
+      const totalNet = Math.max(0, totalGross - totalRefunds);
+      return { points, totalGross, totalRefunds, totalNet };
+    }
+
     const daysBack =
       revenueRange === "7d"
         ? 7
@@ -67,38 +102,11 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
         ? 90
         : 365;
 
-    const cutoffStr = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000)
+    const cutoffStr = new Date(Date.now() + 330 * 60_000 - daysBack * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
 
     const filtered = revenuePoints.filter((p) => p.date >= cutoffStr);
-
-    if (revenueRange === "12m") {
-      const monthlyMap = new Map<
-        string,
-        { date: string; gross: number; refunds: number; net: number }
-      >();
-      for (const p of filtered) {
-        const monthKey = p.date.slice(0, 7);
-        const existing = monthlyMap.get(monthKey) || {
-          date: monthKey,
-          gross: 0,
-          refunds: 0,
-          net: 0,
-        };
-        existing.gross += p.gross;
-        existing.refunds += p.refunds;
-        existing.net += p.net;
-        monthlyMap.set(monthKey, existing);
-      }
-      const points = Array.from(monthlyMap.values()).sort((a, b) =>
-        a.date.localeCompare(b.date)
-      );
-      const totalGross = points.reduce((acc, p) => acc + p.gross, 0);
-      const totalRefunds = points.reduce((acc, p) => acc + p.refunds, 0);
-      const totalNet = Math.max(0, totalGross - totalRefunds);
-      return { points, totalGross, totalRefunds, totalNet };
-    }
 
     const totalGross = filtered.reduce((acc, p) => acc + p.gross, 0);
     const totalRefunds = filtered.reduce((acc, p) => acc + p.refunds, 0);
@@ -151,11 +159,15 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
             Platform Overview
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Real-time business performance, user engagement, and revenue analytics.
+            Live snapshot of support, captured payments and practice activity. Updates every minute.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={() => router.refresh()} className="min-h-11 gap-2 text-xs">
+            <RefreshCw aria-hidden="true" className="size-3.5" />
+            Refresh data
+          </Button>
           <GrantPremiumDialog
             trigger={
               <Button
@@ -167,31 +179,48 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
               </Button>
             }
           />
-          <Link href="/admin/users">
-            <Button size="sm" variant="outline" className="h-8 text-xs cursor-pointer">
-              Manage Users
-            </Button>
-          </Link>
-          <Link href="/admin/broadcast">
-            <Button size="sm" className="h-8 text-xs gap-1.5 cursor-pointer">
-              <Sparkles className="h-3.5 w-3.5" />
-              New Broadcast
-            </Button>
-          </Link>
+          <Button asChild size="sm" variant="outline" className="min-h-11 text-xs">
+            <Link href="/admin/users">Manage Users</Link>
+          </Button>
+          <Button asChild size="sm" className="min-h-11 text-xs gap-1.5">
+            <Link href="/admin/broadcast"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" />New Broadcast</Link>
+          </Button>
         </div>
       </div>
+
+      <section aria-labelledby="attention-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="mb-5">
+          <h2 id="attention-heading" className="text-lg font-semibold">Needs attention</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Counts update automatically each minute and link directly to the records that need review.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: "Unresolved tickets", count: attention.unresolvedTickets, detail: "Open and in progress", href: "/admin/support", action: "Review support" },
+            { label: "Priority tickets", count: attention.urgentTickets, detail: "High or urgent; included in unresolved", href: "/admin/support", action: "Review support" },
+            { label: "Pending payments", count: attention.pendingPayments, detail: "Awaiting a confirmed outcome", href: "/admin/payments", action: "Review payments" },
+            { label: "Failed payments", count: attention.failedPayments7d, detail: "Recorded in the last 7 days", href: "/admin/payments", action: "Review payments" },
+          ].map((item) => (
+            <Link key={item.label} href={item.href} className="flex flex-col rounded-xl border border-border bg-background p-4 transition-colors hover:bg-accent">
+              <span className="text-sm font-medium">{item.label}</span>
+              <span className="my-2 text-3xl font-semibold tabular-nums">{item.count.toLocaleString("en-IN")}</span>
+              <span className="flex-1 text-xs leading-6 text-muted-foreground">{item.detail}</span>
+              <span className="mt-3 flex items-center gap-2 text-xs font-semibold">{item.action}<ArrowRight aria-hidden="true" className="size-3.5" /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* 9 KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <MetricCard
           label="Total Registered Users"
           value={metrics.totalUsers.toLocaleString("en-IN")}
-          change={metrics.newUsersGrowth}
-          changeLabel="vs prior month"
           icon={Users}
         />
         <MetricCard
           label="New Users (Last 30D)"
+          change={metrics.newUsersGrowth}
+          changeLabel="vs previous 30 days"
           value={metrics.newUsersMonth.toLocaleString("en-IN")}
           subtext={`${((metrics.newUsersMonth / Math.max(1, metrics.totalUsers)) * 100).toFixed(1)}% of total platform base`}
           icon={UserPlus}
@@ -203,9 +232,9 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
           icon={Activity}
         />
         <MetricCard
-          label="Pro Subscribers"
+          label="Accounts Marked Pro"
           value={metrics.proSubscribers.toLocaleString("en-IN")}
-          subtext="Active premium access"
+          subtext="Stored account flag; includes granted access"
           icon={Crown}
         />
         <MetricCard
@@ -215,15 +244,15 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
           icon={IndianRupee}
         />
         <MetricCard
-          label="Current MRR"
+          label="Estimated Monthly Plan Value"
           value={formatRupees(metrics.mrrPaise)}
-          subtext="Normalized monthly recurring"
+          subtext="Active subscription count × configured plan rates"
           icon={TrendingUp}
         />
         <MetricCard
-          label="Conversion Rate"
+          label="Pro Account Share"
           value={`${metrics.conversionRate}%`}
-          subtext="Pro subscribers / Total users"
+          subtext="Accounts marked Pro / registered users"
           icon={Percent}
         />
         <MetricCard
@@ -270,6 +299,8 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
                 {(["7d", "30d", "90d", "12m"] as const).map((rng) => (
                   <button
                     key={rng}
+                    type="button"
+                    aria-pressed={revenueRange === rng}
                     onClick={() => setRevenueRange(rng)}
                     className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                       revenueRange === rng
@@ -354,7 +385,13 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
               )}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-border/60 flex justify-end">
+            <div className="mt-4 pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href="/admin/earnings"
+                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
+              >
+                Open monthly earnings <ArrowRight className="h-3 w-3" />
+              </Link>
               <Link
                 href="/admin/payments"
                 className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
@@ -381,6 +418,8 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
                 {(["7d", "30d", "90d", "1y"] as const).map((rng) => (
                   <button
                     key={rng}
+                    type="button"
+                    aria-pressed={growthRange === rng}
                     onClick={() => setGrowthRange(rng)}
                     className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                       growthRange === rng

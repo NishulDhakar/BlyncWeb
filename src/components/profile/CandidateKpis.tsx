@@ -5,7 +5,6 @@ export interface CandidateKpisProps {
   totalScore: number;
   gamesPlayed: number;
   streakDays: number;
-  averageAccuracy: number;
   className?: string;
 }
 
@@ -14,12 +13,11 @@ export function CandidateKpis({
   totalScore,
   gamesPlayed,
   streakDays,
-  averageAccuracy,
   className,
 }: CandidateKpisProps) {
   const items = [
     {
-      label: "Candidate Rank",
+      label: "Rank",
       value: rank ? `#${rank}` : "Unranked",
       detail: rank ? "Global ranking" : "Play to qualify",
     },
@@ -29,30 +27,25 @@ export function CandidateKpis({
       detail: "Cumulative score",
     },
     {
-      label: "Rounds Played",
+      label: "Sessions",
       value: gamesPlayed.toLocaleString(),
-      detail: gamesPlayed === 1 ? "1 session completed" : "Assessment rounds",
+      detail: "Completed",
     },
     {
-      label: "Practice Streak",
-      value: `${streakDays} ${streakDays === 1 ? "Day" : "Days"}`,
-      detail: streakDays > 0 ? "Consecutive activity" : "Start today",
-    },
-    {
-      label: "Average Accuracy",
-      value: gamesPlayed > 0 ? `${averageAccuracy}%` : "—",
-      detail: gamesPlayed > 0 ? "Overall precision" : "No sessions yet",
+      label: "Streak",
+      value: `${streakDays} ${streakDays === 1 ? "day" : "days"}`,
+      detail: "In a row",
     },
   ];
 
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/60 bg-card p-2 sm:p-3 shadow-2xs",
+        "rounded-xl border border-border bg-card p-2 sm:p-3",
         className
       )}
     >
-      <div className="grid grid-cols-2 divide-y divide-border/40 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-border/50 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {items.map((item, idx) => (
           <div
             key={item.label}
@@ -77,4 +70,3 @@ export function CandidateKpis({
     </div>
   );
 }
-

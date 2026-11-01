@@ -217,9 +217,9 @@ export default function Hero() {
         </h1>
 
         <p className={landingSubtitleClass}>
-          Play every cognitive challenge from the real placement rounds — Switch,
-          Grid, Digit, Motion, Inductive and Deductive — with exam-accurate timing,
-          full solutions, and nothing to install.
+          Prepare for Capgemini and Cognizant assessments with Switch, Grid,
+          Digit and Motion challenges. Read the guides, build your skills,
+          and practise timed rounds with Blync Pro.
         </p>
 
         <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
@@ -228,7 +228,7 @@ export default function Hero() {
               href="/dashboard"
               className="h-12 px-7 text-sm font-semibold shadow-lg"
             >
-              Start practising now
+              Explore practice games
               <ArrowUpRight className="size-4" />
             </ShimmerButton>
           </CoolMode>
