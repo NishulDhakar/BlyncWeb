@@ -1,6 +1,6 @@
 "use client";
 
-import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { QuestionStatus } from "@/games/shell/GameScreens";
 import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import { useEffect, useRef } from "react";
@@ -93,9 +93,6 @@ export default function DigitChallengeUI({
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <>
-        {/* ── Answer feedback ── */}
-        <GameFeedback active={isAnswered} correct={isCorrect} />
-
         <motion.div
           key={problem.target}
           initial={{ opacity: 0, y: 12 }}
@@ -104,7 +101,7 @@ export default function DigitChallengeUI({
           className="w-full max-w-sm"
         >
           {/* ── Per-question clock ── */}
-          <div className="mb-4"><QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} /></div>
+          <div className="mb-2"><QuestionStatus timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} isAnswered={isAnswered} isCorrect={isCorrect} /></div>
 
           {/* ── Main card ── */}
           <div className={cn(

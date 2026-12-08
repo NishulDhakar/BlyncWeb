@@ -99,6 +99,11 @@
 .game-environment .game-button-secondary:hover { background: var(--muted); }
 @media (max-width: 480px) {
   .game-environment:fullscreen { padding: 12px; }
+  /* Four stats fit on one compact row, which keeps the answer controls on screen. */
+  .game-hud[data-metrics="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .game-hud[data-metrics="4"] .game-metric { padding: 8px 8px; }
+  .game-hud[data-metrics="4"] .game-metric-icon { display: none; }
+  .game-hud[data-metrics="4"] .game-metric-value { margin-top: 2px; font-size: 1.05rem; line-height: 1.5rem; }
   .game-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-hud[data-metrics="3"], .game-hud[data-metrics="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

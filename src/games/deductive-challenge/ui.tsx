@@ -1,6 +1,6 @@
 'use client';
 
-import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { QuestionStatus } from "@/games/shell/GameScreens";
 import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import React, { useEffect, useRef } from "react";
@@ -85,9 +85,6 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
         />
       ) : (
         <>
-          {/* ── Answer feedback ── */}
-          <GameFeedback active={isAnswered} correct={isCorrect} />
-
           <motion.div
             key={puzzle?.targetCell.row}
             initial={{ opacity: 0, y: 12 }}
@@ -96,7 +93,7 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
             className="w-full max-w-lg mx-auto"
           >
             {/* ── Per-question clock ── */}
-            <div className="mb-4"><QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} /></div>
+            <div className="mb-2"><QuestionStatus timeLeft={timeLeft} timeLimit={timeLimit} isAnswered={isAnswered} isCorrect={isCorrect} /></div>
 
             {/* ── Main card ── */}
             <div className={cn(

@@ -90,7 +90,7 @@ export default function IntroGate({ slug, children }: { slug: string; children: 
         ))}
       </dl>
 
-      <button type="button" autoFocus onClick={() => setStage("countdown")} className="game-button game-button-primary mt-6 w-full">
+      <button type="button" onClick={() => setStage("countdown")} className="game-button game-button-primary mt-6 w-full">
         <Play aria-hidden="true" className="size-4" />
         Start
       </button>

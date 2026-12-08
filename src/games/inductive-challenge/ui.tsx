@@ -1,6 +1,6 @@
 "use client";
 
-import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { QuestionStatus } from "@/games/shell/GameScreens";
 import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import { useEffect, useRef } from 'react';
@@ -205,18 +205,15 @@ export default function InductiveChallengeUI({
 
   return (
     <>
-      {/* ── Answer feedback ── */}
-      <GameFeedback active={isAnswered} correct={isCorrect} />
-
       <motion.div
         key={puzzle.oddIndex}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="space-y-4"
+        className="space-y-2"
       >
         {/* ── Per-question clock ── */}
-        <QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} />
+        <QuestionStatus timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} isAnswered={isAnswered} isCorrect={isCorrect} />
 
         {/* ── Main card ── */}
         <div className={cn(

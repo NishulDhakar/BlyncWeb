@@ -76,6 +76,28 @@ export function GameFeedback({ active, correct, message }: { active: boolean; co
   );
 }
 
+/**
+ * The strip above a question. While you are answering it is the countdown; the
+ * moment you answer it becomes the verdict, so feedback never needs its own
+ * reserved gap and the answer controls stay near the top on phones.
+ */
+export function QuestionStatus({ timeLeft, timeLimit, warnAt = 5, isAnswered, isCorrect, message }: {
+  timeLeft: number;
+  timeLimit: number;
+  warnAt?: number;
+  isAnswered: boolean;
+  isCorrect: boolean | null;
+  message?: string;
+}) {
+  return (
+    <div className="flex min-h-14 w-full items-center">
+      {isAnswered
+        ? <GameFeedback active correct={isCorrect} message={message} />
+        : <div className="w-full"><QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} warnAt={warnAt} /></div>}
+    </div>
+  );
+}
+
 export function GameStartScreen({ title, description, onStart }: { title: string; description: string; onStart: () => void }) {
   return <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card p-6 text-center sm:p-9">
     <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Target aria-hidden="true" className="size-6" /></div>

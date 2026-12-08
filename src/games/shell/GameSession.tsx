@@ -22,9 +22,9 @@ export function GameMetric({ label, value, className, icon: Icon }: {
   icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className={cn("min-w-0 rounded-xl border border-border bg-card px-3 py-3 text-card-foreground sm:px-4", className)}>
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">{Icon && <Icon className="size-3.5" />}{label}</p>
-      <div className="mt-1.5 text-xl font-semibold leading-7 tabular-nums">{value}</div>
+    <div className={cn("game-metric min-w-0 rounded-xl border border-border bg-card px-3 py-3 text-card-foreground sm:px-4", className)}>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">{Icon && <Icon className="game-metric-icon size-3.5" />}{label}</p>
+      <div className="game-metric-value mt-1.5 text-xl font-semibold leading-7 tabular-nums">{value}</div>
     </div>
   );
 }

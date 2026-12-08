@@ -1,6 +1,6 @@
 'use client';
 
-import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { QuestionStatus } from "@/games/shell/GameScreens";
 import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import React, { useEffect, useRef } from "react";
@@ -106,10 +106,16 @@ const SwitchChallengeUI: React.FC<Props> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: "easeOut" as const }}
-          className="flex w-full max-w-xl flex-col gap-5"
+          className="flex w-full max-w-xl flex-col gap-3"
         >
           {/* ── Per-question clock ── */}
-          <QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} />
+          <QuestionStatus
+            timeLeft={timeLeft}
+            timeLimit={timeLimit}
+            isAnswered={isAnswered}
+            isCorrect={isCorrect}
+            message={isCorrect ? "Correct. Next round loading." : selected ? `Not quite. The answer was ${puzzle.answer}.` : `Time is up. The answer was ${puzzle.answer}.`}
+          />
 
           {/* ── The puzzle: input → operator(s) → output ── */}
           <div className={cn(
@@ -170,12 +176,6 @@ const SwitchChallengeUI: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* ── Answer feedback (space reserved, so nothing jumps) ── */}
-          <GameFeedback
-            active={isAnswered}
-            correct={isCorrect}
-            message={isAnswered ? (isCorrect ? "Correct. Next round loading." : selected ? `Not quite. The answer was ${puzzle.answer}.` : `Time is up. The answer was ${puzzle.answer}.`) : undefined}
-          />
         </motion.div>
       )}
     </div>
