@@ -3,11 +3,12 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
+/** One heading scale for every landing section: Space Grotesk, tight, bold. */
 export const landingHeadingClass =
-  "[font-family:Inter,ui-sans-serif,system-ui,sans-serif] text-3xl font-medium leading-[1.05] text-foreground sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl";
+  "font-heading text-3xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-4xl lg:text-5xl";
 
 export const landingSubtitleClass =
-  "mx-auto mt-8 max-w-5xl [font-family:Inter,ui-sans-serif,system-ui,sans-serif] text-xl font-medium leading-[1.4] text-muted-foreground sm:text-xl lg:text-[1rem]";
+  "mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg";
 
 /** Small uppercase pill label that sits above every section heading. */
 export function Kicker({
@@ -20,7 +21,7 @@ export function Kicker({
   return (
     <span
       className={cn(
-        "inline-block rounded-full border border-border bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-widest text-muted-foreground",
+        "inline-block text-xs font-bold uppercase tracking-widest text-primary",
         className,
       )}
     >
@@ -59,7 +60,7 @@ export function SectionHeading({
       <h2
         className={cn(
           landingHeadingClass,
-          kicker && "mt-5",
+          kicker && "mt-3",
         )}
       >
         {title}

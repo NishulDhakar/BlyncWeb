@@ -91,6 +91,7 @@ export default function SwitchGame() {
           selected={selected}
           handleSelect={handleSelect}
           timeLeft={timeLeft}
+          timeLimit={TIME_PER_QUESTION}
           gameStatus={gameStatus}
           correct={correct}
           wrong={wrong}

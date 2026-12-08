@@ -1,58 +1,27 @@
 // Server Component — no client JS shipped
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Container from "../common/Container";
-import { ShimmerButton } from "../ui/shimmer-button";
-import { CoolMode } from "../ui/cool-mode";
-import { Kicker, landingHeadingClass, landingSubtitleClass } from "./_ui";
+import { Button } from "../ui/button";
 
 export default function CtaBanner() {
   return (
-    <section className="py-20 sm:py-24">
+    <section className="pb-20 sm:pb-28">
       <Container>
-        <div className="relative isolate overflow-hidden rounded-3xl border border-border bg-secondary/60 p-8 sm:p-14">
-          <Image
-            src="/cta.jpeg"
-            alt="CTA background"
-            fill
-            sizes="(max-width: 768px) 100vw, 1200px"
-            aria-hidden="true"
-            className="-z-20 object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-background/40 dark:bg-background/60 backdrop-blur-[1px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-16 -z-10 h-64 w-64 rounded-full bg-foreground/[0.05] blur-3xl"
-          />
-          <div className="relative grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
-            <div>
-              <Kicker>Get started</Kicker>
-              <h2 className={`mt-5 max-w-5xl ${landingHeadingClass}`}>
-                Make your next practice round{" "}
-                <span>the one that counts.</span>
-              </h2>
-              <p className={`${landingSubtitleClass} mx-0`}>
-                Complete cognitive preparation suite. Drill real assessment rounds and build the speed and
-                accuracy the placement rounds are looking for.
-              </p>
-            </div>
-            <div className="flex lg:justify-end">
-              <CoolMode>
-                <ShimmerButton
-                  href="/pricing"
-                  className="h-12 px-8 text-sm font-semibold shadow-xl"
-                >
-                  Get started now
-                  <ArrowUpRight className="size-4" />
-                </ShimmerButton>
-              </CoolMode>
-            </div>
-          </div>
+        <div className="flex flex-col items-center gap-6 rounded-3xl bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
+          <h2 className="max-w-2xl font-heading text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            Your first round takes three minutes.
+          </h2>
+          <p className="max-w-xl text-base leading-7 text-primary-foreground/80">
+            Play the Switch Challenge now and see where you stand before the real assessment.
+          </p>
+          <Button asChild size="lg" variant="secondary" className="h-12 rounded-xl px-6 text-base font-semibold">
+            <Link href="/play/switch-challenge">
+              Play free
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </Container>
     </section>

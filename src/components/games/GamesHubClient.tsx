@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Gamepad2, Search, X } from "lucide-react";
+import { ArrowRight, Clock, Play, Search, X } from "lucide-react";
 import { activeCategories, liveGames, seoHref } from "@/games/registry";
+import { isFreeTrialGame } from "@/games/freeTrial";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,28 +36,27 @@ export default function GamesHubClient() {
         <span aria-current="page" className="text-foreground">Games</span>
       </nav>
       <header className="mb-8 max-w-2xl">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Your practice library</p>
-        <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">Game-based aptitude practice</h1>
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-primary">Practice library</p>
+        <h1 className="text-balance font-heading text-3xl font-bold tracking-tight sm:text-5xl">Game-based aptitude practice</h1>
         <p className="mt-4 text-base leading-7 text-muted-foreground">
-          Prepare for Capgemini, Cognizant and Accenture assessments. Find a challenge, learn the rules, then practise at your own pace.
+          Games from Capgemini, Cognizant and Accenture assessments. Every guide is free. Switch Challenge is free to play, the rest come with <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">Blync Pro</Link>.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground">Explore game guides for free. Playing games requires Blync Pro. <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">View plans</Link></p>
       </header>
 
-      <section aria-labelledby="start-heading" className="mb-10 flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-4">
-          <BookOpen aria-hidden="true" className="mt-1 size-6 shrink-0 text-muted-foreground" />
-          <div>
-            <h2 id="start-heading" className="text-lg font-semibold">Preparing for your first assessment?</h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">Start with the rules and examples before a timed session.</p>
-          </div>
+      <section aria-labelledby="start-heading" className="mb-12 flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <h2 id="start-heading" className="font-heading text-xl font-bold">New here? Start with the Switch Challenge.</h2>
+          <p className="mt-1 text-sm leading-6 text-primary-foreground/80">It is free, takes three minutes and shows you how timed rounds feel.</p>
         </div>
-        <Button asChild variant="outline" className="min-h-11"><Link href="/rules/switch-challenge">Learn Switch Challenge <ArrowRight aria-hidden="true" /></Link></Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild variant="secondary" className="min-h-11 rounded-xl px-5 font-semibold"><Link href="/play/switch-challenge"><Play aria-hidden="true" />Play free</Link></Button>
+          <Button asChild variant="ghost" className="min-h-11 rounded-xl px-4 font-semibold text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link href="/rules/switch-challenge">Read the rules</Link></Button>
+        </div>
       </section>
 
       <section aria-labelledby="library-heading">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-          <h2 id="library-heading" className="text-2xl font-semibold tracking-tight">Find your next challenge</h2>
+          <h2 id="library-heading" className="font-heading text-2xl font-bold tracking-tight">All games</h2>
           <div className="relative w-full sm:w-80">
             <label htmlFor="game-search" className="sr-only">Search by game, company or skill</label>
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" />
@@ -82,19 +82,20 @@ export default function GamesHubClient() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((game) => (
               <li key={game.slug}>
-                <Link href={seoHref(game)} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/30 hover:bg-accent/40">
-                  <div className="mb-5 flex items-center justify-between gap-3">
-                    <Gamepad2 aria-hidden="true" className="size-5 text-muted-foreground" />
-                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium">{game.pro ? "Pro" : "Free"}</span>
+                <Link href={seoHref(game)} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <p className="text-xs font-medium capitalize text-muted-foreground">{game.company === "general" ? "Brain training" : game.company} · {game.category}</p>
+                    {isFreeTrialGame(game.slug) || !game.pro
+                      ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Free to try</span>
+                      : <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Pro</span>}
                   </div>
-                  <p className="mb-2 text-xs font-medium capitalize text-muted-foreground">{game.category} · {game.company === "general" ? "Brain training" : game.company}</p>
-                  <h3 className="text-xl font-semibold tracking-tight">{game.name}</h3>
+                  <h3 className="font-heading text-xl font-bold tracking-tight">{game.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
                   <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="size-3.5" />{game.duration}</span>
                     <span className="capitalize">{game.difficulty}</span>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold">View challenge <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
+                  <span className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold group-hover:text-primary">Open guide <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
                 </Link>
               </li>
             ))}

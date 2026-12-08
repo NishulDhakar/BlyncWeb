@@ -1,7 +1,5 @@
 // Server Component — no client JS shipped
 
-import { Star } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Container from "../common/Container";
 import { SectionHeading } from "./_ui";
 
@@ -46,40 +44,25 @@ const testimonials = [
 
 export default function Testimonial() {
   return (
-    <section className="py-20 sm:py-28">
+    <section className="border-t border-border py-16 sm:py-24">
       <Container>
-        <SectionHeading
-          kicker="Proof"
-          title="Students who walked in"
-          accent="prepared, not surprised."
-          description="Real notes from candidates who used Blync before their placement rounds."
-        />
+        <SectionHeading kicker="From students" title="What candidates say." />
 
-        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t) => (
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+          {testimonials.slice(0, 3).map((t) => (
             <figure
               key={t.name}
-              className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm"
+              className="flex h-full flex-col rounded-2xl border border-border bg-card p-6"
             >
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="size-4 fill-foreground text-foreground" />
-                ))}
-              </div>
-              <blockquote className="mt-4 flex-1 font-serif text-lg italic leading-relaxed text-foreground">
+              <blockquote className="flex-1 text-base leading-7 text-foreground">
                 &ldquo;{t.content}&rdquo;
               </blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
-                <Avatar className="size-9 border border-border">
-                  <AvatarImage
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(t.name)}`}
-                  />
-                  <AvatarFallback className="bg-secondary text-xs font-semibold text-foreground">
-                    {t.name[0]}
-                  </AvatarFallback>
-                </Avatar>
+              <figcaption className="mt-6 flex items-center gap-3">
+                <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-accent font-heading text-sm font-bold text-accent-foreground">
+                  {t.name[0]}
+                </span>
                 <div>
-                  <p className="text-sm font-bold text-foreground">{t.name}</p>
+                  <p className="text-sm font-semibold text-foreground">{t.name}</p>
                   <p className="text-xs text-muted-foreground">{t.role}</p>
                 </div>
               </figcaption>

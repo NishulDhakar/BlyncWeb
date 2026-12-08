@@ -44,15 +44,14 @@ export const faqData = [
 
 export default function FAQ() {
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-16 sm:py-24">
       <Container className="max-w-3xl">
         <SectionHeading
           kicker="FAQ"
-          title="Questions before you"
-          accent="get started."
+          title="Common questions"
         />
 
-        <div className="mt-12 rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4">
+        <div className="mt-10 rounded-2xl border border-border bg-card p-2 sm:p-4">
           <Accordion type="single" collapsible className="w-full">
             {faqData.map((faq, index) => (
               <AccordionItem

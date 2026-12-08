@@ -80,6 +80,18 @@
   font-weight: 600;
   transition: background-color 150ms, border-color 150ms;
 }
+.game-environment .game-icon-button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.game-environment .game-icon-button:hover { background: var(--muted); color: var(--foreground); }
 .game-environment .game-button:disabled { cursor: not-allowed; opacity: .5; }
 .game-environment .game-button-primary { background: var(--primary); color: var(--primary-foreground); }
 .game-environment .game-button-primary:hover { filter: brightness(.96); }

@@ -9,44 +9,10 @@ export const navbarConfig = {
     width: 70,
     height: 70,
   },
+  // Keep this short: three destinations a visitor actually needs.
   navItems: [
-    // {
-    //   label: 'Blog',
-    //   href: '/capgemini-cognitive-ability-games',
-    // },
-    // {
-    //   label: 'Memory Games',
-    //   href: '/games/memory',
-    // },
-    // {
-    //   label: 'All Games',
-    //   href: '/games',
-    // },
-    // {
-    //   label: 'Leaderboard',
-    //   href: '/leaderboard',
-    // },
-    // {
-    //   label: 'Dashboard',
-    //   href: '/dashboard',
-    // },
-    // {
-    //   label: 'open to work',
-    //   href: 'https://www.nishul.dev/',
-    // },
-    //        {
-    //   label: 'More stuff',
-    //   href: '/morestuff',
-    // },
-
-
-    // {
-    //   label: 'IQ Tests',
-    //   href: '/iq-tests',
-    // },
-    //      {
-    //   label: 'Contact',
-    //   href: '/contact',
-    // },
+    { label: 'Games', href: '/games' },
+    { label: 'Pricing', href: '/pricing' },
+    { label: 'Leaderboard', href: '/leaderboard' },
   ] as NavItem[],
 };
