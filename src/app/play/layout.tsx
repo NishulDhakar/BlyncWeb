@@ -8,6 +8,16 @@ import Header from "@/components/common/Header";
 import { getUserIsPro } from "@/lib/subscription";
 import GamePaywall from "@/components/games/GamePaywall";
 
+// Games non-Pro (signed-in) users can try for free. Gives visitors a taste of
+// the product before they are asked to pay. Keep this list short.
+const FREE_TRIAL_GAME_SLUGS = ["switch-challenge"];
+
+function isFreeTrialPath(path: string | null): boolean {
+  if (!path) return false;
+  const pathname = path.split("?")[0].replace(/\/+$/, "");
+  return FREE_TRIAL_GAME_SLUGS.some((slug) => pathname === `/play/${slug}`);
+}
+
 // Gameplay pages are not SEO targets — the /games/* pages are.
 // noindex prevents Google from indexing auth-gated gameplay URLs.
 export const metadata: Metadata = {
@@ -22,6 +32,7 @@ export default async function DashboardLayout({
   let user: any = null;
   let isPro = false;
   const requestHeaders = await headers();
+  const isFreeTrial = isFreeTrialPath(requestHeaders.get("x-blync-request-path"));
   const returnTo = getSafeReturnPath(requestHeaders.get("x-blync-request-path"), "/games/cognitive");
 
   try {
@@ -52,7 +63,7 @@ export default async function DashboardLayout({
       <Header />
 
       <main className="relative z-10 min-h-dvh flex-1 bg-muted/20 px-3 sm:px-6">
-        {!isPro ? <GamePaywall /> : children}
+        {!isPro && !isFreeTrial ? <GamePaywall /> : children}
       </main>
     </UserProvider>
   );

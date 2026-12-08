@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, Heart, RotateCcw, Target, Timer, Trophy, XCircle, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toPercent } from "@/games/lib/format";
+import { useUser } from "@/context/UserContext";
 
 export function LivesRow({ lives, max = 3 }: { lives: number; max?: number }) {
   return (
@@ -72,6 +73,8 @@ export interface GameResultScreenProps {
 }
 
 export function GameResultScreen({ score, scoreLabel = "Final score", title = "Session complete", correct, wrong, levelsCleared, bestStreak, onRestart, onCheckRank, saved, children }: GameResultScreenProps) {
+  const user = useUser() as { isPro?: boolean } | null;
+  const showUpsell = !!user && user.isPro === false;
   const attempted = (correct ?? 0) + (wrong ?? 0);
   const hasStats = [correct, wrong, levelsCleared, bestStreak].some((value) => value !== undefined);
   return (
@@ -89,6 +92,11 @@ export function GameResultScreen({ score, scoreLabel = "Final score", title = "S
       </div>}
       {attempted > 0 && correct !== undefined && <p className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{toPercent(correct, attempted)}% accuracy</span> across {attempted} attempt{attempted === 1 ? "" : "s"}.</p>}
       {children}
+      {showUpsell && <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4 text-left">
+        <p className="text-sm font-semibold text-foreground">Liked that round? Unlock every game.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Blync Pro gives you all assessment games, timed rounds and score history from ₹49/month.</p>
+        <Link href="/pricing" className="game-button game-button-primary mt-3 inline-flex">See Pro plans</Link>
+      </div>}
       <div className="mt-7 grid gap-3 sm:grid-cols-2">
         <button type="button" className="game-button game-button-primary" onClick={onRestart}><RotateCcw aria-hidden="true" className="size-4" />Play again</button>
         {onCheckRank ? <button type="button" onClick={onCheckRank} className="game-button game-button-secondary"><Trophy aria-hidden="true" className="size-4" />Leaderboard</button> : <Link href="/dashboard/leaderboard" className="game-button game-button-secondary"><Trophy aria-hidden="true" className="size-4" />Leaderboard</Link>}
