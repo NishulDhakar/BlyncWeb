@@ -45,20 +45,16 @@ export default async function WhyUs() {
   const statsData = await getWhyUsStats();
 
   const pillars = [
-    { label: "Exam-Accurate Logic", icon: Plus },
+    { label: "Exam-Style Logic", icon: Plus },
     { label: "Streak & Habit Consistency", icon: Circle },
     { label: "Timed Reflex Training", icon: Sparkle },
-    { label: "Verified Placement Results", icon: Square },
+    { label: "Instant Score Feedback", icon: Square },
   ];
 
   const cards = [
     {
       value: statsData.users,
       label: "Registered candidates preparing for 2026 placement drives",
-    },
-    {
-      value: "94%",
-      label: "Placement assessment clearance rate reported by active users",
     },
     {
       value: statsData.rounds,
@@ -134,12 +130,12 @@ export default async function WhyUs() {
               <p className="font-heading text-2xl sm:text-3xl lg:text-[2.15rem] font-medium leading-[1.3] text-foreground tracking-tight max-w-3xl">
                 We engineer realistic cognitive game drills that not only sharpen
                 your pattern recognition under timed pressure but also deliver
-                measurable speed and accuracy for guaranteed placement success.
+                measurable speed and accuracy, so you walk into your assessment prepared.
               </p>
             </div>
 
             {/* Bottom 3 Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
               {cards.map((card) => (
                 <div
                   key={card.label}
