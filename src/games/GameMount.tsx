@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import GameShell from "./shell/GameShell";
+import IntroGate from "./shell/IntroGate";
 
 /**
  * Client mount point for every React game module.
@@ -49,5 +50,5 @@ const GAME_MODULES: Record<string, ComponentType> = {
 export default function GameMount({ slug }: { slug: string }) {
   const Game = GAME_MODULES[slug];
   if (!Game) return null;
-  return <GameShell slug={slug} wide={slug === "motion-challenge-advanced" || slug === "path-finder"}><Game /></GameShell>;
+  return <GameShell slug={slug} wide={slug === "motion-challenge-advanced" || slug === "path-finder"}><IntroGate slug={slug}><Game /></IntroGate></GameShell>;
 }

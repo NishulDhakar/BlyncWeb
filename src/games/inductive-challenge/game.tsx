@@ -14,6 +14,7 @@ export default function InductiveGame() {
   const [level, setLevel] = useState(1);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [puzzle, setPuzzle] = useState<InductivePuzzle | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -45,6 +46,7 @@ export default function InductiveGame() {
       setIsAnswered(true);
       setIsCorrect(false);
       setWrong((w) => w + 1);
+      setStreak(0);
       setTimeout(() => setLevel((l) => l + 1), 1800);
       return;
     }
@@ -69,8 +71,13 @@ export default function InductiveGame() {
     const isRight = checkAnswer(puzzle, index);
     setIsCorrect(isRight);
     setIsAnswered(true);
-    if (isRight) setCorrect((c) => c + 1);
-    else setWrong((w) => w + 1);
+    if (isRight) {
+      setCorrect((c) => c + 1);
+      setStreak((n) => n + 1);
+    } else {
+      setWrong((w) => w + 1);
+      setStreak(0);
+    }
     setTimeout(() => setLevel((l) => l + 1), 1800);
   };
 
@@ -78,6 +85,7 @@ export default function InductiveGame() {
     setLevel(1);
     setCorrect(0);
     setWrong(0);
+    setStreak(0);
     setSessionTime(SESSION_TIME);
     setGameStatus("playing");
     setIsScoreSaved(false);
@@ -85,7 +93,7 @@ export default function InductiveGame() {
 
   return (
     <>
-      <GamePage score={correct} title="Inductive Challenge" level={level} timer={formatTime(sessionTime)}>
+      <GamePage score={correct} title="Inductive Challenge" level={level} timer={formatTime(sessionTime)} streak={streak}>
         <InductiveChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -93,6 +101,7 @@ export default function InductiveGame() {
           selected={selected}
           handleSelect={handleSelect}
           timeLeft={timeLeft}
+          timeLimit={TIME_PER_QUESTION}
           gameStatus={gameStatus}
           correct={correct}
           wrong={wrong}

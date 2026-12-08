@@ -84,6 +84,25 @@ function noisePop(ctx: AudioContext, dur: number, gain: number, at: number) {
   src.start(at);
 }
 
+/** Short vibration patterns (ms) so phones get a physical "tap" for each sound. */
+const HAPTICS: Partial<Record<GameSound, number | number[]>> = {
+  correct: 14,
+  wrong: [30, 40, 30],
+  gameOver: 70,
+  keypress: 6,
+  submit: 10,
+  move: 8,
+  levelWin: [14, 30, 14],
+  skip: 10,
+};
+
+function buzz(sound: GameSound) {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const pattern = HAPTICS[sound];
+  if (pattern !== undefined) navigator.vibrate(pattern);
+}
+
 export function useGameSounds() {
   const ctxRef = useRef<AudioContext | null>(null);
 
@@ -97,6 +116,7 @@ export function useGameSounds() {
   }, []);
 
   const play = useCallback((sound: GameSound) => {
+    buzz(sound);
     const ctx = getCtx(ctxRef);
     if (!ctx) return;
     const t = ctx.currentTime;

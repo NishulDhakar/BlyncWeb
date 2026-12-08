@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CheckCircle2, Heart, RotateCcw, Target, Trophy, XCircle } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toPercent } from "@/games/lib/format";
 import { useUser } from "@/context/UserContext";
@@ -37,14 +38,40 @@ export function TimerBar({ timeLeft, timeLimit }: { timeLeft: number; timeLimit:
   );
 }
 
+/**
+ * Per-question countdown: a bar that drains and the seconds beside it.
+ * Turns red (and the number gets heavier) for the last few seconds.
+ */
+export function QuestionTimer({ timeLeft, timeLimit, warnAt = 5 }: { timeLeft: number; timeLimit: number; warnAt?: number }) {
+  const low = timeLeft <= warnAt;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex-1"><TimerBar timeLeft={timeLeft} timeLimit={timeLimit} /></div>
+      <span className={cn("w-10 text-right font-mono text-base tabular-nums transition-colors", low ? "font-bold text-danger" : "font-semibold text-muted-foreground")}>
+        {Math.max(0, timeLeft)}s
+      </span>
+    </div>
+  );
+}
+
 /** Keep space reserved so answer feedback never moves the question. */
 export function GameFeedback({ active, correct, message }: { active: boolean; correct: boolean | null; message?: string }) {
   return (
     <div className="min-h-14 w-full" aria-live="polite" aria-atomic="true">
-      {active && <div className={cn("flex min-h-14 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium", correct ? "border-success/30 bg-success/10 text-success" : "border-danger/30 bg-danger/10 text-danger")}>
-        {correct ? <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" /> : <XCircle aria-hidden="true" className="size-4 shrink-0" />}
-        {message ?? (correct ? "Correct answer. Next round is loading." : "Not quite. Get ready for the next round.")}
-      </div>}
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            key={correct ? "right" : "wrong"}
+            initial={{ opacity: 0, scale: 0.94, y: 6 }}
+            animate={correct ? { opacity: 1, scale: 1, y: 0 } : { opacity: 1, scale: 1, y: 0, x: [0, -7, 7, -4, 4, 0] }}
+            transition={correct ? { type: "spring", stiffness: 420, damping: 22 } : { duration: 0.4 }}
+            className={cn("flex min-h-14 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold", correct ? "border-success/40 bg-success/10 text-success-ink dark:text-success" : "border-danger/40 bg-danger/10 text-danger-ink dark:text-danger")}
+          >
+            {correct ? <CheckCircle2 aria-hidden="true" className="size-5 shrink-0" /> : <XCircle aria-hidden="true" className="size-5 shrink-0" />}
+            {message ?? (correct ? "Correct. Next round is loading." : "Not quite. Get ready for the next round.")}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

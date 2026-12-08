@@ -1,13 +1,13 @@
 'use client';
 
-import { GameFeedback } from "@/games/shell/GameScreens";
+import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import React, { useEffect, useRef } from "react";
 import { Puzzle, Symbol as GameSymbol } from "@/types/game";
 import ResultCard from "@/components/common/Result";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { CheckCircle2, XCircle, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGameSounds } from "@/lib/useGameSounds";
 
@@ -18,6 +18,7 @@ interface DeductiveChallengeUIProps {
   selected: GameSymbol | null;
   handleSelect: (symbol: GameSymbol) => void;
   timeLeft: number;
+  timeLimit: number;
   gameStatus: 'playing' | 'results';
   correct: number;
   wrong: number;
@@ -32,6 +33,7 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
   selected,
   handleSelect,
   timeLeft,
+  timeLimit,
   gameStatus,
   correct,
   wrong,
@@ -57,6 +59,13 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
     if (timeLeft <= 5 && timeLeft > 0 && timeLeft < prevTime.current) play('tick');
     prevTime.current = timeLeft;
   }, [timeLeft, play]);
+
+  // 1-4 pick the options in order, for keyboard players.
+  useKeyShortcuts((event) => {
+    if (!puzzle || isAnswered || gameStatus !== "playing") return;
+    const option = puzzle.options[Number(event.key) - 1];
+    if (option) handleSelect(option);
+  });
 
   const isTargetCell = (r: number, c: number) =>
     puzzle && puzzle.targetCell.row === r && puzzle.targetCell.col === c;
@@ -86,26 +95,8 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
             transition={{ duration: 0.3, ease: "easeOut" as const }}
             className="w-full max-w-lg mx-auto"
           >
-            {/* ── Stats bar ── */}
-            <div className="flex items-center justify-between mb-4 px-1">
-            <div className="flex items-center gap-3 text-sm font-medium">
-              <span className="flex items-center gap-1.5 text-success">
-                <CheckCircle2 className="w-4 h-4" /> {correct}
-              </span>
-              <span className="flex items-center gap-1.5 text-danger">
-                <XCircle className="w-4 h-4" /> {wrong}
-              </span>
-            </div>
-            <div className={cn(
-              "flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-mono font-semibold transition-colors duration-300",
-              timeLeft <= 5
-                ? "border-rose-500/50 text-danger bg-rose-500/10 animate-pulse"
-                : "border-border/50 text-muted-foreground"
-            )}>
-              <Timer className="w-3.5 h-3.5" />
-              {timeLeft}s
-            </div>
-          </div>
+            {/* ── Per-question clock ── */}
+            <div className="mb-4"><QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} /></div>
 
             {/* ── Main card ── */}
             <div className={cn(
@@ -136,7 +127,7 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
                               key={`${rIdx}-${cIdx}`}
                               className="w-11 h-11 md:w-13 md:h-13 flex items-center justify-center rounded-lg border-2 border-primary bg-primary/10 text-primary text-xl font-bold"
                             >
-                              ?
+                              {isAnswered ? puzzle.answer : "?"}
                             </div>
                           );
                         }
@@ -168,6 +159,7 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
                   {puzzle.options.map((option, idx) => {
                     const isSelected = selected === option;
                     const showResult = isAnswered && isSelected;
+                    const showAnswer = isAnswered && !isSelected && option === puzzle.answer;
 
                     return (
                       <motion.button
@@ -177,17 +169,20 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
                         onClick={() => handleSelect(option)}
                         disabled={isAnswered}
                         className={cn(
-                          "h-14 rounded-xl text-xl font-bold border transition-all duration-200",
+                          "relative h-14 rounded-xl text-xl font-bold border-2 transition-all duration-200",
                           showResult
                             ? isCorrect
                               ? "bg-emerald-500/15 border-emerald-500 text-success"
                               : "bg-rose-500/15 border-rose-500 text-danger"
+                            : showAnswer
+                              ? "bg-emerald-500/10 border-emerald-500/60 text-success"
                             : isAnswered
-                              ? "bg-muted/30 border-border/30 text-foreground/30 cursor-default"
+                              ? "bg-muted/30 border-transparent text-muted-foreground/60 cursor-default"
                               : "bg-muted/40 border-border/50 text-foreground hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
                         )}
                       >
                         {option}
+                        <kbd aria-hidden="true" className="pointer-events-none absolute left-2 top-1.5 hidden font-sans text-[10px] font-semibold text-muted-foreground/70 md:block">{idx + 1}</kbd>
                       </motion.button>
                     );
                   })}

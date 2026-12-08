@@ -1,13 +1,14 @@
 "use client";
 
-import { GameFeedback } from "@/games/shell/GameScreens";
+import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import { useEffect, useRef } from "react";
 import { DigitProblem } from "./logic";
 import ResultCard from "@/components/common/Result";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { CheckCircle2, XCircle, Timer, Delete } from "lucide-react";
+import { Delete } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGameSounds } from "@/lib/useGameSounds";
 
@@ -15,6 +16,7 @@ interface Props {
   problem: DigitProblem | null;
   userDigits: number[];
   timeLeft: number;
+  timeLimit: number;
   sessionTime: number;
   isAnswered: boolean;
   isCorrect: boolean | null;
@@ -31,6 +33,7 @@ export default function DigitChallengeUI({
   problem,
   userDigits,
   timeLeft,
+  timeLimit,
   isAnswered,
   isCorrect,
   correctCount,
@@ -62,6 +65,14 @@ export default function DigitChallengeUI({
     prevTime.current = timeLeft;
   }, [timeLeft, play]);
 
+  // Keyboard: 1-9 enter a digit, Backspace deletes, Enter submits.
+  useKeyShortcuts((event) => {
+    if (!problem || isAnswered || gameStatus !== "playing") return;
+    if (/^[1-9]$/.test(event.key)) { play("keypress"); handleDigitClick(Number(event.key)); }
+    else if (event.key === "Backspace") { play("keypress"); handleDelete(); }
+    else if (event.key === "Enter" && userDigits.length === problem.blanks) { event.preventDefault(); play("submit"); handleSubmit(); }
+  });
+
   if (!problem) return null;
 
   if (gameStatus === "results") {
@@ -92,26 +103,8 @@ export default function DigitChallengeUI({
           transition={{ duration: 0.3, ease: "easeOut" as const }}
           className="w-full max-w-sm"
         >
-          {/* ── Stats bar ── */}
-          <div className="flex items-center justify-between mb-4 px-1">
-          <div className="flex items-center gap-3 text-sm font-medium">
-            <span className="flex items-center gap-1.5 text-success">
-              <CheckCircle2 className="w-4 h-4" /> {correctCount}
-            </span>
-            <span className="flex items-center gap-1.5 text-danger">
-              <XCircle className="w-4 h-4" /> {wrongCount}
-            </span>
-          </div>
-          <div className={cn(
-            "flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-mono font-semibold transition-colors duration-300",
-            timeLeft <= 5
-              ? "border-rose-500/50 text-danger bg-rose-500/10 animate-pulse"
-              : "border-border/50 text-muted-foreground"
-          )}>
-            <Timer className="w-3.5 h-3.5" />
-            {timeLeft}s
-          </div>
-        </div>
+          {/* ── Per-question clock ── */}
+          <div className="mb-4"><QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} /></div>
 
           {/* ── Main card ── */}
           <div className={cn(
@@ -133,7 +126,7 @@ export default function DigitChallengeUI({
                       <div
                         key={i}
                         className={cn(
-                          "w-12 h-12 rounded-xl flex items-center justify-center font-mono text-xl font-bold border-2 transition-colors",
+                          "w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-mono text-xl font-bold border-2 transition-colors",
                           val !== undefined
                             ? "border-primary bg-primary/10 text-primary"
                             : "border-border/60 bg-muted/40 text-muted-foreground"
@@ -169,7 +162,7 @@ export default function DigitChallengeUI({
                     className={cn(
                       "h-13 rounded-xl font-mono text-lg font-bold border transition-all duration-150",
                       disabled
-                        ? "bg-muted/20 border-border/20 text-foreground/20 cursor-not-allowed"
+                        ? "bg-muted/30 border-border/30 text-muted-foreground/60 line-through cursor-not-allowed"
                         : "bg-muted/40 border-border/50 text-foreground hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
                     )}
                   >
@@ -188,7 +181,7 @@ export default function DigitChallengeUI({
                 className={cn(
                   "h-11 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold border transition-all",
                   isAnswered || userDigits.length === 0
-                    ? "bg-muted/20 border-border/20 text-foreground/30 cursor-not-allowed"
+                    ? "bg-muted/30 border-border/30 text-muted-foreground/70 cursor-not-allowed"
                     : "bg-rose-500/10 border-rose-500/30 text-danger hover:bg-rose-500/20 cursor-pointer"
                 )}
               >
@@ -202,7 +195,7 @@ export default function DigitChallengeUI({
                 className={cn(
                   "h-11 rounded-xl text-sm font-semibold border transition-all",
                   isAnswered || userDigits.length !== problem.blanks
-                    ? "bg-muted/20 border-border/20 text-foreground/30 cursor-not-allowed"
+                    ? "bg-muted/30 border-border/30 text-muted-foreground/70 cursor-not-allowed"
                     : "bg-primary text-primary-foreground border-primary hover:bg-primary/90 cursor-pointer"
                 )}
               >

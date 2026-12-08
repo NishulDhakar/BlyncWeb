@@ -1,9 +1,10 @@
 "use client";
 
-import { GameFeedback } from "@/games/shell/GameScreens";
+import { GameFeedback, QuestionTimer } from "@/games/shell/GameScreens";
+import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import { useEffect, useRef } from 'react';
-import { Timer, Lightbulb, CheckCircle2, XCircle } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FigureData, LinesFigure, CellGridFigure, ShapeRowFigure, InductivePuzzle } from './logic';
 import ResultCard from '@/components/common/Result';
@@ -142,6 +143,7 @@ interface Props {
   selected: number | null;
   handleSelect: (index: number) => void;
   timeLeft: number;
+  timeLimit: number;
   gameStatus: 'playing' | 'results';
   correct: number;
   wrong: number;
@@ -156,6 +158,7 @@ export default function InductiveChallengeUI({
   selected,
   handleSelect,
   timeLeft,
+  timeLimit,
   gameStatus,
   correct,
   wrong,
@@ -181,6 +184,13 @@ export default function InductiveChallengeUI({
     prevTime.current = timeLeft;
   }, [timeLeft, play]);
 
+  // 1-9 pick the figures by their numbers, for keyboard players.
+  useKeyShortcuts((event) => {
+    if (!puzzle || isAnswered || gameStatus !== 'playing') return;
+    const index = Number(event.key) - 1;
+    if (index >= 0 && index < puzzle.figures.length) handleSelect(index);
+  });
+
   if (gameStatus === 'results') {
     return <ResultCard correct={correct} wrong={wrong} resetGame={resetGame} />;
   }
@@ -205,29 +215,8 @@ export default function InductiveChallengeUI({
         transition={{ duration: 0.3, ease: 'easeOut' }}
         className="space-y-4"
       >
-        {/* ── Stats bar ── */}
-        <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-3 text-sm font-medium">
-          <span className="flex items-center gap-1.5 text-success">
-            <CheckCircle2 className="w-4 h-4" /> {correct}
-          </span>
-          <span className="flex items-center gap-1.5 text-danger">
-            <XCircle className="w-4 h-4" /> {wrong}
-          </span>
-          <span className="text-xs text-muted-foreground border border-border/40 rounded-full px-2 py-0.5">
-            {puzzle.difficulty}
-          </span>
-        </div>
-        <div className={cn(
-          'flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm font-mono font-semibold transition-colors duration-300',
-          timeLeft <= 8
-            ? 'border-rose-500/50 text-danger bg-rose-500/10 animate-pulse'
-            : 'border-border/50 text-muted-foreground'
-        )}>
-          <Timer className="w-3.5 h-3.5" />
-          {timeLeft}s
-        </div>
-      </div>
+        {/* ── Per-question clock ── */}
+        <QuestionTimer timeLeft={timeLeft} timeLimit={timeLimit} warnAt={8} />
 
         {/* ── Main card ── */}
         <div className={cn(
@@ -253,8 +242,10 @@ export default function InductiveChallengeUI({
               const showWrong = isAnswered && isSelected && !isOdd;
 
               return (
-                <motion.div
+                <motion.button
                   key={idx}
+                  type="button"
+                  aria-label={`Figure ${idx + 1}`}
                   whileHover={!isAnswered ? { scale: 1.04 } : {}}
                   whileTap={!isAnswered ? { scale: 0.97 } : {}}
                   onClick={() => !isAnswered && handleSelect(idx)}
@@ -281,7 +272,7 @@ export default function InductiveChallengeUI({
                   </div>
                   {showCorrect && <span className="text-[10px] font-semibold text-success">Odd one</span>}
                   {showWrong   && <span className="text-[10px] font-semibold text-danger">Wrong</span>}
-                </motion.div>
+                </motion.button>
               );
             })}
           </div>
@@ -294,7 +285,7 @@ export default function InductiveChallengeUI({
                 animate={{ opacity: 1, y: 0 }}
                 className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center"
               >
-                <p className="text-sm text-amber-300">
+                <p className="text-sm text-amber-900 dark:text-amber-300">
                   <span className="font-semibold">Rule: </span>{puzzle.rule}
                 </p>
               </motion.div>
@@ -307,8 +298,8 @@ export default function InductiveChallengeUI({
       {!isAnswered && (
         <div className="flex justify-center">
           <div className="inline-flex items-center gap-2 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20">
-            <Lightbulb className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <p className="text-amber-300 text-xs">
+            <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <p className="text-xs text-amber-900 dark:text-amber-300">
               Look for a difference in count, fill, or line pattern
             </p>
           </div>

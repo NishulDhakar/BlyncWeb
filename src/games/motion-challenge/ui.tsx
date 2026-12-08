@@ -4,6 +4,7 @@ import MotionChallengeBoard from './board';
 import { motionLevels, shuffleLevelIndices, Entity, isValidMove, checkWinPattern, LevelDef } from './logic';
 import { ArrowRight, SkipForward, RefreshCw } from 'lucide-react';
 import { useGameSounds } from '@/lib/useGameSounds';
+import { useKeyShortcuts } from '@/games/hooks/useKeyShortcuts';
 
 interface MotionChallengeUIProps {
     levelIndex: number;
@@ -84,6 +85,17 @@ const MotionChallengeUI: React.FC<MotionChallengeUIProps> = ({
         setMovesCount(0);
     };
 
+    // Arrow keys slide the selected piece; R resets the level.
+    useKeyShortcuts((event) => {
+        if (gameStatus !== 'playing' || isLevelWon) return;
+        const arrows: Record<string, [number, number]> = {
+            ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+        };
+        const delta = arrows[event.key];
+        if (delta && selectedId) { event.preventDefault(); handleMove(selectedId, delta[0], delta[1]); }
+        else if (event.key.toLowerCase() === 'r') handleResetLevel();
+    });
+
     if (gameStatus === 'results') {
         const finalScore = correct * 4 - wrong;
         return <GameResultScreen score={Math.max(0, finalScore)} correct={correct} wrong={wrong} onRestart={resetGame} />;
@@ -139,8 +151,9 @@ const MotionChallengeUI: React.FC<MotionChallengeUIProps> = ({
             </div>
 
             {/* Hint */}
-            <p className="mt-5 text-xs text-muted-foreground/50 text-center">
-                Tap a piece to select it, then use the arrows to move it
+            <p className="mt-5 max-w-[400px] text-center text-sm text-muted-foreground">
+                {selectedId ? 'Now pick a direction with the arrows, or swipe the piece.' : 'Swipe a piece to slide it, or tap it and use the arrows.'}
+                <span className="hidden md:inline"> Keyboard: arrow keys to move, R to reset.</span>
             </p>
         </div>
     );
