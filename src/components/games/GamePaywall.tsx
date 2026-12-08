@@ -54,7 +54,7 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
             <div className="text-xs sm:text-sm">
               <span className="font-semibold text-foreground">Authentic Exam Pacing & Timers</span>
-              <p className="text-muted-foreground">Exact test rules and timing used by Capgemini, Cognizant, Accenture, and TCS.</p>
+              <p className="text-muted-foreground">Timed practice modelled on the rules and pacing of Capgemini, Cognizant, Accenture and TCS rounds.</p>
             </div>
           </div>
 
