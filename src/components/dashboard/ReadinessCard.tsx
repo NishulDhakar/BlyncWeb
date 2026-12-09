@@ -96,7 +96,7 @@ export function ReadinessCard({
 
       <div className="mt-5 pt-1">
         <Link
-          href="/profile"
+          href="/dashboard/profile"
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline cursor-pointer"
         >
           <span>View progress</span>

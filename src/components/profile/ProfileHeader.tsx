@@ -5,7 +5,7 @@ import {
   Zap,
   Calendar,
 } from "lucide-react";
-import { formatMemberSince } from "@/app/(root)/profile/profile-utils";
+import { formatMemberSince } from "@/app/dashboard/profile/profile-utils";
 import type { User } from "@/types/user";
 
 export interface ProfileHeaderProps {

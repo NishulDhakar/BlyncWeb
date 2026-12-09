@@ -370,7 +370,7 @@ export async function updateProfileSettings(data: {
 
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard");
-  revalidatePath("/profile");
+  revalidatePath("/dashboard/profile");
 
   return { success: true };
 }
@@ -559,7 +559,7 @@ export async function resetGameHistoryAction() {
 
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard");
-  revalidatePath("/profile");
+  revalidatePath("/dashboard/profile");
 
   return { success: true };
 }

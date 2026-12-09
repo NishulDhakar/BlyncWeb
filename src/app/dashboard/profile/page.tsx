@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const session = await getCachedSession();
-  if (!session) redirect("/register?redirect=/profile");
+  if (!session) redirect("/register?redirect=/dashboard/profile");
 
   const [isPro, stats, streak] = await Promise.all([
     getUserIsPro(session.user.id).catch(() => false),

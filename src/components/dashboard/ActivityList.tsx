@@ -32,7 +32,7 @@ export function ActivityList({ activities, className }: ActivityListProps) {
           <p className="mt-1 text-sm text-muted-foreground">Your latest practice rounds.</p>
         </div>
         <Link
-          href="/profile"
+          href="/dashboard/profile"
           className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           View all

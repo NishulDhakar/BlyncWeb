@@ -1,6 +1,6 @@
 import { Brain } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CognitiveSkill } from "@/app/(root)/profile/profile-utils";
+import type { CognitiveSkill } from "@/app/dashboard/profile/profile-utils";
 
 export interface CognitiveMatrixProps {
   skills: CognitiveSkill[];

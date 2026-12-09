@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Building2 } from "lucide-react";
 import { CompanyLogo } from "@/components/dashboard/CompanyLogo";
-import type { CompanyReadinessItem } from "@/app/(root)/profile/profile-utils";
+import type { CompanyReadinessItem } from "@/app/dashboard/profile/profile-utils";
 import { cn } from "@/lib/utils";
 
 export interface CompanyReadinessGridProps {
