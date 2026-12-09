@@ -2,7 +2,8 @@
 
 import { db } from "@/lib/db";
 import { gameScores, users } from "@/lib/schema";
-import { desc, eq, max } from "drizzle-orm";
+import { count, desc, eq, max, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 
 import { getGame } from "@/games/registry";
 
@@ -38,69 +39,69 @@ export interface ProfileStats {
   scoreHistory: Record<string, ScoreEntry[]>;
 }
 
+// Rank = 1 + number of players whose total of per-game bests beats this user's.
+// Done in SQL so we no longer download every score on the platform per profile view.
+// Cached for a minute per user; the rest of the profile stays live.
+const getOverallRank = unstable_cache(
+  async (userId: string): Promise<number> => {
+    const rows = (await db.execute(sql`
+      WITH bests AS (
+        SELECT "userId", "gameId", MAX(score) AS best
+        FROM game_score
+        GROUP BY "userId", "gameId"
+      ),
+      totals AS (
+        SELECT "userId", SUM(best) AS total FROM bests GROUP BY "userId"
+      )
+      SELECT 1 + COUNT(*)::int AS rank
+      FROM totals
+      WHERE total > (SELECT COALESCE(SUM(best), 0) FROM bests WHERE "userId" = ${userId})
+    `)) as unknown as { rank: number }[];
+    return Number(rows[0]?.rank) || 1;
+  },
+  ["profile-overall-rank"],
+  { revalidate: 60, tags: ["leaderboard"] }
+);
+
 export async function getProfileStats(userId: string): Promise<ProfileStats> {
-  // All scores for this user
-  const allScores = await db
-    .select({ gameId: gameScores.gameId, score: gameScores.score })
-    .from(gameScores)
-    .where(eq(gameScores.userId, userId));
+  // All independent queries run in parallel: one round trip instead of four in a row.
+  const [perGame, rank, user, history] = await Promise.all([
+    db
+      .select({
+        gameId: gameScores.gameId,
+        bestScore: max(gameScores.score),
+        gamesPlayed: count(),
+      })
+      .from(gameScores)
+      .where(eq(gameScores.userId, userId))
+      .groupBy(gameScores.gameId),
+    getOverallRank(userId),
+    db
+      .select({ createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1),
+    // Score history: last 30 per game
+    db
+      .select({ gameId: gameScores.gameId, score: gameScores.score, createdAt: gameScores.createdAt })
+      .from(gameScores)
+      .where(eq(gameScores.userId, userId))
+      .orderBy(desc(gameScores.createdAt))
+      .limit(30 * Object.keys(GAME_NAMES).length),
+  ]);
 
-  const totalGamesPlayed = allScores.length;
-
-  const bestByGame = new Map<string, number>();
-  const countByGame = new Map<string, number>();
-  for (const s of allScores) {
-    bestByGame.set(s.gameId, Math.max(s.score, bestByGame.get(s.gameId) ?? 0));
-    countByGame.set(s.gameId, (countByGame.get(s.gameId) ?? 0) + 1);
-  }
-
-  const totalScore = Array.from(bestByGame.values()).reduce((a, b) => a + b, 0);
-
-  const gameStats: GameStat[] = Array.from(bestByGame.entries()).map(([gameId, bestScore]) => ({
-    gameId,
-    gameName: getGame(gameId)?.name ?? GAME_NAMES[gameId] ?? gameId,
-    bestScore,
-    gamesPlayed: countByGame.get(gameId) ?? 0,
+  const gameStats: GameStat[] = perGame.map((row) => ({
+    gameId: row.gameId,
+    gameName: getGame(row.gameId)?.name ?? GAME_NAMES[row.gameId] ?? row.gameId,
+    bestScore: row.bestScore ?? 0,
+    gamesPlayed: Number(row.gamesPlayed),
   }));
   gameStats.sort((a, b) => b.bestScore - a.bestScore);
 
-  // Compute overall rank
-  const allBest = await db
-    .select({
-      userId: gameScores.userId,
-      gameId: gameScores.gameId,
-      bestScore: max(gameScores.score),
-    })
-    .from(gameScores)
-    .groupBy(gameScores.userId, gameScores.gameId);
+  const totalGamesPlayed = gameStats.reduce((a, g) => a + g.gamesPlayed, 0);
+  const totalScore = gameStats.reduce((a, g) => a + g.bestScore, 0);
 
-  const userTotals = new Map<string, number>();
-  for (const entry of allBest) {
-    userTotals.set(entry.userId, (userTotals.get(entry.userId) ?? 0) + (entry.bestScore ?? 0));
-  }
-
-  const myTotal = userTotals.get(userId) ?? 0;
-  let rank = 1;
-  for (const [uid, total] of userTotals) {
-    if (uid !== userId && total > myTotal) rank++;
-  }
-
-  // Member since
-  const user = await db
-    .select({ createdAt: users.createdAt })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
-
-  // Score history — available to all users (last 30 per game), everything is free
   const scoreHistory: Record<string, ScoreEntry[]> = {};
-  const history = await db
-    .select({ gameId: gameScores.gameId, score: gameScores.score, createdAt: gameScores.createdAt })
-    .from(gameScores)
-    .where(eq(gameScores.userId, userId))
-    .orderBy(desc(gameScores.createdAt))
-    .limit(30 * Object.keys(GAME_NAMES).length);
-
   for (const row of history) {
     if (!scoreHistory[row.gameId]) scoreHistory[row.gameId] = [];
     if (scoreHistory[row.gameId].length < 30) {
