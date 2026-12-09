@@ -9,5 +9,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/play/:path*", "/memory-game/:path*", "/dashboard/:path*", "/admin/:path*", "/profile", "/login", "/register"],
+  matcher: ["/play/:path*", "/memory-game/:path*", "/dashboard/:path*", "/admin/:path*", "/login", "/register"],
 };

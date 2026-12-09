@@ -233,7 +233,7 @@ function Navbar() {
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/profile" className="flex items-center">
+                    <Link href="/dashboard/profile" className="flex items-center">
                       <User className="w-4 h-4 mr-2 text-foreground/80" />
                       <span>Profile & Analytics</span>
                     </Link>
@@ -343,7 +343,7 @@ function Navbar() {
               {user && (
                 <div className="flex items-center justify-between gap-3 px-1">
                   <Link
-                    href="/profile"
+                    href="/dashboard/profile"
                     onClick={close}
                     className="flex items-center gap-3 flex-1 min-w-0 p-1.5 -m-1.5 rounded-lg hover:bg-muted/60 transition-colors"
                   >

@@ -44,7 +44,7 @@ export default function ProfileClient({
   }, []);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-12 pt-24 sm:px-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="border-b border-border pb-5">
         <Link
           href="/dashboard"
@@ -84,6 +84,6 @@ export default function ProfileClient({
         planType={subscription?.planType}
         expiresAt={subscription?.expiresAt}
       />
-    </main>
+    </div>
   );
 }

@@ -48,7 +48,7 @@ const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Games", href: "/dashboard/games", icon: Gamepad2 },
   { label: "Companies", href: "/dashboard/companies", icon: Building2 },
-  { label: "Progress", href: "/profile", icon: LineChart },
+  { label: "Progress", href: "/dashboard/profile", icon: LineChart },
 ] as const;
 
 const MORE_ITEMS = [
@@ -431,7 +431,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem asChild className="cursor-pointer text-xs">
-                    <Link href="/profile">Profile & Statistics</Link>
+                    <Link href="/dashboard/profile">Profile & Statistics</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer text-xs">
                     <Link href="/dashboard/settings">Settings</Link>

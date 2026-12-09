@@ -16,6 +16,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
+import { liveGames, activeCategories } from "@/games/registry";
 
 export default function AboutPage() {
     const values = [
@@ -42,9 +43,9 @@ export default function AboutPage() {
     ];
 
     const stats = [
-        { number: "5000+", label: "Active Students", icon: <Users className="h-5 w-5" /> },
-        { number: "4+", label: "Cognitive Games", icon: <Brain className="h-5 w-5" /> },
-        { number: "98%", label: "Success Rate", icon: <Award className="h-5 w-5" /> },
+        { number: String(liveGames().length), label: "Practice Games", icon: <Brain className="h-5 w-5" /> },
+        { number: "3", label: "Companies Covered", icon: <Users className="h-5 w-5" /> },
+        { number: String(activeCategories().length), label: "Practice Categories", icon: <Award className="h-5 w-5" /> },
         { number: "24/7", label: "Platform Access", icon: <Zap className="h-5 w-5" /> },
     ];
 
@@ -133,7 +134,7 @@ export default function AboutPage() {
                                 In 2025, we launched Cognitive Games with a clear mission: create an accessible, effective platform where students can practice cognitive ability tests in a realistic, engaging environment. We studied the actual assessment patterns used by top companies, consulted with cognitive psychology experts, and developed games that mirror real placement tests.
                             </p>
                             <p className="leading-relaxed">
-                                Today, thousands of students use our platform to prepare for their placements. We've helped students from over 100+ colleges improve their cognitive skills, build confidence, and successfully clear placement assessments. But we're just getting started. We continue to add new games, improve our algorithms, and enhance the learning experience based on student feedback.
+                                Today, students use our platform to prepare for their placements. We're just getting started. We continue to add new games, improve our algorithms, and enhance the learning experience based on student feedback.
                             </p>
                         </div>
                     </motion.div>

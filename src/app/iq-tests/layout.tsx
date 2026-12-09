@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import PublicShell from "@/components/common/PublicShell";
 
 /**
  * Metadata carrier for /iq-tests.
@@ -42,5 +43,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <PublicShell>{children}</PublicShell>;
 }

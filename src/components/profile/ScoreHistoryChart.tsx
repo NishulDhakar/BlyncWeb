@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChartNoAxesColumnIncreasing, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ScoreEntry } from "@/features/profile/actions";
-import { formatGameHistoryChart } from "@/app/(root)/profile/profile-utils";
+import { formatGameHistoryChart } from "@/app/dashboard/profile/profile-utils";
 
 export interface ScoreHistoryChartProps {
   scoreHistory: Record<string, ScoreEntry[]>;

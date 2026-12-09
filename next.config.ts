@@ -70,6 +70,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/sign-in", destination: "/login", permanent: true },
+      // Profile now lives inside the dashboard shell like the other signed-in tabs
+      { source: "/profile", destination: "/dashboard/profile", permanent: false },
       { source: "/play", destination: "/games/cognitive", permanent: true },
       { source: "/memory-game", destination: "/games/memory", permanent: true },
       {
