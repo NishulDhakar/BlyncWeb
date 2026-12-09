@@ -31,12 +31,12 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
     };
 
     const arrowBtnClass =
-        'absolute flex items-center justify-center bg-slate-800/95 backdrop-blur-md rounded-full w-[30px] h-[30px] shadow-[0_4px_16px_rgba(0,0,0,0.5)] pointer-events-auto hover:bg-amber-500 hover:text-white transition-all duration-200 text-slate-300 border border-slate-600/60 z-40';
+        'absolute flex items-center justify-center bg-slate-800/95 backdrop-blur-md rounded-full w-10 h-10 shadow-[0_4px_16px_rgba(0,0,0,0.5)] pointer-events-auto hover:bg-amber-500 hover:text-white transition-all duration-200 text-slate-300 border border-slate-600/60 z-40';
 
     return (
         <div className="flex flex-col items-center select-none">
             <div
-                className="relative rounded-3xl overflow-hidden border border-slate-700/60 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.7)]"
+                className="relative rounded-3xl border border-slate-700/60 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.7)]"
                 style={{
                     width: boardWidth,
                     height: boardHeight,
@@ -44,6 +44,9 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                 }}
                 aria-hidden="false"
             >
+                {/* Grid lines and the hole are clipped to the rounded board; the
+                    pieces and their arrow buttons are not, so edge arrows stay whole. */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
                 {/* Subtle grid lines */}
                 {Array.from({ length: level.rows }).map((_, r) =>
                     Array.from({ length: level.cols }).map((_, c) => (
@@ -76,6 +79,8 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                         {/* Main hole */}
                         <div className="relative w-full h-full bg-slate-950 rounded-full shadow-[inset_0_4px_20px_rgba(0,0,0,1),0_0_16px_rgba(245,158,11,0.3)] ring-2 ring-amber-500/40 z-10" />
                     </div>
+                </div>
+
                 </div>
 
                 {/* Entities */}
@@ -122,6 +127,14 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                             className={entityClasses}
                             style={{
                                 padding: entity.type === 'obstacle' ? '4px' : entity.type === 'ball' ? '7px' : '4px',
+                                touchAction: entity.type === 'obstacle' ? undefined : 'none',
+                            }}
+                            // Swipe a piece to slide it one step; the move is checked by onMove.
+                            onPanEnd={entity.type === 'obstacle' || disabled ? undefined : (_event, info) => {
+                                const { x, y } = info.offset;
+                                if (Math.max(Math.abs(x), Math.abs(y)) < 24) return;
+                                if (Math.abs(x) > Math.abs(y)) onMove(entity.id, x > 0 ? 1 : -1, 0);
+                                else onMove(entity.id, 0, y > 0 ? 1 : -1);
                             }}
                             onClick={() => handleEntityClick(entity.id, entity.type)}
                         >
@@ -161,7 +174,7 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                                             onClick={(e) => { e.stopPropagation(); onMove(entity.id, 0, -1); }}
                                             aria-label="Move up"
                                         >
-                                            <ArrowUp className="w-[14px] h-[14px]" />
+                                            <ArrowUp className="w-[18px] h-[18px]" />
                                         </button>
                                     )}
                                     {validMoves?.down && (
@@ -170,7 +183,7 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                                             onClick={(e) => { e.stopPropagation(); onMove(entity.id, 0, 1); }}
                                             aria-label="Move down"
                                         >
-                                            <ArrowDown className="w-[14px] h-[14px]" />
+                                            <ArrowDown className="w-[18px] h-[18px]" />
                                         </button>
                                     )}
                                     {validMoves?.left && (
@@ -179,7 +192,7 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                                             onClick={(e) => { e.stopPropagation(); onMove(entity.id, -1, 0); }}
                                             aria-label="Move left"
                                         >
-                                            <ArrowLeft className="w-[14px] h-[14px]" />
+                                            <ArrowLeft className="w-[18px] h-[18px]" />
                                         </button>
                                     )}
                                     {validMoves?.right && (
@@ -188,7 +201,7 @@ const MotionChallengeBoard: React.FC<MotionChallengeBoardProps> = ({
                                             onClick={(e) => { e.stopPropagation(); onMove(entity.id, 1, 0); }}
                                             aria-label="Move right"
                                         >
-                                            <ArrowRight className="w-[14px] h-[14px]" />
+                                            <ArrowRight className="w-[18px] h-[18px]" />
                                         </button>
                                     )}
                                 </div>

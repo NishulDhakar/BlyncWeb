@@ -14,6 +14,7 @@ export default function SwitchGame() {
   const [level, setLevel] = useState(1);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [puzzle, setPuzzle] = useState<SwitchPuzzle | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -44,6 +45,7 @@ export default function SwitchGame() {
       setIsAnswered(true);
       setIsCorrect(false);
       setWrong((w) => w + 1);
+      setStreak(0);
       setTimeout(() => setLevel((l) => l + 1), 1200);
       return;
     }
@@ -67,8 +69,13 @@ export default function SwitchGame() {
     const correctAns = checkSwitchAnswer(puzzle, op);
     setIsCorrect(correctAns);
     setIsAnswered(true);
-    if (correctAns) setCorrect((c) => c + 1);
-    else setWrong((w) => w + 1);
+    if (correctAns) {
+      setCorrect((c) => c + 1);
+      setStreak((n) => n + 1);
+    } else {
+      setWrong((w) => w + 1);
+      setStreak(0);
+    }
     setTimeout(() => setLevel((l) => l + 1), 1200);
   };
 
@@ -76,6 +83,7 @@ export default function SwitchGame() {
     setLevel(1);
     setCorrect(0);
     setWrong(0);
+    setStreak(0);
     setSessionTime(SESSION_TIME);
     setGameStatus("playing");
     setIsScoreSaved(false);
@@ -83,7 +91,7 @@ export default function SwitchGame() {
 
   return (
     <>
-      <GamePage score={correct} title="Switch Operator Challenge" level={level} timer={formatTime(sessionTime)}>
+      <GamePage score={correct} title="Switch Operator Challenge" level={level} timer={formatTime(sessionTime)} streak={streak}>
         <SwitchChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -91,6 +99,7 @@ export default function SwitchGame() {
           selected={selected}
           handleSelect={handleSelect}
           timeLeft={timeLeft}
+          timeLimit={TIME_PER_QUESTION}
           gameStatus={gameStatus}
           correct={correct}
           wrong={wrong}

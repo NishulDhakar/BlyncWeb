@@ -3,6 +3,7 @@ import { Clock, Gauge } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { gamesInCategory, playHref, seoHref } from "@/games/registry";
 import type { GameCategory, GameDefinition } from "@/games/types";
+import { isFreeTrialGame } from "@/games/freeTrial";
 
 /**
  * Registry-driven game grid.
@@ -34,7 +35,7 @@ function GameCard({ game }: { game: GameDefinition }) {
 
   return (
     <li>
-      <article className="relative group flex h-full flex-col rounded-2xl border border-border/50 bg-muted/10 p-5 transition-colors hover:border-border">
+      <article className="relative group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {company && (
             <span className="rounded-full border border-border/40 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
@@ -49,9 +50,15 @@ function GameCard({ game }: { game: GameDefinition }) {
           >
             {game.difficulty}
           </span>
-          <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-            Pro
-          </span>
+          {isFreeTrialGame(game.slug) ? (
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
+              Free to try
+            </span>
+          ) : (
+            <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+              Pro
+            </span>
+          )}
         </div>
 
         {/* h3 — the category page owns the h1, section headings are h2. */}

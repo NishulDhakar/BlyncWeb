@@ -7,9 +7,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { useUser, useStreak } from "@/context/UserContext";
 import { Button } from "../ui/button";
-import { ShimmerButton } from "../ui/shimmer-button";
-import { CoolMode } from "../ui/cool-mode";
-import { LogIn, LogOut, Flame, Zap, Crown, User, LayoutDashboard } from "lucide-react";
+import { LogOut, Flame, Zap, Crown, User, LayoutDashboard, ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
@@ -20,7 +18,6 @@ import {
 } from "../ui/dropdown-menu";
 import { signOut } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
-import { GitHubStarsButton } from "../ui/shadcn-io/github-stars-button";
 import NotificationBar from "./NotificationBar";
 
 // Simple hamburger icon with CSS transitions
@@ -74,8 +71,6 @@ function Navbar() {
   const streak = useStreak();
   const pathname = usePathname();
 
-  const altText = pathname === "/" ? "Blync" : "Dashboard";
-
   // Close menu on route change
   useEffect(() => {
     setMobileOpen(false);
@@ -100,10 +95,6 @@ function Navbar() {
 
   const close = useCallback(() => setMobileOpen(false), []);
 
-  if (pathname === "/") {
-    return null;
-  }
-
   return (
     <>
       {/* Tap-outside backdrop (mobile only) */}
@@ -115,60 +106,59 @@ function Navbar() {
         />
       )}
 
-      <header className="fixed top-4 inset-x-0 z-50 flex flex-col items-center px-4">
-        {/* Pill navbar */}
-        <div
-          className={cn(
-            "w-full md:max-w-7xl flex items-center justify-between px-5 h-14 md:h-16 rounded-full border transition-colors duration-300",
-            scrolled || mobileOpen
-              ? "bg-background/95 backdrop-blur-xl border-border/60 shadow-lg shadow-black/10"
-              : "bg-background/20 backdrop-blur-md border-border/20"
-          )}
-        >
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
+          scrolled || mobileOpen
+            ? "border-border bg-background/90 backdrop-blur-xl"
+            : "border-transparent bg-background/0"
+        )}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <div className="relative w-10 h-10 md:w-12 md:h-12 transition-transform duration-300 group-hover:scale-105">
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Blync home">
+            <div className="relative size-8">
               <Image
                 src={navbarConfig.logo.src}
-                alt="Blync logo"
+                alt=""
                 fill
+                sizes="32px"
                 className="object-contain"
                 priority
               />
             </div>
-            <span className="font-bold text-base md:text-xl tracking-tight text-foreground">
-              {altText}
+            <span className="font-heading text-lg font-bold tracking-tight text-foreground">
+              Blync
             </span>
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-1">
             {navbarConfig.navItems.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    "relative text-sm font-medium py-1.5 px-3 rounded-lg transition-colors duration-200",
+                    "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
                     isActive
-                      ? "text-foreground bg-foreground/10"
-                      : "text-foreground/60 hover:text-foreground hover:bg-foreground/5"
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
+                  aria-current={isActive ? "page" : undefined}
                 >
                   {item.label}
+                  {isActive && (
+                    <span aria-hidden="true" className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary" />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-2 md:gap-3">
-            {/* GitHub stars — desktop only */}
-            <div className="hidden md:flex">
-              <GitHubStarsButton username="NishulDhakar" repo="BlyncWeb" />
-            </div>
-
+          <div className="flex items-center gap-2">
             <NotificationBar />
 
             {/* Streak — desktop, authenticated only */}
@@ -176,16 +166,28 @@ function Navbar() {
 
             {/* Auth */}
             {!user ? (
-              <CoolMode>
-                <ShimmerButton
-                  href="/register"
-                  className="h-9 px-4 md:h-10 md:px-5 text-sm font-semibold"
+              <>
+                <Link
+                  href="/login"
+                  className="hidden h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
                 >
-                  <LogIn className="w-4 h-4 mr-1.5" />
-                  Sign In
-                </ShimmerButton>
-              </CoolMode>
+                  Sign in
+                </Link>
+                <Button asChild className="h-10 rounded-lg px-4 font-semibold">
+                  <Link href="/play/switch-challenge">
+                    Play free
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </>
             ) : (
+              <>
+              <Button asChild variant="outline" className="hidden h-10 rounded-lg px-4 font-semibold sm:inline-flex">
+                <Link href="/dashboard">
+                  <LayoutDashboard aria-hidden="true" />
+                  Dashboard
+                </Link>
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -268,6 +270,7 @@ function Navbar() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              </>
             )}
 
             {/* Hamburger — mobile only */}
@@ -284,7 +287,7 @@ function Navbar() {
 
         {/* Mobile dropdown menu */}
         {mobileOpen && (
-          <div className="md:hidden absolute top-[72px] inset-x-4 rounded-2xl bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl overflow-hidden">
+          <div className="md:hidden absolute top-[68px] inset-x-4 rounded-2xl bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl overflow-hidden">
             {/* Streak banner — mobile, authenticated only */}
             {user && streak.currentStreak > 0 && (
               <div className="mx-3 mt-3 flex items-center justify-between px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
@@ -303,12 +306,13 @@ function Navbar() {
             {/* Nav links */}
             <nav className="flex flex-col p-3 gap-1">
               {navbarConfig.navItems.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
                     onClick={close}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors duration-150",
                       isActive
@@ -317,7 +321,7 @@ function Navbar() {
                     )}
                   >
                     {isActive && (
-                      <span className="w-1 h-4 bg-foreground rounded-full shrink-0" />
+                      <span className="w-1 h-4 bg-primary rounded-full shrink-0" />
                     )}
                     <span className={cn(!isActive && "ml-4")}>{item.label}</span>
                   </Link>
@@ -325,25 +329,15 @@ function Navbar() {
               })}
             </nav>
 
-            {/* Divider + GitHub stars */}
-            <div className="px-4 pb-4 pt-1 border-t border-border/40 flex flex-col gap-6">
-              <GitHubStarsButton
-                username="NishulDhakar"
-                repo="BlyncWeb"
-                className="w-full justify-center"
-              />
-
+            <div className="px-4 pb-4 pt-3 border-t border-border/40 flex flex-col gap-3">
               {!user && (
-                <CoolMode className="w-full">
-                  <ShimmerButton
-                    href="/register"
-                    onClick={close}
-                    className="w-full h-10 text-sm font-semibold"
-                  >
-                    <LogIn className="w-4 h-4 mr-2" />
-                    Sign In
-                  </ShimmerButton>
-                </CoolMode>
+                <Link
+                  href="/login"
+                  onClick={close}
+                  className="flex h-11 items-center justify-center rounded-lg border border-border text-sm font-semibold"
+                >
+                  Sign in
+                </Link>
               )}
 
               {user && (

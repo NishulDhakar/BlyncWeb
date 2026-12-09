@@ -7,10 +7,7 @@ import { UserProvider } from "@/context/UserContext";
 import Header from "@/components/common/Header";
 import { getUserIsPro } from "@/lib/subscription";
 import GamePaywall from "@/components/games/GamePaywall";
-
-// Games non-Pro (signed-in) users can try for free. Gives visitors a taste of
-// the product before they are asked to pay. Keep this list short.
-const FREE_TRIAL_GAME_SLUGS = ["switch-challenge"];
+import { FREE_TRIAL_GAME_SLUGS } from "@/games/freeTrial";
 
 function isFreeTrialPath(path: string | null): boolean {
   if (!path) return false;

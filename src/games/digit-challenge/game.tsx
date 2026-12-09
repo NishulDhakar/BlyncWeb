@@ -124,11 +124,12 @@ export default function DigitGame() {
         <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
       </div> */}
       <>
-        <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)}>
+        <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)} lives={Math.max(0, MAX_WRONG - wrongCount)}>
           <DigitChallengeUI
             problem={problem}
             userDigits={userDigits}
             timeLeft={timeLeft}
+            timeLimit={TIME_PER_QUESTION}
             sessionTime={sessionTime}
             isAnswered={isAnswered}
             isCorrect={isCorrect}

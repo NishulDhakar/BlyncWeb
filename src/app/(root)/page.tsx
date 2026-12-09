@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import About from "@/components/Landing/About";
 import FAQ, { faqData } from "@/components/Landing/FAQ";
 import Hero from "@/components/Landing/Hero";
-import WhyUs from "@/components/Landing/WhyUs";
-import LogoMarquee from "@/components/Landing/LogoMarquee";
 import HowItWorks from "@/components/Landing/Howitwork";
-import NumbersSpeak from "@/components/Landing/NumbersSpeak";
 import Testimonial from "@/components/Landing/Testimonial";
 import GamesSection from "@/components/Landing/GamesSection";
+import PlansTeaser from "@/components/Landing/PlansTeaser";
 import CtaBanner from "@/components/Landing/CtaBanner";
+import { getPlatformStats } from "@/features/stats/platformStats";
 import { siteConfig } from "@/config/site";
 import Script from "next/script";
 
@@ -69,7 +67,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const stats = await getPlatformStats();
   return (
     <>
       <Script
@@ -78,13 +77,12 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageSchema) }}
       />
       <div>
-        <Hero />
+        {/* One job per section: show the game, explain the loop, price it,
+            answer doubts, ask once more. */}
+        <Hero stats={stats} />
         <GamesSection />
-        <WhyUs />
-        <LogoMarquee />
-        <About />
-        <NumbersSpeak />
         <HowItWorks />
+        <PlansTeaser />
         <Testimonial />
         <FAQ />
         <CtaBanner />

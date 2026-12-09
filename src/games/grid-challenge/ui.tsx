@@ -237,11 +237,11 @@ export default function GridChallengeUI({
         />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-border/40 bg-muted/20 p-4 text-center">
-            <p className="text-2xl font-bold text-violet-400">{symAccuracy}%</p>
+            <p className="text-2xl font-bold text-violet-700 dark:text-violet-400">{symAccuracy}%</p>
             <p className="text-xs text-muted-foreground mt-1">Symmetry accuracy</p>
           </div>
           <div className="rounded-xl border border-border/40 bg-muted/20 p-4 text-center">
-            <p className="text-2xl font-bold text-amber-400">{level}</p>
+            <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{level}</p>
             <p className="text-xs text-muted-foreground mt-1">Highest level</p>
           </div>
         </div>
@@ -255,7 +255,7 @@ export default function GridChallengeUI({
     return (
       <div className="w-full max-w-2xl mx-auto space-y-4">
         <div className="flex items-center justify-between px-1 mb-2">
-          <p className="text-sm font-semibold text-amber-400 animate-pulse">
+          <p className="text-sm font-semibold text-amber-700 dark:text-amber-400 animate-pulse">
             Remember this dot!
           </p>
           <span className="text-xs text-muted-foreground font-mono">
@@ -393,7 +393,7 @@ export default function GridChallengeUI({
                 i < recallClicks.length
                   ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400'
                   : i === recallClicks.length
-                  ? 'border-amber-500/60 bg-amber-500/10 text-amber-400 animate-pulse'
+                  ? 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-400 animate-pulse'
                   : 'border-border/30 text-muted-foreground/30'
               )}
             >

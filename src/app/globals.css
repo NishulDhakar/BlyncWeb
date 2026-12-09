@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -202,24 +201,27 @@ body {
    the `light`/`dark` class to <html>; bare :root is the light fallback. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.985 0.001 106.423);
-  --foreground: oklch(0.147 0.004 49.25);
+  --background: oklch(0.985 0.003 258);
+  --foreground: oklch(0.2 0.02 258);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.25);
+  --card-foreground: oklch(0.2 0.02 258);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.216 0.006 56.043);
-  --primary-foreground: oklch(0.985 0.001 106.423);
-  --secondary: oklch(0.97 0.001 106.424);
-  --secondary-foreground: oklch(0.216 0.006 56.043);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
+  --popover-foreground: oklch(0.2 0.02 258);
+  /* Brand: one confident "signal blue", shared with the game arena
+     (src/games/shell/game-theme.css) so the site and the games read as one
+     product. Everything else stays neutral so the blue marks what to press. */
+  --primary: oklch(0.53 0.19 258);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0.004 258);
+  --secondary-foreground: oklch(0.2 0.02 258);
+  --muted: oklch(0.965 0.004 258);
+  --muted-foreground: oklch(0.5 0.02 258);
+  --accent: oklch(0.95 0.025 258);
+  --accent-foreground: oklch(0.38 0.15 258);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.216 0.006 56.043);
+  --border: oklch(0.915 0.008 258);
+  --input: oklch(0.915 0.008 258);
+  --ring: oklch(0.53 0.19 258);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -257,18 +259,18 @@ body {
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.74 0.14 258);
+  --primary-foreground: oklch(0.2 0.05 258);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.3 0.05 258);
+  --accent-foreground: oklch(0.9 0.05 258);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.74 0.14 258);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
