@@ -113,8 +113,6 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
               Secure 256-bit payment via Razorpay
             </span>
-            <span>•</span>
-            <span>6,400+ registered candidates</span>
           </div>
         </div>
       </div>

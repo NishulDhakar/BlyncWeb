@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Capgemini Cognitive Games Practice 2026 | Blync",
-    description: "6,400+ candidates practicing. All 6 Capgemini games and cognitive assessment drills. Start now.",
+    description: "Practise all 6 Capgemini games and cognitive assessment drills. Start now.",
     url: siteConfig.url,
     type: "website",
     images: [
