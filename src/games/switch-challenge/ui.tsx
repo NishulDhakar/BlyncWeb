@@ -1,6 +1,7 @@
 'use client';
 
-import { GameFeedback, TimerBar } from "@/games/shell/GameScreens";
+import { QuestionStatus } from "@/games/shell/GameScreens";
+import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
 
 import React, { useEffect, useRef } from "react";
 import { SwitchPuzzle } from "./logic";
@@ -81,6 +82,13 @@ const SwitchChallengeUI: React.FC<Props> = ({
     prevTime.current = timeLeft;
   }, [timeLeft, play]);
 
+  // 1-4 pick the options in order, for keyboard players.
+  useKeyShortcuts((event) => {
+    if (!puzzle || isAnswered || gameStatus !== "playing") return;
+    const option = puzzle.options[Number(event.key) - 1];
+    if (option) handleSelect(option);
+  });
+
   if (!puzzle) return null;
 
   return (
@@ -98,15 +106,16 @@ const SwitchChallengeUI: React.FC<Props> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: "easeOut" as const }}
-          className="flex w-full max-w-xl flex-col gap-5"
+          className="flex w-full max-w-xl flex-col gap-3"
         >
-          {/* ── Per-question clock: one bar, the seconds beside it ── */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1"><TimerBar timeLeft={timeLeft} timeLimit={timeLimit} /></div>
-            <span className={cn("w-10 text-right font-mono text-sm font-semibold tabular-nums", timeLeft <= 5 ? "text-danger" : "text-muted-foreground")}>
-              {timeLeft}s
-            </span>
-          </div>
+          {/* ── Per-question clock ── */}
+          <QuestionStatus
+            timeLeft={timeLeft}
+            timeLimit={timeLimit}
+            isAnswered={isAnswered}
+            isCorrect={isCorrect}
+            message={isCorrect ? "Correct. Next round loading." : selected ? `Not quite. The answer was ${puzzle.answer}.` : `Time is up. The answer was ${puzzle.answer}.`}
+          />
 
           {/* ── The puzzle: input → operator(s) → output ── */}
           <div className={cn(
@@ -136,7 +145,7 @@ const SwitchChallengeUI: React.FC<Props> = ({
 
             {/* ── Answer options ── */}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              {puzzle.options.map((op) => {
+              {puzzle.options.map((op, optionIndex) => {
                 const isSelected = selected === op;
                 const isAnswer = op === puzzle.answer;
                 return (
@@ -147,7 +156,7 @@ const SwitchChallengeUI: React.FC<Props> = ({
                     onClick={() => handleSelect(op)}
                     disabled={isAnswered}
                     className={cn(
-                      "h-14 rounded-xl border-2 font-mono text-lg font-bold tracking-[0.2em] transition-colors duration-200 sm:text-xl sm:tracking-[0.3em] md:h-16",
+                      "relative h-14 rounded-xl border-2 font-mono text-lg font-bold tracking-[0.2em] transition-colors duration-200 sm:text-xl sm:tracking-[0.3em] md:h-16",
                       isAnswered && isSelected
                         ? isCorrect
                           ? "border-success bg-success/15 text-success-ink dark:text-success"
@@ -160,18 +169,13 @@ const SwitchChallengeUI: React.FC<Props> = ({
                     )}
                   >
                     {op}
+                    <kbd aria-hidden="true" className="pointer-events-none absolute left-2 top-1.5 hidden font-sans text-[10px] font-semibold tracking-normal text-muted-foreground/70 md:block">{optionIndex + 1}</kbd>
                   </motion.button>
                 );
               })}
             </div>
           </div>
 
-          {/* ── Answer feedback (space reserved, so nothing jumps) ── */}
-          <GameFeedback
-            active={isAnswered}
-            correct={isCorrect}
-            message={isAnswered ? (isCorrect ? "Correct. Next round loading." : selected ? `Not quite. The answer was ${puzzle.answer}.` : `Time is up. The answer was ${puzzle.answer}.`) : undefined}
-          />
         </motion.div>
       )}
     </div>
