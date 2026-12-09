@@ -24,7 +24,7 @@ import { landingHeadingClass, landingSubtitleClass } from "./_ui";
 
 const heroStats = [
   { value: "26+", label: "Assessment games" },
-  { value: "6.4k+", label: "Students preparing" },
+  { value: "Instant", label: "Score feedback" },
   { value: "₹49/mo", label: "All games unlocked" },
 ];
 

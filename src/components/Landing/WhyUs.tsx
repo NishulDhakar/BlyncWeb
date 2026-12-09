@@ -13,8 +13,8 @@ const getWhyUsStats = unstable_cache(
         db.select({ count: sql<number>`count(*)::int` }).from(users),
         db.select({ count: sql<number>`count(*)::int` }).from(gameScores),
       ]);
-      const totalUsers = userCountResult[0]?.count ?? 6443;
-      const totalScores = scoreCountResult[0]?.count ?? 11965;
+      const totalUsers = userCountResult[0]?.count ?? 0;
+      const totalScores = scoreCountResult[0]?.count ?? 0;
 
       const formattedUsers =
         totalUsers >= 1000
@@ -31,10 +31,8 @@ const getWhyUsStats = unstable_cache(
         rounds: formattedScores,
       };
     } catch {
-      return {
-        users: "6.4k+",
-        rounds: "12k+",
-      };
+      // Show no numbers rather than made-up ones if the live count fails.
+      return null;
     }
   },
   ["why-us-landing-stats"],
@@ -51,7 +49,7 @@ export default async function WhyUs() {
     { label: "Instant Score Feedback", icon: Square },
   ];
 
-  const cards = [
+  const cards = !statsData ? [] : [
     {
       value: statsData.users,
       label: "Registered candidates preparing for 2026 placement drives",
