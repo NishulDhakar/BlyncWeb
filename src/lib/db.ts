@@ -16,7 +16,13 @@ const client =
     postgres(process.env.DATABASE_URL!, {
         prepare: false,    // required for Supabase PgBouncer pooled connection
         ssl: "require",
-        max: 10,           // allow concurrent queries (Supabase pooler port 6543 in Transaction mode supports this)
+        // Keep this small. In Supabase Session mode (port 5432) every open
+        // connection holds one of the pooler's 15 slots until it is closed, and
+        // each warm serverless instance keeps its own pool. With max: 10, two
+        // instances running parallel queries (Promise.all) used up all 15 slots
+        // and requests failed with EMAXCONNSESSION. Extra parallel queries wait
+        // in line for a free connection instead of failing.
+        max: 3,
         idle_timeout: 20,  // release idle connections quickly
         connect_timeout: 10,
     });
