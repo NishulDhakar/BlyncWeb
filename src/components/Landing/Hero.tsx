@@ -66,7 +66,7 @@ function SymbolRow({ label, values }: { label: string; values: string[] }) {
   );
 }
 
-export default function Hero({ stats }: { stats: { users: string; rounds: string } }) {
+export default function Hero({ stats }: { stats: { users: string; rounds: string } | null }) {
   return (
     <section className="relative isolate overflow-hidden border-b border-border">
       <div aria-hidden="true" className="bg-grid-soft pointer-events-none absolute inset-0 -z-10" />
@@ -97,6 +97,8 @@ export default function Hero({ stats }: { stats: { users: string; rounds: string
           </div>
 
           <dl className="mx-auto mt-10 grid max-w-md grid-cols-3 gap-4 text-center sm:gap-8 lg:mx-0 lg:text-left">
+            {stats && (
+              <>
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Students</dt>
               <dd className="font-heading text-xl font-bold tabular-nums text-foreground sm:text-2xl">{stats.users}</dd>
@@ -105,6 +107,8 @@ export default function Hero({ stats }: { stats: { users: string; rounds: string
               <dt className="text-xs font-medium text-muted-foreground">Rounds played</dt>
               <dd className="font-heading text-xl font-bold tabular-nums text-foreground sm:text-2xl">{stats.rounds}</dd>
             </div>
+              </>
+            )}
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Pro from</dt>
               <dd className="font-heading text-xl font-bold tabular-nums text-foreground sm:text-2xl">₹49/mo</dd>
