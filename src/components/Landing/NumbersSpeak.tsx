@@ -12,17 +12,15 @@ const getPlatformStats = unstable_cache(
         db.select({ count: sql<number>`count(*)::int` }).from(users),
         db.select({ count: sql<number>`count(*)::int` }).from(gameScores),
       ]);
-      const totalUsers = userCountResult[0]?.count ?? 6443;
-      const totalScores = scoreCountResult[0]?.count ?? 11965;
+      const totalUsers = userCountResult[0]?.count ?? 0;
+      const totalScores = scoreCountResult[0]?.count ?? 0;
       return {
         users: `${(Math.floor(totalUsers / 100) * 100).toLocaleString()}+`,
         rounds: `${(Math.floor(totalScores / 100) * 100).toLocaleString()}+`,
       };
     } catch {
-      return {
-        users: "6,400+",
-        rounds: "11,900+",
-      };
+      // Show no numbers rather than made-up ones if the live count fails.
+      return null;
     }
   },
   ["platform-landing-stats"],
@@ -32,16 +30,20 @@ const getPlatformStats = unstable_cache(
 export default async function NumbersSpeak() {
   const statsData = await getPlatformStats();
   const stats = [
-    {
-      value: statsData.users,
-      label: "Registered Candidates",
-      video: "/videos/video1.webm",
-    },
-    {
-      value: statsData.rounds,
-      label: "Cognitive Rounds Practiced",
-      video: "/videos/video3.webm",
-    },
+    ...(statsData
+      ? [
+          {
+            value: statsData.users,
+            label: "Registered Candidates",
+            video: "/videos/video1.webm",
+          },
+          {
+            value: statsData.rounds,
+            label: "Cognitive Rounds Practiced",
+            video: "/videos/video3.webm",
+          },
+        ]
+      : []),
     {
       value: "6",
       label: "Core Capgemini Drills",

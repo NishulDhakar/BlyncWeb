@@ -4,7 +4,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Grid Challenge Practice Guide 2026 — Capgemini Game Guide | Blync",
-  description: "Practice Grid Challenge for Capgemini placement. Spatial reasoning tips, rules & complete strategy guide with Blync Pro. 1,000+ students improved.",
+  description: "Practice Grid Challenge for Capgemini placement. Spatial reasoning tips, rules & complete strategy guide with Blync Pro.",
   keywords: [
     "grid challenge",
     "grid challenge game",
