@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 
 export type LeaderboardEntry = {
   rank: number;
@@ -39,7 +40,7 @@ function calculatePercentile(rank: number, totalCandidates: number): string {
   return `Top ${pct}%`;
 }
 
-export async function getLeaderboard(
+async function queryLeaderboard(
   gameId?: string,
   limit: number = 50
 ): Promise<LeaderboardEntry[]> {
@@ -125,7 +126,7 @@ export async function getLeaderboard(
   }
 }
 
-export async function getUserStanding(
+async function queryUserStanding(
   userId: string,
   gameId?: string
 ): Promise<UserStanding | null> {
@@ -211,7 +212,7 @@ export async function getUserStanding(
   }
 }
 
-export async function getLeaderboardStats(): Promise<LeaderboardPlatformStats> {
+async function queryLeaderboardStats(): Promise<LeaderboardPlatformStats> {
   try {
     const rows = (await db.execute(sql`
       SELECT 
@@ -236,3 +237,41 @@ export async function getLeaderboardStats(): Promise<LeaderboardPlatformStats> {
   }
 }
 
+
+
+// The leaderboard scans every row of game_score, so we cache the results for a
+// minute. A score shows up on the board at most 60 seconds after it is saved.
+const LEADERBOARD_TTL_SECONDS = 60;
+
+const cachedLeaderboard = unstable_cache(queryLeaderboard, ["leaderboard"], {
+  revalidate: LEADERBOARD_TTL_SECONDS,
+  tags: ["leaderboard"],
+});
+
+const cachedUserStanding = unstable_cache(queryUserStanding, ["leaderboard-standing"], {
+  revalidate: LEADERBOARD_TTL_SECONDS,
+  tags: ["leaderboard"],
+});
+
+const cachedLeaderboardStats = unstable_cache(queryLeaderboardStats, ["leaderboard-stats"], {
+  revalidate: LEADERBOARD_TTL_SECONDS,
+  tags: ["leaderboard"],
+});
+
+export async function getLeaderboard(
+  gameId?: string,
+  limit: number = 50
+): Promise<LeaderboardEntry[]> {
+  return cachedLeaderboard(gameId, limit);
+}
+
+export async function getUserStanding(
+  userId: string,
+  gameId?: string
+): Promise<UserStanding | null> {
+  return cachedUserStanding(userId, gameId);
+}
+
+export async function getLeaderboardStats(): Promise<LeaderboardPlatformStats> {
+  return cachedLeaderboardStats();
+}
