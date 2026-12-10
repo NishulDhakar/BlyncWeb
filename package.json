@@ -11,6 +11,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@better-auth/expo": "1.4.5",
     "@google-cloud/aiplatform": "^5.1.0",
     "@google/generative-ai": "^0.24.1",
     "@hookform/resolvers": "3.3.4",

@@ -15,7 +15,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 const EFFECTIVE_DATE = "June 17, 2026";
-const LAST_UPDATED = "June 17, 2026";
+const LAST_UPDATED = "December 10, 2026";
 const APP_NAME = "Blync";
 const PACKAGE_NAME = "com.nishuldhakar.blync";
 const DEVELOPER_NAME = "Nishul Dhakar";
@@ -29,107 +29,99 @@ const sections = [
         content: [
             {
                 subtitle: "Scope",
-                text: `This Privacy Policy applies to the Android mobile application "${APP_NAME}" (package name: ${PACKAGE_NAME}), developed and published by ${DEVELOPER_NAME}. It describes how ${DEVELOPER_NAME} handles information in connection with your use of the ${APP_NAME} app. By installing or using ${APP_NAME}, you acknowledge that you have read and understood this policy.`,
+                text: `This Privacy Policy applies to the ${APP_NAME} Android app (package name: ${PACKAGE_NAME}) and to the ${APP_NAME} website at ${WEBSITE}, both operated by ${DEVELOPER_NAME}. It explains what information we collect, why, and the choices you have. By using ${APP_NAME} you acknowledge that you have read this policy.`,
             },
             {
-                subtitle: "Nature of the App",
-                text: `${APP_NAME} is an offline cognitive-training game for Android. It contains memory games, reaction tests, focus exercises, and reasoning challenges. The app does not require an internet connection, does not require you to create an account, and does not communicate with any remote server during normal use.`,
+                subtitle: "Nature of the Service",
+                text: `${APP_NAME} is a cognitive-ability practice platform with games used in placement aptitude rounds. You can play without an account in some places, but saving scores, appearing on the leaderboard and using Pro features requires a ${APP_NAME} account that is shared between the app and the website.`,
             },
         ],
     },
     {
         icon: <Shield className="h-6 w-6" />,
-        title: "2. Information Collection",
+        title: "2. Information We Collect",
         content: [
             {
-                subtitle: "No Personal Data Collected",
-                text: `${APP_NAME} (${PACKAGE_NAME}) does not collect, store, transmit, or share any personally identifiable information (PII). We do not collect your name, email address, phone number, location, payment information, device identifiers, advertising IDs, or any other personal data.`,
+                subtitle: "Account Information",
+                text: `When you sign up with email and password or with Google, we collect your name, email address, profile picture URL (if you use Google) and a hashed password (email sign-up only). Your password is never stored in readable form.`,
             },
             {
-                subtitle: "Local Game Data Only",
-                text: `All game data — including your scores, progress, game history, and settings — is stored exclusively on your device using Android's local storage. This data never leaves your device and is not accessible to ${DEVELOPER_NAME} or any third party.`,
+                subtitle: "Game Activity",
+                text: `We store the scores you earn, which game you played, when you played, your daily streak, and your daily free-play attempt counts. This is used to show your progress and the public leaderboard, which displays your name, profile picture and score.`,
             },
             {
-                subtitle: "No Automatic Data Collection",
-                text: `${APP_NAME} does not use analytics SDKs, crash-reporting SDKs, or any background data-collection mechanism. No usage data, session data, or diagnostic data is collected or transmitted by the app.`,
+                subtitle: "Subscription Information",
+                text: `If you buy ${APP_NAME} Pro on the website, our payment provider Razorpay processes the payment. We receive and store only the subscription identifier, plan, status and dates. We never receive or store your card, UPI or bank details.`,
+            },
+            {
+                subtitle: "Technical Data",
+                text: `Our servers keep standard session records (such as IP address and browser or device user-agent) to keep you signed in and protect against abuse. The app does not collect your precise location, contacts, photos, microphone or advertising ID.`,
+            },
+            {
+                subtitle: "Data Stored On Your Device",
+                text: `The app stores your sign-in session in the device's secure storage, and your local score total and sound preferences in app storage.`,
             },
         ],
     },
     {
         icon: <Eye className="h-6 w-6" />,
-        title: "3. Third-Party Services",
+        title: "3. How We Use Information",
         content: [
             {
-                subtitle: "No Third-Party SDKs",
-                text: `${APP_NAME} does not integrate any third-party SDKs that collect data. There are no analytics libraries (e.g., Firebase Analytics, Google Analytics), no crash-reporting libraries (e.g., Crashlytics), and no social-login or identity-provider SDKs embedded in the app.`,
-            },
-            {
-                subtitle: "No Backend Services",
-                text: `The app does not connect to any backend server, API, or cloud service operated by ${DEVELOPER_NAME} or any third party. All functionality is self-contained and works fully offline.`,
-            },
-        ],
-    },
-    {
-        icon: <Smartphone className="h-6 w-6" />,
-        title: "4. Advertising",
-        content: [
-            {
-                subtitle: "No Advertising",
-                text: `${APP_NAME} does not display advertisements of any kind. There are no ad networks, no ad SDKs (including Google AdMob or any equivalent), and no tracking of your behavior for advertising purposes. Your usage of ${APP_NAME} is never used to serve you targeted or contextual ads.`,
+                subtitle: "Purposes",
+                text: `We use your information to create and secure your account, save your game results, run the leaderboard, provide Pro access, send a welcome email and important service messages, prevent abuse, and fix problems. We do not sell your personal information.`,
             },
         ],
     },
     {
         icon: <Users className="h-6 w-6" />,
+        title: "4. Third-Party Services",
+        content: [
+            {
+                subtitle: "Service Providers",
+                text: `We rely on these providers to run ${APP_NAME}: Google (optional Google sign-in), Razorpay (website payments), Vercel (hosting and website analytics), our database host, and an email delivery service for account emails. They process data only to provide their service to us and under their own privacy policies.`,
+            },
+            {
+                subtitle: "Advertising",
+                text: `${APP_NAME} shows no advertisements and does not use advertising SDKs or track you for advertising.`,
+            },
+        ],
+    },
+    {
+        icon: <Smartphone className="h-6 w-6" />,
         title: "5. Children's Privacy",
         content: [
             {
-                subtitle: "App Suitability",
-                text: `${APP_NAME} is a cognitive-training game suitable for users of all ages. Because the app collects no personal data whatsoever, it is safe for children to use without parental concern about data privacy.`,
-            },
-            {
-                subtitle: "COPPA Compliance",
-                text: `${DEVELOPER_NAME} does not knowingly collect personal information from children under 13 years of age (or the applicable age threshold in your jurisdiction). Since ${APP_NAME} collects no personal data at all, it is fully compliant with the Children's Online Privacy Protection Act (COPPA) and equivalent regulations globally.`,
-            },
-            {
-                subtitle: "Parental Notice",
-                text: `If you are a parent or guardian and believe your child has somehow provided personal information through ${APP_NAME}, please contact ${DEVELOPER_NAME} immediately at ${CONTACT_EMAIL}. We will investigate and take appropriate corrective action promptly.`,
+                subtitle: "Age",
+                text: `${APP_NAME} is intended for students and job seekers aged 13 and over. We do not knowingly collect personal information from children under 13. If you believe a child has created an account, contact ${CONTACT_EMAIL} and we will delete it.`,
             },
         ],
     },
     {
         icon: <Lock className="h-6 w-6" />,
-        title: "6. Data Security",
+        title: "6. Data Security and Retention",
         content: [
             {
-                subtitle: "On-Device Security",
-                text: `Because ${APP_NAME} stores all data locally on your device, its security depends on the security of your Android device. ${DEVELOPER_NAME} recommends that you use a screen lock, keep your device's operating system updated, and follow standard Android security best practices.`,
+                subtitle: "Security",
+                text: `Data is transmitted over HTTPS and stored with access controls. No system is perfectly secure, so please use a strong, unique password.`,
             },
             {
-                subtitle: "No Transmission Risk",
-                text: `Since no personal data is transmitted over the internet by ${APP_NAME}, there is no risk of your data being intercepted in transit or exposed through a server-side breach. Your game data remains entirely under your control.`,
-            },
-            {
-                subtitle: "Data Deletion",
-                text: `You can delete all data stored by ${APP_NAME} at any time by uninstalling the application from your device. Uninstalling the app will permanently remove all locally stored game data. No data will remain on any ${DEVELOPER_NAME} server because no data is ever sent there.`,
+                subtitle: "Retention",
+                text: `We keep your account data until you delete your account. When you delete it, your profile, sessions, linked sign-in accounts, scores, streaks and subscription records are permanently removed from our database. Payment records may be retained by Razorpay as required by law.`,
             },
         ],
     },
     {
         icon: <FileText className="h-6 w-6" />,
-        title: "7. User Rights",
+        title: "7. Your Rights and Account Deletion",
         content: [
             {
-                subtitle: "Your Control Over Your Data",
-                text: `Since ${APP_NAME} does not collect or store any personal data on external servers, there is no personal data held by ${DEVELOPER_NAME} to access, correct, export, or delete on your behalf. All game data resides locally on your device and is fully within your control.`,
+                subtitle: "Delete Your Account",
+                text: `You can delete your account and data at any time: in the app, open Account and choose Delete account; or on the website, go to Dashboard, then Settings, and choose Delete account. Instructions are also at ${WEBSITE}/delete-account. If you cannot sign in, email ${CONTACT_EMAIL} from your registered address and we will delete the account.`,
             },
             {
-                subtitle: "GDPR (EU/EEA Users)",
-                text: `For users in the European Union or European Economic Area: Because ${APP_NAME} does not collect personal data, ${DEVELOPER_NAME} does not act as a data controller or data processor of your personal information. Accordingly, the rights available under the General Data Protection Regulation (GDPR) — such as the right of access, rectification, erasure, and portability — are fulfilled by default, as no personal data is held.`,
-            },
-            {
-                subtitle: "CCPA (California Users)",
-                text: `For California residents: ${DEVELOPER_NAME} does not sell, share, or disclose any personal information because none is collected by ${APP_NAME}. You have no need to opt out of data sales, as no such activity occurs.`,
+                subtitle: "Access and Correction",
+                text: `You can view and update your name and profile in the app and website. For a copy of your data, or for rights under laws such as the GDPR or CCPA, email ${CONTACT_EMAIL}. If you have an active Pro subscription, cancel it on the website before deleting your account.`,
             },
         ],
     },
@@ -139,21 +131,17 @@ const sections = [
         content: [
             {
                 subtitle: "How to Reach Us",
-                text: `If you have any questions, concerns, or requests regarding this Privacy Policy or the data practices of ${APP_NAME} (${PACKAGE_NAME}), please contact ${DEVELOPER_NAME} by email at ${CONTACT_EMAIL}. You can also visit the developer's website at ${WEBSITE}. All privacy inquiries will be responded to within 48 hours on business days.`,
+                text: `For questions or requests about this policy, email ${DEVELOPER_NAME} at ${CONTACT_EMAIL} or visit ${WEBSITE}. We aim to reply within 48 hours on business days.`,
             },
         ],
     },
     {
-        icon: <FileText className="h-6 w-6" />,
+        icon: <Info className="h-6 w-6" />,
         title: "9. Changes to This Policy",
         content: [
             {
                 subtitle: "Policy Updates",
-                text: `${DEVELOPER_NAME} may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated "Last Updated" date. If changes are material, ${DEVELOPER_NAME} will make reasonable efforts to notify users (for example, via a notice on the Google Play Store listing for ${APP_NAME}). Continued use of ${APP_NAME} after changes are posted constitutes your acceptance of the revised policy.`,
-            },
-            {
-                subtitle: "Effective Date",
-                text: `This Privacy Policy is effective as of ${EFFECTIVE_DATE} and was last updated on ${LAST_UPDATED}.`,
+                text: `We may update this policy from time to time. Changes are posted on this page with a new Last Updated date. This policy is effective as of ${EFFECTIVE_DATE} and was last updated on ${LAST_UPDATED}.`,
             },
         ],
     },
@@ -196,9 +184,8 @@ export default function PrivacyPolicyPage() {
                             <code className="text-sm bg-muted px-1.5 py-0.5 rounded">
                                 {PACKAGE_NAME}
                             </code>
-                            ). <strong>{APP_NAME}</strong> is an offline
-                            cognitive-training game — it collects no personal
-                            data.
+                            ). It explains what we collect, why, and how
+                            you can delete your account and data.
                         </p>
 
                         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-muted-foreground">
@@ -243,13 +230,12 @@ export default function PrivacyPolicyPage() {
                                 Simple Summary
                             </p>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                                <strong>{APP_NAME}</strong> is a fully offline
-                                Android app. It <strong>does not</strong>{" "}
-                                collect, transmit, or store any personal
-                                information on external servers. No accounts, no
-                                ads, no analytics, no tracking — ever. All game
-                                data stays on your device and is deleted when
-                                you uninstall the app.
+                                We collect only what {APP_NAME} needs: your
+                                account details and game scores. We do not
+                                sell your data, show ads or use tracking for
+                                advertising. You can delete your account and
+                                all its data any time from the app or the
+                                website.
                             </p>
                         </div>
                     </motion.div>
