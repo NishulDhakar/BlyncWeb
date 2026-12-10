@@ -11,7 +11,7 @@ export const navbarConfig = {
   },
   // Keep this short: three destinations a visitor actually needs.
   navItems: [
-    { label: 'Games', href: '/games' },
+    { label: 'Games', href: '/dashboard/games' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Leaderboard', href: '/leaderboard' },
   ] as NavItem[],

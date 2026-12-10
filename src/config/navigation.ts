@@ -6,7 +6,7 @@ import { liveGames, seoHref } from "@/games/registry";
  */
 export const mainNavItems = [
     { label: "Home", href: "/" },
-    { label: "Games", href: "/games" },
+    { label: "Games", href: "/dashboard/games" },
     { label: "Memory Games", href: "/games/memory" },
     { label: "IQ Tests", href: "/iq-tests" },
     { label: "Blog", href: "/blog" },
