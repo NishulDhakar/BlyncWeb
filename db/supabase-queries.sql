@@ -121,3 +121,8 @@ CREATE INDEX IF NOT EXISTS "game_score_user_created_idx" ON "game_score" ("userI
 -- Delete a user and everything they own (GDPR erasure) — all app tables
 -- cascade from "user", so one delete is enough.
 -- DELETE FROM "user" WHERE "email" = :email;
+
+-- ── Perf: Google sign-in looks up account by (accountId, providerId) ─────────
+-- Applied to production 2026-12-09. Without it every lookup was a seq scan.
+CREATE INDEX CONCURRENTLY IF NOT EXISTS account_account_id_provider_idx
+  ON public.account ("accountId", "providerId");
