@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "./db";
 import { users, sessions, accounts, verifications } from "./schema";
@@ -7,6 +8,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 
 export const auth = betterAuth({
+  plugins: [expo()],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
@@ -17,6 +19,8 @@ export const auth = betterAuth({
     },
   }),
   user: {
+    // Lets signed-in users (web and the Android app) delete their own account.
+    deleteUser: { enabled: true },
     additionalFields: {
       isPro: {
         type: "boolean",
@@ -58,6 +62,8 @@ export const auth = betterAuth({
     "http://10.0.2.2:3001",
     "http://localhost:8081",
     "games-apti://",
+    "blync://",
+    "blync://*",
   ],
   socialProviders: {
     google: {
