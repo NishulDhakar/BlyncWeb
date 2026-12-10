@@ -11,7 +11,6 @@ import {
   Gamepad2,
   FileQuestion,
   LineChart,
-  BookOpen,
   Settings,
   Search,
   Menu,
@@ -55,7 +54,6 @@ const MORE_ITEMS = [
   { label: "Communication", href: "/dashboard/communication", icon: Mic },
   { label: "Mock Tests", href: "/dashboard/mock-tests", icon: FileQuestion },
   { label: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
-  { label: "Documentation", href: "/docs", icon: BookOpen },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ] as const;
 
