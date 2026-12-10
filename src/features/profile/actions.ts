@@ -75,7 +75,12 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
       .from(gameScores)
       .where(eq(gameScores.userId, userId))
       .groupBy(gameScores.gameId),
-    getOverallRank(userId),
+    // The rank query scans the whole score table. If it times out or the pool is
+    // busy, show the profile without a rank rather than failing the page.
+    getOverallRank(userId).catch((err) => {
+      console.error("[profile] rank lookup failed:", err);
+      return null;
+    }),
     db
       .select({ createdAt: users.createdAt })
       .from(users)
