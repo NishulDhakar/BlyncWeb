@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/theme.css";
+@import "../styles/typography.css";
+@import "../styles/boardui.css";
 
 @font-face {
   font-family: "Space Grotesk";
