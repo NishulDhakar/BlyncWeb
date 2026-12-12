@@ -973,15 +973,38 @@ const RAW_GAMES: readonly GameDefinition[] = [
   // },
 ];
 
-export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => ({
-  ...game,
-  pro: true,
-  seo: {
-    ...game.seo,
-    headline: game.seo.headline.replace(/Free\s+/gi, "").replace(/\s+Free/gi, ""),
-    description: `Practise ${game.name} online with Blync Pro. Train ${game.skills.slice(0, 2).join(" and ").toLowerCase()} with timed sessions. Read the guide before you play.`,
-  },
-}));
+const COMPANY_LABEL: Record<CompanySlug, string> = {
+  capgemini: "Capgemini",
+  cognizant: "Cognizant",
+  accenture: "Accenture",
+  general: "placement",
+};
+
+/**
+ * Only Switch Challenge is playable without Pro (see freeTrial.ts), so only its
+ * page may promise free play. Every other page says what is actually free: the
+ * guide and worked example. The copy is built per game so each page gets its
+ * own description instead of one shared template.
+ */
+const FREE_TRIAL_SLUGS = new Set(["switch-challenge"]);
+
+export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => {
+  const free = FREE_TRIAL_SLUGS.has(game.slug);
+  const company = COMPANY_LABEL[game.company];
+  return {
+    ...game,
+    pro: !free,
+    seo: {
+      ...game.seo,
+      headline: free
+        ? game.seo.headline
+        : game.seo.headline.replace(/Free\s+/gi, "").replace(/\s+Free/gi, ""),
+      description: free
+        ? `Play the ${company} ${game.name} free online with a free account, no card needed. ${game.tagline}`
+        : `${company} ${game.name} practice: free guide and worked example, then timed rounds with Blync Pro. ${game.tagline}`,
+    },
+  };
+});
 
 
 // ── Derived lookups ─────────────────────────────────────────────────────────

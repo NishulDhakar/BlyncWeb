@@ -25,9 +25,9 @@ const faqPageSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "Capgemini Cognitive Ability Games Practice",
+  title: "Capgemini Game-Based Aptitude & Cognitive Ability Games Practice",
   description:
-    "Prepare for Capgemini cognitive ability games with Switch, Grid, Digit and Motion challenges. Explore free guides and timed practice with Blync Pro.",
+    "Practise Capgemini, Cognizant and Accenture game-based aptitude rounds: Switch, Grid, Digit and Motion challenges. Play Switch Challenge free, timed practice with Blync Pro.",
   keywords: [
     "capgemini cognitive games",
     "capgemini game based aptitude",
