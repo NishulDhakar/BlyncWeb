@@ -150,7 +150,7 @@ export function GameResultScreen({ score, scoreLabel = "Final score", title = "S
       {showUpsell && <div className="mt-6 flex flex-col items-start gap-3 border-t border-border pt-6 text-left sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-foreground">Ready for the other games?</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">Blync Pro unlocks every assessment game from ₹49/month.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Blync Pro unlocks Grid, Digit, Motion and every other assessment game: ₹49/month, or ₹199 for 6 months.</p>
         </div>
         <Link href="/pricing" className="game-button game-button-secondary shrink-0">See Pro plans</Link>
       </div>}

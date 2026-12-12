@@ -5,6 +5,9 @@ import { Crown, Lock, CheckCircle2, ArrowRight, ShieldCheck, Zap, ArrowLeft } fr
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { CoolMode } from "@/components/ui/cool-mode";
 import { cn } from "@/lib/utils";
+import { FREE_TRIAL_GAME_SLUGS } from "@/games/freeTrial";
+
+const FREE_GAME_SLUG = FREE_TRIAL_GAME_SLUGS[0];
 
 interface GamePaywallProps {
   gameName?: string;
@@ -45,7 +48,7 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
             <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-foreground">All 26+ Cognitive & Brain Games</span>
+              <span className="font-semibold text-foreground">Every Assessment Game</span>
               <p className="text-muted-foreground">Full access to Switch, Grid, Digit, Motion, Deductive & Inductive challenges.</p>
             </div>
           </div>
@@ -70,7 +73,7 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
             <div className="text-xs sm:text-sm">
               <span className="font-semibold text-foreground">Global Candidate Leaderboard Ranking</span>
-              <p className="text-muted-foreground">Compare your aptitude standing against 2,000+ active test takers.</p>
+              <p className="text-muted-foreground">See where your score stands on the leaderboard after every run.</p>
             </div>
           </div>
         </div>
@@ -83,7 +86,7 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
             <span className="text-xs text-muted-foreground">/ month</span>
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5">
-            Cancel anytime • Instant access to all games
+            or ₹199 for 6 months • Instant access to all games
           </p>
 
           <div className="mt-5 w-full flex flex-col sm:flex-row gap-3">
@@ -107,6 +110,15 @@ export default function GamePaywall({ gameName, className }: GamePaywallProps) {
               <span>Back to Dashboard</span>
             </Link>
           </div>
+
+          {FREE_GAME_SLUG && (
+            <p className="mt-4 text-xs sm:text-sm text-muted-foreground">
+              Not ready to pay?{" "}
+              <Link href={`/play/${FREE_GAME_SLUG}`} className="font-medium text-foreground underline underline-offset-4">
+                Play the free Switch Challenge first
+              </Link>
+            </p>
+          )}
 
           <div className="mt-6 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1">
