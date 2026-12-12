@@ -131,7 +131,7 @@ export default async function GameLandingPage({ params }: Props) {
           )}
         </div>
 
-        <p className="mb-8 text-sm leading-7 text-muted-foreground">Guides and learning examples are free. Timed gameplay requires Blync Pro. <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">View plans</Link></p>
+        <p className="mb-8 text-sm leading-7 text-muted-foreground">{game.pro ? "Guides and learning examples are free. Timed gameplay requires Blync Pro." : "This game is free to play with an account. Blync Pro unlocks the other assessment games."} <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">View plans</Link></p>
         <PracticeGuideSection slug={slug} />
 
         <section className="mb-12">

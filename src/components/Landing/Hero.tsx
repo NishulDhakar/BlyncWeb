@@ -77,7 +77,7 @@ export default function Hero({ stats }: { stats: { users: string; rounds: string
             Capgemini · Cognizant · Accenture
           </p>
           <h1 className="mt-4 font-heading text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Practise the game rounds before the real one.
+            Practise the Capgemini, Cognizant and Accenture game rounds before the real one.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg lg:mx-0">
             Short, timed drills that work like the Switch, Grid, Digit and Motion
