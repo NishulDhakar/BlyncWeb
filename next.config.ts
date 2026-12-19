@@ -12,8 +12,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "games.nishul.dev" },
       { protocol: "https", hostname: "www.nishul.dev" },
-      { protocol: "https", hostname: "cognitivegames.me" },
-      { protocol: "https", hostname: "www.cognitivegames.me" },
+      { protocol: "https", hostname: "gamifiedaptitude.com" },
+      { protocol: "https", hostname: "www.gamifiedaptitude.com" },
       // Avatar images from Google OAuth
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],

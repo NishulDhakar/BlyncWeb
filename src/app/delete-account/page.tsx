@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const CONTACT_EMAIL = "nishul@cognitivegames.me";
+const CONTACT_EMAIL = "nishul@gamifiedaptitude.com";
 
 export default function DeleteAccountPage() {
   return (
@@ -24,7 +24,7 @@ export default function DeleteAccountPage() {
         <li>
           Sign in at{" "}
           <Link href="/login" className="underline">
-            cognitivegames.me
+            gamifiedaptitude.com
           </Link>
           .
         </li>

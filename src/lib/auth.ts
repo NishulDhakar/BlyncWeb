@@ -55,6 +55,8 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24, // 1 day
   },
   trustedOrigins: [
+    "https://www.gamifiedaptitude.com",
+    "https://gamifiedaptitude.com",
     "http://localhost:3001",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:3001",

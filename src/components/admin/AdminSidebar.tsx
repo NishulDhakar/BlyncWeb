@@ -110,7 +110,7 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
             </div>
             <div className="flex flex-col">
               <span className="leading-tight text-xs font-bold">
-                CognitiveGames
+                GamifiedAptitude
               </span>
               <span className="text-[10px] text-muted-foreground font-mono">
                 Admin Console

@@ -518,7 +518,7 @@ export async function exportUserDataAction() {
 
   const exportPayload = {
     exportedAt: new Date().toISOString(),
-    platform: "CognitiveGames - Blync Placement Suite",
+    platform: "Blync Placement Suite (gamifiedaptitude.com)",
     user: {
       id: userRecord?.id,
       name: userRecord?.name,
