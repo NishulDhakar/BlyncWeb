@@ -8,7 +8,7 @@ import type { GameCategory } from "@/games/types";
 export const siteConfig = {
   name: "Blync Cognitive Games",
   shortName: "Blync",
-  url: "https://www.cognitivegames.me",
+  url: "https://www.gamifiedaptitude.com",
   ogImage: "/og-logo.png",
   description:
     "Capgemini & Cognizant game-based aptitude practice on Blync. Switch, Grid, Digit, Motion, Inductive & Deductive Challenges — full tutorials, mock tests & solutions for 2026 placements with Blync Pro.",

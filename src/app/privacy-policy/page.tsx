@@ -19,8 +19,8 @@ const LAST_UPDATED = "December 10, 2026";
 const APP_NAME = "Blync";
 const PACKAGE_NAME = "com.nishuldhakar.blync";
 const DEVELOPER_NAME = "Nishul Dhakar";
-const CONTACT_EMAIL = "nishul@cognitivegames.me";
-const WEBSITE = "https://www.cognitivegames.me";
+const CONTACT_EMAIL = "nishul@gamifiedaptitude.com";
+const WEBSITE = "https://www.gamifiedaptitude.com";
 
 const sections = [
     {

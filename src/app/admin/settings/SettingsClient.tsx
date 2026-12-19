@@ -59,7 +59,7 @@ export function SettingsClient({
 
   // General Settings State
   const [general, setGeneral] = useState({
-    platformName: initialSettings.general?.platformName || "CognitiveGames.me",
+    platformName: initialSettings.general?.platformName || "GamifiedAptitude.com",
     supportEmail: initialSettings.general?.supportEmail || "blyncgames@gmail.com",
     maintenanceMode: initialSettings.general?.maintenanceMode || false,
     allowRegistrations: initialSettings.general?.allowRegistrations ?? true,
@@ -570,7 +570,7 @@ export function SettingsClient({
                 className="h-8 text-xs font-mono"
               />
               <span className="text-[10px] text-muted-foreground mt-1 block">
-                The account must already be registered on CognitiveGames.me.
+                The account must already be registered on GamifiedAptitude.com.
               </span>
             </div>
 

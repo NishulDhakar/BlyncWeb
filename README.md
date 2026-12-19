@@ -6,7 +6,7 @@
   </p>
 
   <p>
-    <a href="https://www.cognitivegames.me" target="_blank">View Live Demo</a> ·
+    <a href="https://www.gamifiedaptitude.com" target="_blank">View Live Demo</a> ·
     <a href="https://github.com/NishulDhakar/BlyncWeb/issues">Report a Bug</a> ·
     <a href="https://github.com/NishulDhakar/BlyncWeb/issues">Request Feature</a>
   </p>

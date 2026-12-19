@@ -18,7 +18,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
 Welcome to Blync — the place to sharpen your aptitude for Capgemini and Cognizant placements.
 
 You're all set. Jump in and start playing:
-https://www.cognitivegames.me/games/cognitive
+https://www.gamifiedaptitude.com/games/cognitive
 
 If you enjoy it, a GitHub star means the world — Blync is fully open source:
 https://github.com/NishulDhakar/BlyncWeb
@@ -30,7 +30,7 @@ LinkedIn     → https://www.linkedin.com/company/blync-cognitive-games
 Good luck on your placement!
 
 — Nishul
-Blync · cognitivegames.me`;
+Blync · gamifiedaptitude.com`;
 
   await transporter.sendMail({
     from: `"Blync" <${process.env.SMTP_USER}>`,
