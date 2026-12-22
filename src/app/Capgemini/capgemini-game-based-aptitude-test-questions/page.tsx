@@ -40,14 +40,13 @@ export default function BlogPage() {
           className="text-center mb-12 mt-12"
         >
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground mb-8 md:mb-10 px-2">
-            Capgemini Game Based Aptitude
+            Capgemini Game Based Aptitude Test Questions
           </h1>
 
           <div className="max-w-3xl mx-auto p-6 rounded-2xl bg-card/40 backdrop-blur-md border border-border/50 shadow-sm text-left">
             <p className="text-muted-foreground text-lg leading-relaxed">
-              Capgemini has introduced a <strong className="text-foreground">Game-Based Aptitude Test</strong> in its hiring process.
-              Candidates play <strong className="text-foreground">4 randomly selected games</strong> out of 24 available, measuring logical thinking,
-              problem-solving, multitasking, memory, and decision-making.
+              The Capgemini <strong className="text-foreground">game-based aptitude round</strong> uses short timed games instead of
+              written questions. Open a game below to see what each question asks and how to answer it.
             </p>
             <div className="mt-4 pt-4 border-t border-border/30 flex gap-2">
               <Button asChild size="sm" variant="default" className="gap-2">

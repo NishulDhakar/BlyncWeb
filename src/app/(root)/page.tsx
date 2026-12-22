@@ -8,7 +8,6 @@ import PlansTeaser from "@/components/Landing/PlansTeaser";
 import CtaBanner from "@/components/Landing/CtaBanner";
 import { getPlatformStats } from "@/features/stats/platformStats";
 import { siteConfig } from "@/config/site";
-import Script from "next/script";
 
 // Generate FAQPage schema for AI search engine citation
 const faqPageSchema = {
@@ -71,8 +70,7 @@ export default async function Home() {
   const stats = await getPlatformStats();
   return (
     <>
-      <Script
-        id="faq-schema"
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageSchema) }}
       />

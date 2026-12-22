@@ -137,14 +137,14 @@ export default async function GameLandingPage({ params }: Props) {
         <section className="mb-12">
           <h2 className="mb-4 text-2xl font-semibold">What is {game.name}?</h2>
           <p className="leading-7 text-muted-foreground">
-            {game.name} is a comprehensive, browser-based {category} exercise: {game.tagline.toLowerCase()}{" "}
-            Use it to practise {game.skills.map((s) => s.toLowerCase()).join(", ")}
+            {game.name} is a short browser game. {game.tagline}{" "}
+            Use it to practise {game.skills.map((s) => s.toLowerCase()).join(", ")}{" "}
             in a focused session. Blync is an independent preparation platform; actual assessment
             formats and timing may differ.
           </p>
           <p className="mt-4 leading-7 text-muted-foreground">
             A session runs about {game.duration}. Nothing to download or install — it runs in the
-            browser on desktop and mobile, with unlimited practice for Pro members.
+            browser on desktop and mobile{game.pro ? ", with unlimited practice for Pro members" : ""}.
           </p>
         </section>
 
@@ -152,8 +152,8 @@ export default async function GameLandingPage({ params }: Props) {
           <h2 className="mb-3 text-lg font-semibold">Why practise {game.name}?</h2>
           <ul className="list-inside list-disc space-y-2 text-sm text-muted-foreground">
             <li>Build familiarity with {game.name} mechanics before a timed session</li>
-            <li>Unlimited drills & exam simulation with Blync Pro</li>
-            <li>Timed sessions that reproduce actual test pressure</li>
+            <li>{game.pro ? "Unlimited timed rounds with Blync Pro" : "Free timed rounds with an account"}</li>
+            <li>Practise working against a timer before the real test</li>
             <li>Instant scoring and a leaderboard placement after every run</li>
             <li>Trains {game.skills.slice(0, 2).map((s) => s.toLowerCase()).join(" and ")} directly</li>
           </ul>

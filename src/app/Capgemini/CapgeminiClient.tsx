@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { gamesData } from "@/data/BlogData";
-import { Gamepad2, Shuffle, Brain, Eye, Grid2X2, MoveRight, Hash, Github, Crown, Lock } from "lucide-react";
+import { Gamepad2, Shuffle, Brain, Eye, Grid2X2, MoveRight, Hash, Github, Crown, BookOpen } from "lucide-react";
 import BackToDashboard from "@/components/common/BackToDashboard";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
@@ -29,6 +29,9 @@ const GAME_ICONS: Record<number, React.ReactNode> = {
   4: <MoveRight className="w-5 h-5 text-white" />,
   6: <Hash className="w-5 h-5 text-white" />,
 };
+
+/** Visitors without Pro go to the free guide, which links on to play and pricing. */
+const guideHref = (playLink: string) => playLink.replace("/play/", "/games/cognitive/");
 
 export default function CapgeminiClient() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -64,13 +67,11 @@ export default function CapgeminiClient() {
 
           <div className="max-w-3xl mx-auto p-6 rounded-2xl bg-card/40 backdrop-blur-md border border-border/50 shadow-sm text-left">
             <p className="text-muted-foreground text-lg leading-relaxed">
-              Capgemini has introduced a{" "}
-              <strong className="text-foreground">Game-Based Aptitude Test</strong> in its hiring
-              process. Candidates play{" "}
-              <strong className="text-foreground">4 randomly selected games</strong> out of 24
-              available, measuring logical thinking, problem-solving, multitasking, memory, and
-              decision-making. Practicing here gives you a real advantage — every game on Blync
-              mirrors the actual format and difficulty used in the Capgemini cognitive assessment round.
+              Capgemini uses a{" "}
+              <strong className="text-foreground">game-based aptitude round</strong> in campus
+              hiring. Instead of written questions you play short timed games that test logic,
+              memory, planning and mental maths. The games you get can vary, so learn the rules of
+              all six below before you practise against the clock.
             </p>
             <div className="mt-4 pt-4 border-t border-border/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <Button asChild size="sm" variant="default" className="gap-2">
@@ -97,7 +98,7 @@ export default function CapgeminiClient() {
             Available Practice Games
           </h2>
           <p className="text-muted-foreground text-base">
-            Select any game below to start practicing. Each challenge is designed to closely replicate what you&apos;ll encounter in the Capgemini game-based aptitude round.
+            Pick a game to read its guide. Every guide is free and covers the rules, a worked example and common mistakes.
           </p>
         </motion.div>
 
@@ -115,7 +116,7 @@ export default function CapgeminiClient() {
                 transition={{ duration: 0.55, delay: index * 0.08 }}
               >
                 <Link
-                  href={isPro ? game.playLink : "/pricing"}
+                  href={isPro ? game.playLink : guideHref(game.playLink)}
                   className="group block relative h-[360px] w-full overflow-hidden rounded-3xl"
                 >
                   <Image
@@ -156,8 +157,8 @@ export default function CapgeminiClient() {
                             : "bg-amber-500/20 text-amber-300 border border-amber-500/40 group-hover:bg-amber-500/30"
                         )}
                       >
-                        {!isPro && <Lock className="w-3.5 h-3.5" />}
-                        {isPro ? "Play Now" : "Unlock with Pro"}
+                        {!isPro && <BookOpen className="w-3.5 h-3.5" />}
+                        {isPro ? "Play Now" : "Read free guide"}
                       </span>
                     </div>
                   </div>
@@ -198,7 +199,20 @@ export default function CapgeminiClient() {
             How Capgemini&apos;s Gaming Round Works
           </h2>
           <p className="text-muted-foreground text-base leading-relaxed max-w-3xl">
-            The Capgemini game-based aptitude test is administered through the Aon/cut-e platform and typically takes place early in the hiring process as an elimination stage. Candidates are randomly assigned 4 games from a pool of 24, each measuring a different cognitive ability — from logical deduction and spatial reasoning to working memory and numerical pattern recognition. Scores are benchmarked against other candidates, so speed and accuracy together determine your cut-off. Regular practice with our mock games significantly improves your baseline performance.
+            You play a set of short games one after another, each with its own rules and timer.
+            Switch and Deductive Challenge test logic, Grid Challenge tests memory, Motion Challenge
+            tests planning, Digit Challenge tests mental maths and Inductive Challenge tests pattern
+            finding. The number of games, the timing and the cut-off can change between hiring
+            drives, so follow your assessment invitation. Blync is an independent practice site and
+            is not connected to Capgemini.
+          </p>
+          <p className="mt-4 text-base text-muted-foreground">
+            Read next:{" "}
+            <Link href="/blog/complete-guide-capgemini-cognitive-games" className="underline underline-offset-4 hover:text-foreground">complete guide to Capgemini cognitive games</Link>
+            {" · "}
+            <Link href="/Capgemini/capgemini-game-based-aptitude-test-questions" className="underline underline-offset-4 hover:text-foreground">question types for each game</Link>
+            {" · "}
+            <Link href="/rules" className="underline underline-offset-4 hover:text-foreground">rules for every game</Link>
           </p>
         </motion.section>
       </div>

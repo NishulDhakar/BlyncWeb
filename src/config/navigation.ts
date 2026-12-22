@@ -1,5 +1,17 @@
 import { siteConfig } from "./site";
-import { liveGames, seoHref } from "@/games/registry";
+import { getGame, seoHref } from "@/games/registry";
+
+/** Games linked from every page. Chosen by search demand in Search Console. */
+const FOOTER_GAMES = [
+    "switch-challenge",
+    "motion-challenge",
+    "grid-challenge",
+    "digit-challenge",
+    "inductive-challenge",
+    "deductive-challenge",
+    "bubble-math",
+    "path-finder",
+];
 
 /**
  * Navigation configuration for the app header and footer.
@@ -23,26 +35,25 @@ export const footerNavItems = {
      * told to ignore, and passed no internal link equity to the pages that
      * actually rank. Derived from the registry so the list never goes stale.
      */
-    games: liveGames()
-        .filter((game) => game.company === "capgemini" && game.category === "cognitive")
-        .slice(0, 8)
-        .map((game) => ({ label: game.name, href: seoHref(game) })),
+    games: FOOTER_GAMES
+        .map((slug) => getGame(slug))
+        .filter((game) => game !== undefined && !game.comingSoon)
+        .map((game) => ({ label: game!.name, href: seoHref(game!) })),
 
-    /** Company/category hubs — the second tier of the internal link graph. */
+    /** Company/category hubs. Indexable pages only: /games/quiz and /games/brain are noindex. */
     hubs: [
-        { label: "Capgemini Games", href: "/games/cognitive" },
-        { label: "Accenture Games", href: "/games/cognitive" },
-        { label: "Assessments & Quizzes", href: "/games/quiz" },
-        { label: "Communication Rounds", href: "/games/communication" },
+        { label: "Capgemini Games", href: "/Capgemini" },
+        { label: "Cognizant Games", href: "/cognizant-games" },
+        { label: "Accenture Games", href: "/accenture-games" },
+        { label: "Cognitive Games", href: "/games/cognitive" },
         { label: "Memory Games", href: "/games/memory" },
-        { label: "Brain Games", href: "/games/brain" },
+        { label: "Communication Rounds", href: "/games/communication" },
     ],
 
+    /** The footer shows the first three under Resources and the rest under Company. */
     resources: [
         { label: "Game Guide", href: "/docs" },
         { label: "Rules & Guides", href: "/rules" },
-        { label: "Capgemini Prep", href: "/games/cognitive" },
-        { label: "Cognizant Prep", href: "/cognizant-games" },
         { label: "Blog", href: "/blog" },
         { label: "About", href: "/about" },
         { label: "How It Works", href: "/how-it-works" },

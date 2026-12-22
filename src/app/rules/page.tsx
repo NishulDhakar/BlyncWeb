@@ -18,7 +18,7 @@ export default function RulesIndexPage() {
       <header className="mb-8 mt-6 max-w-2xl">
         <BookOpen aria-hidden="true" className="mb-4 size-7 text-muted-foreground" />
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Game rules and practice guides</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">Understand the rules before a timed round. These guides are free to read; timed gameplay requires Blync Pro.</p>
+        <p className="mt-4 text-base leading-7 text-muted-foreground">Understand the rules before a timed round. These guides are free to read. Switch Challenge is free to play with an account; the other timed games need Blync Pro.</p>
       </header>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (

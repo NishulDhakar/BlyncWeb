@@ -1,11 +1,13 @@
 "use client"
 
-import GamesCard from '@/components/games/GamesCard'
 import { Gamepad2, type LucideIcon } from 'lucide-react'
 import { motion } from 'framer-motion'
+import type { ReactNode } from 'react'
 import BackToDashboard from '@/components/common/BackToDashboard'
 
 interface CompanyGamesClientProps {
+    /** Server-rendered game grid and FAQ, so guide links are in the HTML. */
+    children: ReactNode
     title: string
     description: string
     badgeIcon: LucideIcon
@@ -18,6 +20,7 @@ interface CompanyGamesClientProps {
 }
 
 const CompanyGamesClient = ({
+    children,
     title,
     description,
     badgeIcon: BadgeIcon,
@@ -90,7 +93,7 @@ const CompanyGamesClient = ({
                     className="relative"
                 >
                     <div className={`absolute inset-0 bg-gradient-to-r from-transparent ${gradientColor} to-transparent blur-3xl -z-10`} />
-                    <GamesCard />
+                    {children}
                 </motion.div>
 
                 {/* Footer Note */}

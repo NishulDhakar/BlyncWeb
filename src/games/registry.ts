@@ -1,3 +1,4 @@
+import { isFreeTrialGame } from "./freeTrial";
 import type { CompanySlug, GameCategory, GameDefinition } from "./types";
 
 /**
@@ -33,9 +34,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     skills: ["Cognitive flexibility", "Working memory", "Rule inference"],
     hasRulesPage: true,
     seo: {
-      headline: "Switch Challenge — Free Capgemini Game-Based Aptitude Practice",
+      headline: "Switch Challenge Practice: Free Capgemini Game",
       description:
-        "Practice the Capgemini Switch Challenge free online. Deduce the operator that maps each input row to its output, with real 3-minute exam timing. No signup, unlimited attempts.",
+        "Play the Capgemini-style Switch Challenge free with an account, no card needed. Learn how to read an operator like 3241, try a worked example, then race the clock.",
       keywords: [
         "capgemini switch challenge",
         "switch challenge practice",
@@ -73,9 +74,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "1-3 min",
     skills: ["Cognitive flexibility", "Visual mapping", "Speed"],
     seo: {
-      headline: "Shape Switch Challenge — Capgemini Switch Round 2 Practice",
+      headline: "Shape Switch Challenge: Capgemini Switch Practice",
       description:
-        "Practice the shape-based Switch Challenge used in recent Capgemini and Cognizant papers. Pick the operator that funnels the input shapes into the output row. Free, no download.",
+        "The shapes-and-funnel version of the Switch Challenge. Learn to read the operator with a free worked example, then play timed rounds with Blync Pro.",
       keywords: [
         "capgemini switch challenge round 2",
         "shape switch challenge",
@@ -103,15 +104,15 @@ const RAW_GAMES: readonly GameDefinition[] = [
     category: "cognitive",
     company: "capgemini",
     kind: "react",
-    tagline: "Build the target value using each supplied digit exactly once.",
+    tagline: "Fill the blanks with digits so the equation hits the target.",
     difficulty: "medium",
     duration: "3-5 min",
     skills: ["Numerical reasoning", "Mental arithmetic", "Planning"],
     hasRulesPage: true,
     seo: {
-      headline: "Digit Challenge — Free Capgemini Number Reasoning Practice",
+      headline: "Digit Challenge Game: Capgemini Practice & Rules",
       description:
-        "Solve Digit Challenge number puzzles from the Capgemini and Cognizant aptitude rounds. Reach the target using each digit once, against the clock. Free online practice, no signup.",
+        "How the Digit Challenge works: fill the blanks so the equation hits the target, using each digit once. Free rules and worked example, timed rounds with Blync Pro.",
       keywords: [
         "capgemini digit challenge",
         "digit challenge practice",
@@ -128,7 +129,7 @@ const RAW_GAMES: readonly GameDefinition[] = [
         {
           question: "Can I use a digit twice?",
           answer:
-            "No. Every digit shown must be used exactly once, which is what makes the puzzle a search problem rather than plain arithmetic.",
+            "No. Each digit can be used only once per question, so you often have to rule out combinations rather than just calculate.",
         },
       ],
     },
@@ -145,9 +146,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     skills: ["Spatial memory", "Attention switching", "Symmetry detection"],
     hasRulesPage: true,
     seo: {
-      headline: "Grid Challenge — Free Capgemini Spatial Memory Practice",
+      headline: "Grid Challenge Game: Capgemini Practice & Rules",
       description:
-        "Practice the Capgemini Grid Challenge free online. Memorise blinking dot positions, judge mirror symmetry between two grids, then recall the dots in order. Dual-task memory training.",
+        "How the Grid Challenge works: remember blinking dots while answering symmetry questions. Free rules, worked example and tips, then timed rounds with Blync Pro.",
       keywords: [
         "capgemini grid challenge",
         "grid challenge test",
@@ -181,9 +182,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     skills: ["Spatial planning", "Sequencing", "Forward search"],
     hasRulesPage: true,
     seo: {
-      headline: "Motion Challenge — Free Capgemini Spatial Planning Practice",
+      headline: "Motion Challenge Game: Capgemini Practice & Rules",
       description:
-        "Practice the Capgemini Motion Challenge free online. Move each block along its permitted axis to clear a route to the exit in as few moves as possible. Free puzzle practice, no download.",
+        "How the Motion Challenge works: slide the blocks to clear a path and get the ball to the hole. Free rules, worked example and tips, then timed play with Blync Pro.",
       keywords: [
         "capgemini motion challenge",
         "motion challenge practice",
@@ -198,9 +199,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
             "Each piece can only travel along a fixed axis. You clear a path to the exit by moving obstructing pieces out of the way, in an order that does not create a new blockage.",
         },
         {
-          question: "Is there a move limit?",
+          question: "How is the Motion Challenge scored on Blync?",
           answer:
-            "Levels have a target move count. You can exceed it, but the score rewards solutions that hit the target, which is how the real assessment separates planners from trial-and-error solvers.",
+            "A session lasts four minutes. Each level you solve adds four points, and skipping a level costs one point. You can reset a level as often as you like, but the clock keeps running.",
         },
       ],
     },
@@ -216,9 +217,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "10-20 min",
     skills: ["Spatial planning", "Multi-step lookahead", "Constraint reasoning"],
     seo: {
-      headline: "Motion Challenge Advanced Rounds — Hard Capgemini Puzzle Practice",
+      headline: "Motion Challenge Advanced: Harder Capgemini Levels",
       description:
-        "Play the advanced Motion Challenge rounds used in later Capgemini assessment stages. More pieces, mixed movement axes, and tighter move budgets than the standard round. Free practice.",
+        "Harder Motion Challenge boards with more blocks and fixed rocks. Learn the approach with a free worked example, then play the timed levels with Blync Pro.",
       keywords: [
         "capgemini motion challenge advanced",
         "motion challenge hard levels",
@@ -247,9 +248,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     skills: ["Deductive reasoning", "Elimination", "Constraint checking"],
     hasRulesPage: true,
     seo: {
-      headline: "Deductive Challenge — Free Capgemini Logical Reasoning Practice",
+      headline: "Deductive Challenge — Capgemini Logical Reasoning Practice",
       description:
-        "Practice Capgemini Deductive Challenge puzzles free online. Work out the missing symbol in a Latin-square grid where no row or column may repeat. Timed logical reasoning practice.",
+        "How the Deductive Challenge works: fill the missing symbol so nothing repeats in its row or column. Free rules and worked example, timed rounds with Blync Pro.",
       keywords: [
         "capgemini deductive challenge",
         "deductive challenge practice",
@@ -356,9 +357,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "3-5 min",
     skills: ["Mental arithmetic", "Ordering", "Working memory"],
     seo: {
-      headline: "Bubble Math — Free Accenture Cognitive Game Practice",
+      headline: "Bubble Math: Accenture Bubble Game Practice",
       description:
-        "Practice the Accenture Bubble Math game free online. Evaluate every bubble, then pop them in ascending or descending order before the timer expires. Free numerical reasoning practice.",
+        "How the Accenture-style bubble game works: solve each bubble, then pop them in ascending or descending order. Free worked example, timed rounds with Blync Pro.",
       keywords: [
         "accenture bubble math",
         "accenture cognitive games practice",
@@ -391,9 +392,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Visual memory", "Interference resistance", "Symmetry detection"],
     seo: {
-      headline: "Grid Puzzle — Free Accenture Visual Memory Game Practice",
+      headline: "Grid Puzzle: Accenture Memory Game Practice",
       description:
-        "Practice the Accenture Grid Puzzle free online. Remember each blinking dot, answer a mirror-symmetry question between every dot, then recall the full sequence in order.",
+        "Remember blinking dots while symmetry questions interrupt you, then recall them in order. Free guide and worked example, timed rounds with Blync Pro.",
       keywords: [
         "accenture grid puzzle",
         "accenture memory game test",
@@ -421,14 +422,14 @@ const RAW_GAMES: readonly GameDefinition[] = [
     category: "cognitive",
     company: "accenture",
     kind: "react",
-    tagline: "Plan the whole route before you run it — one shot, no corrections.",
+    tagline: "Rotate blocks and turn arrows until the rocket has a route to the exit.",
     difficulty: "hard",
     duration: "5-10 min",
     skills: ["Route planning", "Sequencing", "Mental simulation"],
     seo: {
-      headline: "Path Finder — Free Accenture Route Planning Game Practice",
+      headline: "Path Finder Game: Accenture Practice & Rules",
       description:
-        "Practice the Accenture Path Finder game free online. Plan a complete route across the grid, then watch it execute — you cannot correct it mid-run. Free spatial planning practice.",
+        "How the Accenture-style Path Finder game works: rotate blocks and turn arrows until the rocket reaches its exit. Free worked example, timed rounds with Blync Pro.",
       keywords: [
         "accenture path finder game",
         "path finder aptitude test",
@@ -438,14 +439,14 @@ const RAW_GAMES: readonly GameDefinition[] = [
       related: ["key-and-door", "motion-challenge", "grid-puzzle"],
       faq: [
         {
-          question: "Why can I not adjust the path while it runs?",
+          question: "What can I change in the Path Finder game?",
           answer:
-            "That is the assessment's design. Committing to a full plan before execution is what separates candidates who simulate ahead from those who correct as they go.",
+            "You select a 3x3 block, then either rotate the whole block or turn every arrow inside it by a quarter turn. When you think the route is complete, you validate it. A broken route, a loop or the wrong exit costs points, and you can then keep editing.",
         },
         {
           question: "How large do the grids get?",
           answer:
-            "Three by three to start, then six by six and nine by nine as you clear levels.",
+            "You choose the size: three by three, six by six or nine by nine. Bigger grids have more blocks to fix and a longer time limit.",
         },
       ],
     },
@@ -461,9 +462,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Logical planning", "Constraint reasoning", "Backtracking"],
     seo: {
-      headline: "Key & Door — Free Accenture Logic Puzzle Practice Online",
+      headline: "Key & Door Game: Accenture Practice & Rules",
       description:
-        "Practice the Accenture Key and Door logic puzzle free online. Collect every key and reach the exit through directional, lockable doors. Free constraint reasoning practice, no signup.",
+        "How the Accenture-style Key & Door game works: collect the key and reach the exit through one-way doors. Free worked example, full levels with Blync Pro.",
       keywords: [
         "accenture key and door game",
         "key and door puzzle test",
@@ -613,9 +614,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Pronunciation", "Fluency", "Spoken clarity"],
     seo: {
-      headline: "Read Aloud — Free Cognizant Communication Round Practice",
+      headline: "Read Aloud — Cognizant Communication Round Practice",
       description:
-        "Practice the Cognizant read-aloud communication round free online. Read workplace sentences into your microphone and review clarity and fluency feedback. No signup required.",
+        "Practise the read-aloud part of a Cognizant-style communication round: read workplace sentences into your microphone and review clarity and pacing. Needs Blync Pro.",
       keywords: [
         "cognizant communication round practice",
         "read aloud test practice online",
@@ -644,9 +645,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Listening", "Verbal working memory", "Pronunciation"],
     seo: {
-      headline: "Listen & Repeat — Free Cognizant Communication Test Practice",
+      headline: "Listen & Repeat — Cognizant Communication Test Practice",
       description:
-        "Practice the Cognizant listen-and-repeat round free online. Hear each business sentence once, repeat it back, and review your accuracy score. Free spoken English assessment practice.",
+        "Hear a business sentence once, repeat it and check your accuracy. Cognizant-style communication round practice in your browser with Blync Pro.",
       keywords: [
         "cognizant listen and repeat practice",
         "listen and repeat test online free",
@@ -675,9 +676,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Grammar", "Sentence correction", "Written English"],
     seo: {
-      headline: "Grammar Round — Free Cognizant English Assessment Practice",
+      headline: "Grammar Round — Cognizant English Assessment Practice",
       description:
-        "Practice the Cognizant grammar round free online. Choose the correct sentence form in timed correction drills covering tense, agreement, prepositions, and articles. Free, no signup.",
+        "Timed sentence-correction drills on tense, agreement, prepositions and articles. Cognizant-style grammar round practice with Blync Pro.",
       keywords: [
         "cognizant grammar test practice",
         "english grammar round placement test",
@@ -706,9 +707,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Listening comprehension", "Inference", "Retention"],
     seo: {
-      headline: "Comprehension Round — Free Cognizant Listening Test Practice",
+      headline: "Comprehension Round — Cognizant Listening Test Practice",
       description:
-        "Practice the Cognizant listening comprehension round free online. Play short spoken workplace passages and answer inference and detail questions. Free assessment practice, no signup.",
+        "Listen to short workplace passages and answer detail and inference questions. Cognizant-style listening practice with Blync Pro.",
       keywords: [
         "cognizant listening comprehension practice",
         "listening comprehension test online free",
@@ -737,9 +738,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "5-10 min",
     skills: ["Spoken fluency", "Structure", "Professional communication"],
     seo: {
-      headline: "Open Response — Free Cognizant Spoken English Round Practice",
+      headline: "Open Response — Cognizant Spoken English Round Practice",
       description:
-        "Practice the Cognizant open-response round free online. Record spoken answers to workplace prompts and review feedback on clarity, structure, and pacing. Free, no signup needed.",
+        "Record spoken answers to workplace questions and review their clarity and structure. Cognizant-style speaking practice with Blync Pro.",
       keywords: [
         "cognizant open response round practice",
         "spoken english assessment practice free",
@@ -766,15 +767,15 @@ const RAW_GAMES: readonly GameDefinition[] = [
     category: "cognitive",
     company: "capgemini",
     kind: "react",
-    tagline: "Spot the rule behind a figure sequence and pick what comes next.",
+    tagline: "Find the rule most figures share and spot the one that breaks it.",
     difficulty: "medium",
     duration: "3-5 min",
     skills: ["Abstract reasoning", "Pattern recognition", "Rule induction"],
     hasRulesPage: true,
     seo: {
-      headline: "Inductive Challenge — Free Abstract Reasoning Practice Online",
+      headline: "Inductive Challenge — Abstract Reasoning Practice Online",
       description:
-        "Practice Inductive Challenge abstract reasoning puzzles used in Capgemini and Cognizant tests. Find the rule behind each figure sequence and complete it. Free online, no download.",
+        "How the Inductive Challenge works: find the rule most figures share, then spot the one that breaks it. Free rules and worked example, timed rounds with Blync Pro.",
       keywords: [
         "inductive challenge practice",
         "abstract reasoning test free",
@@ -786,7 +787,12 @@ const RAW_GAMES: readonly GameDefinition[] = [
         {
           question: "What is inductive reasoning in an aptitude test?",
           answer:
-            "Inferring a general rule from specific examples. You are shown a sequence of figures, work out what transformation links them, and apply it once more.",
+            "Working out a general rule from specific examples. In this game you look at a set of figures, find what most of them have in common, and pick the one that does not fit.",
+        },
+        {
+          question: "What kinds of rules appear in the Inductive Challenge?",
+          answer:
+            "Our practice rounds use the number of lines, which line is broken, how many cells are filled, which shapes are filled, and how many shapes there are. The rule is shown after each answer so you learn as you go.",
         },
       ],
     },
@@ -803,9 +809,9 @@ const RAW_GAMES: readonly GameDefinition[] = [
     duration: "3-5 min",
     skills: ["Episodic memory", "Recall speed", "Retention"],
     seo: {
-      headline: "Recall Challenge — Free Online Memory Training Game",
+      headline: "Recall Challenge — Online Memory Training Game",
       description:
-        "Train recall with the free Recall Challenge memory game. Hold items through a delay, then reproduce them in order to measure retention and recall speed. Free brain training online.",
+        "Hold items in memory through a delay, then bring them back in order. A short online recall game for working memory practice, with Blync Pro.",
       keywords: [
         "recall challenge memory game",
         "free memory training online",
@@ -973,38 +979,16 @@ const RAW_GAMES: readonly GameDefinition[] = [
   // },
 ];
 
-const COMPANY_LABEL: Record<CompanySlug, string> = {
-  capgemini: "Capgemini",
-  cognizant: "Cognizant",
-  accenture: "Accenture",
-  general: "placement",
-};
-
 /**
- * Only Switch Challenge is playable without Pro (see freeTrial.ts), so only its
- * page may promise free play. Every other page says what is actually free: the
- * guide and worked example. The copy is built per game so each page gets its
- * own description instead of one shared template.
+ * `pro` is derived so the paywall and the page copy cannot disagree: only the
+ * free trial games (see freeTrial.ts) are playable without Blync Pro. Titles
+ * and descriptions are written per game above. Do not promise free play or
+ * "no signup" there unless the game really is a free trial game.
  */
-const FREE_TRIAL_SLUGS = new Set(["switch-challenge"]);
-
-export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => {
-  const free = FREE_TRIAL_SLUGS.has(game.slug);
-  const company = COMPANY_LABEL[game.company];
-  return {
-    ...game,
-    pro: !free,
-    seo: {
-      ...game.seo,
-      headline: free
-        ? game.seo.headline
-        : game.seo.headline.replace(/Free\s+/gi, "").replace(/\s+Free/gi, ""),
-      description: free
-        ? `Play the ${company} ${game.name} free online with a free account, no card needed. ${game.tagline}`
-        : `${company} ${game.name} practice: free guide and worked example, then timed rounds with Blync Pro. ${game.tagline}`,
-    },
-  };
-});
+export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => ({
+  ...game,
+  pro: !isFreeTrialGame(game.slug),
+}));
 
 
 // ── Derived lookups ─────────────────────────────────────────────────────────

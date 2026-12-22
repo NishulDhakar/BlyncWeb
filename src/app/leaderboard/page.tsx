@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Leaderboard — Top Capgemini Aptitude Scores | Blync",
+  title: "Leaderboard — Top Capgemini Aptitude Scores",
   description:
     "See who's leading the Blync cognitive games leaderboard. Top scores across the Switch, Grid, Digit, Deductive, Motion and Inductive challenges on Blync.",
   alternates: {

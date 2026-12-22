@@ -70,8 +70,9 @@ export const metadata: Metadata = {
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: siteConfig.name,
-  alternateName: "Capgemini & Cognizant Placement Games",
+  // Google shows this as the site name in results, so it is the short brand.
+  name: siteConfig.shortName,
+  alternateName: [siteConfig.name, "Gamified Aptitude", "gamifiedaptitude.com"],
   url: siteConfig.url,
   description:
     "Premier platform for practicing game-based cognitive aptitude tests used in Capgemini, Cognizant & other campus placements.",
@@ -83,7 +84,7 @@ const organizationSchema = {
   name: siteConfig.shortName,
   url: siteConfig.url,
   logo: `${siteConfig.url}${siteConfig.ogImage}`,
-  sameAs: [siteConfig.links.twitter, siteConfig.links.github],
+  sameAs: [siteConfig.links.instagram, siteConfig.links.twitter, siteConfig.links.github],
 };
 
 const webAppSchema = {

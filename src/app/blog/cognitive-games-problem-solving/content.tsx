@@ -172,7 +172,7 @@ export default function CognitiveGamesProblemSolvingContent() {
               <section className="mt-12 p-8 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-2xl border border-primary/20">
                 <h3 className="text-2xl font-bold text-foreground mb-4">Train Your Brain Today</h3>
                 <p className="text-muted-foreground mb-6">
-                  Practice all 6 Capgemini cognitive games completely free. Build real problem-solving instincts before your placement round.
+                  Read free guides to all 6 Capgemini games and play Switch Challenge free. Build real problem-solving instincts before your placement round.
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <Link

@@ -3,8 +3,8 @@ import { DigitChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Digit Challenge Practice Guide 2026 — Capgemini Test Prep | Blync",
-  description: "Master Digit Challenge for Capgemini cognitive test. Practice guide, expert tips, rules & winning strategies with Blync Pro.",
+  title: "Digit Challenge Rules: How to Play, With Examples",
+  description: "Digit Challenge rules in plain words: how to fill the blanks, why each digit is used once, a worked example and the mistakes to avoid.",
   keywords: [
     "digit challenge",
     "digit challenge practice",
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
     canonical: "https://www.gamifiedaptitude.com/rules/digit-challenge",
   },
   openGraph: {
-    title: "Digit Challenge Practice Guide 2026 — Capgemini Test Prep",
-    description: "Digit Challenge practice guide for Capgemini placement. Expert tips, number sequence strategies & mock tests with Blync Pro.",
+    title: "Digit Challenge Rules: How to Play, With Examples",
+    description: "Digit Challenge rules in plain words: how to fill the blanks, why each digit is used once, a worked example and the mistakes to avoid.",
     url: "https://www.gamifiedaptitude.com/rules/digit-challenge",
     type: "article",
   },

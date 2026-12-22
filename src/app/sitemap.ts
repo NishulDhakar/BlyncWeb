@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/Capgemini`, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/Capgemini/capgemini-game-based-aptitude-test-questions`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/cognizant-games`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/accenture-games`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/iq-tests`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/how-it-works`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/rules`, changeFrequency: "monthly", priority: 0.8 },
@@ -22,8 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/feedback`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/pricing`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/privacy-policy`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${baseUrl}/terms-of-service`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   // ── /games/* — SEO money pages (fully indexed) ────────────────────────────
@@ -77,6 +76,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // NOTE: /privacy-policy, /terms-of-service, /games/quiz and /games/brain are
+  // noindex, so they are left out as well.
   // NOTE: /play/* is intentionally excluded — those pages are noindex
   // NOTE: /capgemini-games and /memorygames are excluded — they 301 to /games/*
 

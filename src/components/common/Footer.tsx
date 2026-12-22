@@ -16,7 +16,7 @@ export default function Footer() {
   ];
 
   const columns: { title: string; links: { label: string; href: string }[] }[] = [
-    { title: "Games", links: footerNavItems.games.slice(0, 5) },
+    { title: "Games", links: footerNavItems.games },
     { title: "Practice Sets", links: footerNavItems.hubs },
     { title: "Company", links: footerNavItems.resources.slice(3) },
     { title: "Resources", links: footerNavItems.resources.slice(0, 3) },

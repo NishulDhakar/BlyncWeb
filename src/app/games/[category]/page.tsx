@@ -12,7 +12,7 @@ const CATEGORY_CONFIG = {
   cognitive: {
     title: "Capgemini Cognitive Games Practice and Guides",
     description:
-      "Practice all 6 Capgemini cognitive ability games. Switch, Digit, Motion, Grid, Inductive & Deductive challenges with full mock tests & solutions on Blync Pro.",
+      "Free guides to Capgemini-style cognitive ability games: Switch, Digit, Motion, Grid, Inductive and Deductive. Learn the rules, then play timed rounds with Blync Pro.",
     keywords: [
       "capgemini cognitive games",
       "aptitude games",
@@ -52,7 +52,7 @@ const CATEGORY_CONFIG = {
       },
       {
         name: "Are these cognitive games free to practice?",
-        text: "Free accounts can read complete game guides, rules, and strategies. The interactive challenges, mock tests, and performance analytics require Blync Pro (from ₹49/month).",
+        text: "Guides, rules and worked examples are free for everyone. Switch Challenge is free to play with an account. The other timed games need Blync Pro (from ₹49/month).",
       },
     ],
     crossLink: null,
@@ -60,7 +60,7 @@ const CATEGORY_CONFIG = {
   memory: {
     title: "Memory Games Online and Recall Practice",
     description:
-      "Play online memory games to improve recall speed, working memory, and short-term retention. Memory Challenge & Recall Challenge with Blync Pro.",
+      "Memory games for placement tests: remember blinking dots in Grid Puzzle and delayed items in Recall Challenge. Free guides, timed play with Blync Pro.",
     keywords: [
       "memory games online",
       "brain training memory game",
@@ -87,8 +87,8 @@ const CATEGORY_CONFIG = {
         text: "These exercises let you practise remembering and recalling information within the game. Your in-game progress does not establish an improvement in general memory or everyday cognitive ability.",
       },
       {
-        name: "What is the difference between Memory Challenge and Recall Challenge?",
-        text: "Memory Challenge tests your ability to retain and reproduce sequences shown briefly. Recall Challenge focuses on episodic recall — remembering what appeared earlier in the session after a delay.",
+        name: "What is the difference between Grid Puzzle and Recall Challenge?",
+        text: "In Grid Puzzle you remember the order of blinking dots while symmetry questions interrupt you. In Recall Challenge you hold items in memory through a delay and then reproduce them.",
       },
       {
         name: "Are these memory games free to play?",
@@ -187,7 +187,7 @@ const CATEGORY_CONFIG = {
     crossLink: { label: "Also practise the game rounds", href: "/games/cognitive", description: "Switch, Grid, Motion and more — the cognitive half of the same assessments." },
   },
   communication: {
-    title: "Cognizant Communication Round Practice — Speaking & Grammar Tests | Blync Pro",
+    title: "Cognizant Communication Round Practice: 5 Rounds",
     description:
       "Practice all five Cognizant communication rounds online: read aloud, listen and repeat, grammar, listening comprehension and open response with Blync Pro.",
     keywords: [
@@ -224,7 +224,7 @@ const CATEGORY_CONFIG = {
         text: "Around 45 to 60 seconds, with a clear opening statement, two supporting points and a close. Rambling costs more marks than a short, structured answer.",
       },
     ],
-    crossLink: { label: "Also practise the technical rounds", href: "/games/quiz", description: "The Accenture technical quiz and two timed debugging assessments." },
+    crossLink: { label: "Also practise the game rounds", href: "/cognizant-games", description: "Switch, Grid, Motion and the other games in our Cognizant practice set." },
   },
 } as const;
 

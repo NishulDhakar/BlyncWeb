@@ -13,7 +13,7 @@ import StreakSync from "@/components/common/StreakSync";
 export const metadata: Metadata = {
    title: "Free Game-Based Aptitude Practice for Capgemini & Cognizant | Blync",
    description:
-      "Practice Capgemini game-based aptitude tests online. Play Switch, Grid, Digit, Motion, Inductive & Deductive challenges — the exact cognitive games used in Capgemini & Cognizant placement rounds. No signup needed.",
+      "Practice Capgemini game-based aptitude tests online. Play Switch, Grid, Digit, Motion, Inductive & Deductive challenges modelled on Capgemini & Cognizant placement rounds. Switch Challenge is free with an account.",
    keywords: [
       "capgemini gaming",
       "capgemini games",
