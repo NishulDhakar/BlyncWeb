@@ -1,133 +1,56 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, Lock, CheckCircle2, ArrowRight, ShieldCheck, Zap, ArrowLeft } from "lucide-react";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { CoolMode } from "@/components/ui/cool-mode";
-import { cn } from "@/lib/utils";
+import { ArrowLeft, Check, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import GameArt from "@/games/art/GameArt";
 import { FREE_TRIAL_GAME_SLUGS } from "@/games/freeTrial";
+import { getGame, liveGames } from "@/games/registry";
+import { cn } from "@/lib/utils";
 
-const FREE_GAME_SLUG = FREE_TRIAL_GAME_SLUGS[0];
+const FREE_GAME = getGame(FREE_TRIAL_GAME_SLUGS[0] ?? "");
 
 interface GamePaywallProps {
+  /** The game the player tried to open. Fills in its name and picture. */
+  gameSlug?: string;
+  /** For Pro features that are not in the game registry. */
   gameName?: string;
   className?: string;
 }
 
-export default function GamePaywall({ gameName, className }: GamePaywallProps) {
+export default function GamePaywall({ gameSlug, gameName, className }: GamePaywallProps) {
+  const game = gameSlug ? getGame(gameSlug) : undefined;
+  const name = gameName ?? game?.name;
+  const included = [
+    `All ${liveGames().length} games, as many rounds as you like`,
+    "Timed rounds modelled on Capgemini, Cognizant and Accenture",
+    "Personal bests, score history and a leaderboard place",
+  ];
+
   return (
-    <div className={cn("mx-auto max-w-2xl py-6 sm:py-12 px-4", className)}>
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-card/95 p-6 sm:p-10 shadow-2xl backdrop-blur-md">
-        {/* Ambient background glow */}
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-
-        {/* Top badge */}
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-500 dark:text-amber-400">
-            <Crown className="h-4 w-4" />
-            <span>Pro Assessment Suite</span>
-          </div>
-
-          <div className="mt-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-500 shadow-inner">
-            <Lock className="h-7 w-7" />
-          </div>
-
-          <h2 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {gameName ? `Unlock ${gameName}` : "Unlock All Assessment Games"}
-          </h2>
-
-          <p className="mt-2 max-w-md text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Interactive cognitive challenge rounds and mock tests require an active{" "}
-            <span className="font-semibold text-foreground">Blync Pro</span> subscription. Upgrade today to unlock the full preparation battery.
-          </p>
+    <div className={cn("mx-auto max-w-4xl py-6 sm:py-12", className)}>
+      <section aria-labelledby="paywall-heading" className="grid overflow-hidden rounded-3xl border border-border bg-card md:grid-cols-2">
+        <div className="flex flex-col justify-center border-b border-border bg-muted/50 p-6 sm:p-8 md:border-b-0 md:border-r">
+          <div className="overflow-hidden rounded-2xl border border-border"><GameArt slug={game?.slug ?? "grid-challenge"} /></div>
+          {game && <p className="mt-5 text-sm leading-6 text-muted-foreground">{game.tagline}</p>}
+          {game && <p className="mt-1 text-sm capitalize text-muted-foreground">{game.duration}, {game.difficulty}</p>}
         </div>
-
-        {/* Value proposition grid */}
-        <div className="relative z-10 mt-8 space-y-3 rounded-2xl border border-border/60 bg-muted/30 p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
-            <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-foreground">Every Assessment Game</span>
-              <p className="text-muted-foreground">Full access to Switch, Grid, Digit, Motion, Deductive & Inductive challenges.</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
-            <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-foreground">Authentic Exam Pacing & Timers</span>
-              <p className="text-muted-foreground">Timed practice modelled on the rules and pacing of Capgemini, Cognizant, Accenture and TCS rounds.</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
-            <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-foreground">Performance Trajectory & Accuracy Analytics</span>
-              <p className="text-muted-foreground">Track reaction speed, score progression, and placement readiness benchmark.</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
-            <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-foreground">Global Candidate Leaderboard Ranking</span>
-              <p className="text-muted-foreground">See where your score stands on the leaderboard after every run.</p>
-            </div>
+        <div className="p-6 sm:p-8">
+          <h1 id="paywall-heading" className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{name ? `${name} is part of Pro` : "This game is part of Pro"}</h1>
+          <ul className="mt-5 space-y-3">
+            {included.map((line) => (
+              <li key={line} className="flex gap-3 text-sm leading-6"><Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" strokeWidth={3} />{line}</li>
+            ))}
+          </ul>
+          <p className="mt-6 flex items-baseline gap-1.5"><span className="font-heading text-4xl font-bold">₹49</span><span className="text-sm text-muted-foreground">a month, or ₹199 for 6 months</span></p>
+          <Button asChild size="lg" className="mt-5 h-12 w-full rounded-xl text-base font-semibold"><Link href="/pricing">Get Blync Pro</Link></Button>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Secure payment through Razorpay</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 border-t border-border pt-4 text-sm font-semibold">
+            {FREE_GAME && <Link href={`/play/${FREE_GAME.slug}`} className="inline-flex min-h-11 items-center gap-2 text-primary hover:underline underline-offset-4"><Play aria-hidden="true" className="size-3.5 fill-current" />Play {FREE_GAME.name} free</Link>}
+            <Link href="/dashboard/games" className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden="true" className="size-4" />All games</Link>
           </div>
         </div>
-
-        {/* Pricing & CTA */}
-        <div className="relative z-10 mt-8 flex flex-col items-center text-center">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-xs font-semibold text-muted-foreground">Starting from</span>
-            <span className="text-3xl font-extrabold text-foreground">₹49</span>
-            <span className="text-xs text-muted-foreground">/ month</span>
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            or ₹199 for 6 months • Instant access to all games
-          </p>
-
-          <div className="mt-5 w-full flex flex-col sm:flex-row gap-3">
-            <CoolMode>
-              <ShimmerButton
-                href="/pricing"
-                borderRadius="0.75rem"
-                background="hsl(var(--primary))"
-                className="w-full flex-1 h-11 text-sm font-semibold shadow-lg dark:text-white text-foreground "
-              >
-                <Zap className="mr-2 h-4 w-4" />
-                <span>Upgrade to Pro — Instant Unlock</span>
-              </ShimmerButton>
-            </CoolMode>
-
-            <Link
-              href="/dashboard"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-secondary px-4 text-xs sm:text-sm font-medium text-foreground hover:bg-secondary/80 transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to Dashboard</span>
-            </Link>
-          </div>
-
-          {FREE_GAME_SLUG && (
-            <p className="mt-4 text-xs sm:text-sm text-muted-foreground">
-              Not ready to pay?{" "}
-              <Link href={`/play/${FREE_GAME_SLUG}`} className="font-medium text-foreground underline underline-offset-4">
-                Play the free Switch Challenge first
-              </Link>
-            </p>
-          )}
-
-          <div className="mt-6 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-              Secure 256-bit payment via Razorpay
-            </span>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -13,6 +13,7 @@ export default function MotionGame() {
   const [level, setLevel] = useState(1);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [sessionTime, setSessionTime] = useState(SESSION_TIME);
   const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
   const [isScoreSaved, setIsScoreSaved] = useState(false);
@@ -38,12 +39,14 @@ export default function MotionGame() {
   const handleLevelComplete = () => {
     if (gameStatus !== "playing") return;
     setCorrect((c) => c + 1);
+    setStreak((n) => n + 1);
     setLevel((l) => l + 1);
   };
 
   const handleSkipLevel = () => {
     if (gameStatus !== "playing") return;
     setWrong((w) => w + 1);
+    setStreak(0);
     setLevel((l) => l + 1);
   };
 
@@ -52,6 +55,7 @@ export default function MotionGame() {
     setLevel(1);
     setCorrect(0);
     setWrong(0);
+    setStreak(0);
     setSessionTime(SESSION_TIME);
     setGameStatus("playing");
     setIsScoreSaved(false);
@@ -59,7 +63,7 @@ export default function MotionGame() {
 
   return (
     <>
-      <GamePage score={Math.max(0, correct * 4 - wrong)} title="Motion Challenge" level={level} timer={formatTime(sessionTime)}>
+      <GamePage score={Math.max(0, correct * 4 - wrong)} title="Motion Challenge" level={level} timer={formatTime(sessionTime)} streak={streak}>
         <MotionChallengeUI
           key={gameKey}
           levelIndex={level - 1}

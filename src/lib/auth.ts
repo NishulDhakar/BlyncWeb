@@ -76,6 +76,9 @@ export const auth = betterAuth({
   rateLimit: {
     window: 60,
     max: 10,
+    // Every page view reads the session, so counting it here logged people out
+    // of the UI after ten pages, or sooner on shared college Wi-Fi.
+    customRules: { "/get-session": false },
   },
   databaseHooks: {
     user: {

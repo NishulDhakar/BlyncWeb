@@ -97,7 +97,15 @@
 .game-environment .game-button-primary:hover { filter: brightness(.96); }
 .game-environment .game-button-secondary { background: var(--card); border: 1px solid var(--border); color: var(--foreground); }
 .game-environment .game-button-secondary:hover { background: var(--muted); }
+.game-environment .game-button-primary { box-shadow: 0 4px 0 color-mix(in oklch, var(--primary), black 32%); transition: transform 80ms, box-shadow 80ms, filter 150ms; }
+.game-environment .game-button-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in oklch, var(--primary), black 32%); }
+/* Streaks of three or more warm the streak tile and trigger the combo pill. */
+.game-metric { transition: background-color 200ms, border-color 200ms; }
+.game-environment .game-metric-hot { background: color-mix(in srgb, #ff8a1f 14%, var(--card)); border-color: color-mix(in srgb, #ff8a1f 55%, var(--border)); }
+.game-environment .game-metric-hot .game-metric-icon { color: #f07300; fill: currentColor; }
+.game-environment .game-combo { background: #ff8a1f; color: #2b1400; box-shadow: 0 8px 24px #ff8a1f55; }
 @media (max-width: 480px) {
+  .game-hud .game-metric-note { display: block; margin-left: 0; font-size: 10px; line-height: 12px; }
   .game-environment:fullscreen { padding: 12px; }
   /* Four stats fit on one compact row, which keeps the answer controls on screen. */
   .game-hud[data-metrics="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

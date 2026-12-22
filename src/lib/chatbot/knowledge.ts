@@ -21,7 +21,7 @@ export const KNOWLEDGE_BASE: KnowledgeItem[] = [
     content: `Blync is India's premier cognitive aptitude and game-based assessment preparation platform.
 Built specifically to help engineering and college students crack gamified aptitude tests conducted by top IT & product companies like Capgemini, Cognizant, Accenture, and TCS.
 Features:
-- 26+ interactive games across Cognitive, Memory, Brain, Quiz, and Communication categories.
+- Interactive games across Cognitive, Memory, Brain, Quiz, and Communication categories.
 - Real exam-mode timers and official test simulations (e.g. Capgemini Switch Challenge, Digit Challenge).
 - Step-by-step solution breakdowns and algorithmic logic explanations.
 - Cognitive performance trajectory tracking, speed analytics, and percentile scoring.
@@ -37,10 +37,10 @@ Features:
     title: "Blync Pricing & Blync Pro",
     content: `Pricing Policy (Strict & Factual):
 - Blync Pro costs exactly ₹49 / month (all-inclusive).
-- Are there free games to play? NO. All 26+ interactive games, mock tests, and practice simulators require Blync Pro.
+- Are there free games to play? Yes, one: Switch Challenge is free to play with an account. All other games, mock tests, and practice simulators require Blync Pro.
 - What is free on Blync? Reading comprehensive game rulebooks, strategic walkthroughs, placement guides at /rules/*, and public leaderboards.
 - What does Blync Pro (₹49/month) unlock?
-  1. Instant access to all 26+ cognitive & brain games.
+  1. Instant access to all cognitive & brain games.
   2. Unlimited practice sessions with real exam-style countdown timers.
   3. Official step-by-step solution explanations and logic breakdowns.
   4. Accuracy and response-time trajectory analytics.
@@ -241,7 +241,7 @@ Features:
     id: "all-games-catalog",
     category: "game",
     keywords: ["all games", "list games", "games catalog", "how many games", "26"],
-    title: "Blync Complete 26+ Games Catalog",
+    title: "Blync Complete Games Catalog",
     content: `All Games Available on Blync (Unlocked via Blync Pro):
 1. Cognitive Placement Games:
    - Switch Challenge (Capgemini)

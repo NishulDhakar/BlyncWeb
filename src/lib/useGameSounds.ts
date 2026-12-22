@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useCallback, useEffect } from 'react';
+import { useRef, useCallback, useEffect, useSyncExternalStore } from 'react';
 
 export type GameSound =
   | 'correct'     // right answer / level solved
@@ -103,8 +103,44 @@ function buzz(sound: GameSound) {
   if (pattern !== undefined) navigator.vibrate(pattern);
 }
 
+const MUTE_KEY = 'blync-sound-effects';
+const MUTE_EVENT = 'blync-sound-effects-change';
+
+export function areSoundsMuted(): boolean {
+  try {
+    return window.localStorage.getItem(MUTE_KEY) === 'off';
+  } catch {
+    return false;
+  }
+}
+
+/** Sound effects on/off, remembered on this device and shared by every game. */
+export function useSoundEffectsMuted(): [boolean, (muted: boolean) => void] {
+  const muted = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener(MUTE_EVENT, onChange);
+      return () => window.removeEventListener(MUTE_EVENT, onChange);
+    },
+    areSoundsMuted,
+    () => false,
+  );
+  const setMuted = useCallback((next: boolean) => {
+    try {
+      window.localStorage.setItem(MUTE_KEY, next ? 'off' : 'on');
+    } catch {
+      // Private mode: the choice just does not persist.
+    }
+    window.dispatchEvent(new Event(MUTE_EVENT));
+  }, []);
+  return [muted, setMuted];
+}
+
+/** Each correct answer in a row sounds a little higher, up to this many steps. */
+const MAX_COMBO_STEPS = 7;
+
 export function useGameSounds() {
   const ctxRef = useRef<AudioContext | null>(null);
+  const comboRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -117,16 +153,22 @@ export function useGameSounds() {
 
   const play = useCallback((sound: GameSound) => {
     buzz(sound);
+    const combo = comboRef.current;
+    if (sound === 'correct') comboRef.current = Math.min(MAX_COMBO_STEPS, combo + 1);
+    else if (sound === 'wrong' || sound === 'gameOver') comboRef.current = 0;
+    if (areSoundsMuted()) return;
     const ctx = getCtx(ctxRef);
     if (!ctx) return;
     const t = ctx.currentTime;
 
     switch (sound) {
       // ── Correct / level solved ──────────────────────────────────────────────
-      case 'correct':
-        tone(ctx, 523, 0.12, 'sine', 0.26, t);        // C5
-        tone(ctx, 659, 0.18, 'sine', 0.26, t + 0.10); // E5
+      case 'correct': {
+        const lift = 2 ** (combo / 12);
+        tone(ctx, 523 * lift, 0.12, 'sine', 0.26, t);        // C5
+        tone(ctx, 659 * lift, 0.18, 'sine', 0.26, t + 0.10); // E5
         break;
+      }
 
       // ── Wrong answer ────────────────────────────────────────────────────────
       case 'wrong':

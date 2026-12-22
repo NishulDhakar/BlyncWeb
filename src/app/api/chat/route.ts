@@ -93,7 +93,7 @@ function generateContextualSuggestions(query: string, replyText: string): string
   }
   if (q.includes("price") || q.includes("pro") || q.includes("cost") || q.includes("free")) {
     return [
-      "Which 26+ games are unlocked with Pro?",
+      "Which games are unlocked with Pro?",
       "How do I subscribe for ₹49?",
       "Can I view game rules for free?",
     ];
@@ -199,7 +199,7 @@ STRICT SCOPE:
 
 GROUND TRUTH PLATFORM FACTS:
 - Blync Pro is EXACTLY ₹49/month.
-- Are there free games? NO. All 26+ games and mock tests require Blync Pro.
+- Are there free games? Yes, one: Switch Challenge is free to play with an account. All other games and mock tests require Blync Pro.
 - Rules & strategy guides are 100% free to read at /rules/*.
 - Capgemini tests 4 games out of 6 (Switch Challenge, Digit Challenge, Grid Challenge, Motion Challenge, Inductive Reasoning, Deductive Reasoning).
 - Never invent nonexistent URLs, fake discounts, or fabricated company rounds.
@@ -372,7 +372,7 @@ function streamFallbackResponse(userMessage: string, searchedWeb: boolean) {
   } else if (q.includes("accenture")) {
     text = `💼 **Accenture Assessment Pattern:**\n\n• **Cognitive Round:** Critical reasoning, abstract logic, and numerical puzzles.\n• **Technical Round:** Pseudocode, cloud basics, and networking.\n• **Coding Round:** 2 questions (C++, Java, or Python).\n• **Preparation:** Sharpen speed and accuracy at [/games/cognitive](/games/cognitive).`;
   } else if (q.includes("price") || q.includes("pro") || q.includes("cost") || q.includes("buy")) {
-    text = `👑 **Blync Pro Details:**\n\n• **Price:** Exactly **₹49 / month**.\n• **Includes:** Unlimited practice for all **26+ placement games**, official timers & solutions.\n• **Upgrade:** Subscribe instantly at [/pricing](/pricing).`;
+    text = `👑 **Blync Pro Details:**\n\n• **Price:** Exactly **₹49 / month**.\n• **Includes:** Unlimited practice for all **placement games**, official timers & solutions.\n• **Upgrade:** Subscribe instantly at [/pricing](/pricing).`;
   } else {
     text = `⚡ **Blync AI Placement Mentor:**\n\n• **Focus:** Campus placement tests & cognitive games (Capgemini, Accenture, TCS, Cognizant).\n• **Quick Help:** Ask about *"Capgemini game rounds"*, *"Switch Challenge tips"*, or *"Blync Pro (₹49)"*.\n• **Practice:** Explore interactive games at [/games/cognitive](/games/cognitive).`;
   }

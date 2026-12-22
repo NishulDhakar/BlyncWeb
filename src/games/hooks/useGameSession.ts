@@ -29,7 +29,9 @@ export function useGameSession({
   scoreRef.current = score;
 
   useEffect(() => {
-    if (!finished || savedRef.current) return;
+    // A new run has started, so its score has to be saved too.
+    if (!finished) { savedRef.current = false; return; }
+    if (savedRef.current) return;
     savedRef.current = true;
 
     void saveScore(gameSlug, Math.max(0, Math.round(scoreRef.current)))

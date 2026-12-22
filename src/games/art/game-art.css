@@ -1,0 +1,33 @@
+/* Game artwork palette. Each game only picks a hue; lightness and chroma stay
+   fixed so the set reads as one family in both themes. */
+.game-art {
+  --art-bg: oklch(0.94 0.04 var(--art-hue));
+  --art-bg-2: oklch(0.885 0.07 var(--art-hue));
+  --art-paper: oklch(0.995 0.004 var(--art-hue));
+  --art-line: oklch(0.84 0.06 var(--art-hue));
+  --art-soft: oklch(0.8 0.105 var(--art-hue));
+  --art-main: oklch(0.6 0.17 var(--art-hue));
+  --art-ink: oklch(0.36 0.1 var(--art-hue));
+  --art-on-main: oklch(0.99 0.01 var(--art-hue));
+  background: linear-gradient(160deg, var(--art-bg), var(--art-bg-2));
+}
+.dark .game-art {
+  --art-bg: oklch(0.3 0.055 var(--art-hue));
+  --art-bg-2: oklch(0.24 0.045 var(--art-hue));
+  --art-paper: oklch(0.36 0.06 var(--art-hue));
+  --art-line: oklch(0.47 0.075 var(--art-hue));
+  --art-soft: oklch(0.56 0.1 var(--art-hue));
+  --art-main: oklch(0.74 0.145 var(--art-hue));
+  --art-ink: oklch(0.95 0.03 var(--art-hue));
+  --art-on-main: oklch(0.22 0.05 var(--art-hue));
+}
+.game-art text {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+/* The one moving part of each picture. It moves when its card is hovered or
+   focused, and stays still for people who ask for reduced motion. */
+.game-art .art-move { transition: transform 350ms cubic-bezier(.2, .8, .2, 1); transform-box: fill-box; transform-origin: center; }
+:is(a, article, .group):is(:hover, :focus-within, :focus-visible) .game-art .art-move { transform: translate(var(--art-dx, 0), var(--art-dy, 0)) scale(var(--art-scale, 1)); }

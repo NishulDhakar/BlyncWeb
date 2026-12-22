@@ -335,12 +335,19 @@ export default function MotionChallengeBoard({
           const canSelect = !disabled && entity.type !== "rock";
 
           return (
-            <button
+            // A div, because the selected piece holds its own arrow buttons.
+            <div
               key={entity.id}
-              type="button"
-              disabled={!canSelect}
+              role="button"
+              tabIndex={canSelect ? 0 : -1}
+              aria-disabled={!canSelect}
               draggable={canSelect}
-              onClick={() => onSelect(entity.id)}
+              onClick={() => { if (canSelect) onSelect(entity.id); }}
+              onKeyDown={(event) => {
+                if (!canSelect || event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                event.preventDefault();
+                onSelect(entity.id);
+              }}
               onDragStart={(e) => {
                 // Use a transparent 1×1 pixel as drag image so the ghost
                 // doesn't obscure the board highlight
@@ -418,7 +425,7 @@ export default function MotionChallengeBoard({
                   )}
                 </span>
               )}
-            </button>
+            </div>
           );
         })}
       </div>

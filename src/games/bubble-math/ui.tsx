@@ -29,8 +29,8 @@ type Props = {
 
 const bubbleColorClass: Record<MathBubble["color"], string> = {
   gold: "border-arcade-ink bg-arcade text-black shadow-[inset_-8px_-10px_0_rgba(138,98,0,0.24),0_0_22px_rgba(255,197,22,0.35)]",
-  green: "border-success-ink bg-success text-black shadow-[inset_-8px_-10px_0_rgba(20,83,45,0.24),0_0_22px_rgba(34,197,94,0.28)]",
-  rose: "border-danger-ink bg-danger text-black shadow-[inset_-8px_-10px_0_rgba(136,19,55,0.22),0_0_22px_rgba(251,113,133,0.28)]",
+  green: "border-[#15803d] bg-[#4ade80] text-black shadow-[inset_-8px_-10px_0_rgba(20,83,45,0.24),0_0_22px_rgba(34,197,94,0.28)]",
+  rose: "border-[#be123c] bg-[#fb8296] text-black shadow-[inset_-8px_-10px_0_rgba(136,19,55,0.22),0_0_22px_rgba(251,113,133,0.28)]",
   blue: "border-[#1d4ed8] bg-[#60a5fa] text-black shadow-[inset_-8px_-10px_0_rgba(29,78,216,0.22),0_0_22px_rgba(96,165,250,0.28)]",
   violet: "border-[#6d28d9] bg-[#a78bfa] text-black shadow-[inset_-8px_-10px_0_rgba(109,40,217,0.22),0_0_22px_rgba(167,139,250,0.28)]",
 };
@@ -73,7 +73,8 @@ function BubbleField({
       {bubbles.map((bubble) => {
         const selectedIndex = selectedIds.indexOf(bubble.id);
         const isSelected = selectedIndex >= 0;
-        const nextBubble = expectedIds[selectedIds.length] === bubble.id;
+        // Values stay hidden while the round is live, for screen readers too.
+        const revealed = phase === "round-failed" || isSelected;
 
         return (
           <button
@@ -85,18 +86,19 @@ function BubbleField({
               "absolute flex size-[clamp(92px,17vw,140px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-4 px-3 text-center transition-all duration-200",
               bubbleColorClass[bubble.color],
               canClick && !isSelected && "hover:-translate-y-[calc(50%+4px)] hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/50",
-              isSelected && "scale-90 opacity-55 grayscale",
-              nextBubble && canClick && "ring-4 ring-ring/40"
+              isSelected && "scale-90 opacity-55 grayscale"
             )}
             style={{ left: `${bubble.x}%`, top: `${bubble.y}%` }}
-            aria-label={`${bubble.expression} equals ${bubble.value}`}
+            aria-label={revealed ? `${bubble.expression} equals ${bubble.value}` : bubble.expression}
           >
             <span className="font-heading text-[clamp(1.35rem,3.8vw,2.25rem)] leading-none">
               {bubble.expression}
             </span>
-            <span className="mt-1 font-inter text-xs font-black uppercase tracking-wide opacity-70">
-              {isSelected ? `Pick ${selectedIndex + 1}` : "Solve"}
-            </span>
+            {revealed && (
+              <span className="mt-1.5 text-sm font-semibold leading-none">
+                {phase === "round-failed" ? `= ${bubble.value} (${expectedIds.indexOf(bubble.id) + 1})` : `Pick ${selectedIndex + 1}`}
+              </span>
+            )}
           </button>
         );
       })}
@@ -110,13 +112,13 @@ function TimerBar({ timeLeft, timeLimit }: Pick<Props, "timeLeft" | "timeLimit">
   return (
     <div className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-inter text-xs font-black uppercase tracking-wide text-muted-foreground">
+        <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Timer className="size-4" />
           Timer
         </p>
-        <p className="font-heading text-3xl leading-none text-primary">{timeLeft}s</p>
+        <p className="font-heading text-xl font-bold leading-none tabular-nums text-primary">{timeLeft}s</p>
       </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-border bg-muted">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className={cn(
             "h-full transition-all duration-500",
@@ -134,14 +136,14 @@ function OrderBadge({ order }: { order: BubbleOrder }) {
 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
-      <div className="flex size-12 items-center justify-center rounded-md border-2 border-arcade-ink bg-arcade text-black">
+      <div className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-arcade text-black sm:flex">
         <Icon className="size-7" />
       </div>
       <div>
-        <p className="font-inter text-[10px] font-black uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           Requested order
         </p>
-        <p className="font-heading text-2xl leading-none text-card-foreground sm:text-3xl">
+        <p className="mt-0.5 font-heading text-lg font-bold leading-tight text-card-foreground sm:text-2xl">
           {order === "asc" ? "Lowest to Highest" : "Highest to Lowest"}
         </p>
       </div>
@@ -196,7 +198,7 @@ export default function BubbleMathUI({
       streak={streak}
     >
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-        <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
+        <div className="grid grid-cols-[1.3fr_1fr] gap-2 sm:gap-4 lg:grid-cols-[1fr_240px]">
           <OrderBadge order={order} />
           <TimerBar timeLeft={timeLeft} timeLimit={timeLimit} />
         </div>
@@ -204,14 +206,14 @@ export default function BubbleMathUI({
         {(phase === "round-success" || phase === "round-failed") && (
           <div
             className={cn(
-              "flex items-center justify-center gap-2 rounded-lg border-4 bg-card p-3 font-inter text-sm font-black shadow-sm",
+              "flex items-center justify-center gap-2 rounded-xl border-2 bg-card p-3 text-sm font-semibold",
               phase === "round-success"
                 ? "border-success-ink text-success"
                 : "border-danger-ink text-danger"
             )}
           >
             {phase === "round-success" ? <CheckCircle2 className="size-5" /> : <XCircle className="size-5" />}
-            {phase === "round-success" ? "Score +10, next level loading" : "Round reset loading"}
+            {phase === "round-success" ? "+10. Next round loading." : `${failedReason}. The right order is numbered below.`}
           </div>
         )}
 

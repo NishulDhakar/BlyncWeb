@@ -11,6 +11,7 @@ import {
   Gamepad2,
   FileQuestion,
   LineChart,
+  Medal,
   Settings,
   Search,
   Menu,
@@ -48,6 +49,7 @@ const NAV_ITEMS = [
   { label: "Games", href: "/dashboard/games", icon: Gamepad2 },
   { label: "Companies", href: "/dashboard/companies", icon: Building2 },
   { label: "Progress", href: "/dashboard/profile", icon: LineChart },
+  { label: "Achievements", href: "/dashboard/achievements", icon: Medal },
 ] as const;
 
 const MORE_ITEMS = [

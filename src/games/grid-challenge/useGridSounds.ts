@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useCallback, useEffect } from 'react';
+import { areSoundsMuted } from '@/lib/useGameSounds';
 
 export type GridSound =
   | 'blink'
@@ -97,6 +98,7 @@ export function useGridSounds() {
   }, []);
 
   const play = useCallback((sound: GridSound) => {
+    if (areSoundsMuted()) return;
     const ctx = getCtx(ctxRef);
     if (!ctx) return;
     const t = ctx.currentTime;

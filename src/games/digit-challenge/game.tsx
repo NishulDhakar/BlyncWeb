@@ -21,6 +21,7 @@ export default function DigitGame() {
   const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [isScoreSaved, setIsScoreSaved] = useState(false);
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export default function DigitGame() {
   }, [sessionTime, gameStatus]);
 
   const markWrongAndNext = () => {
+    setStreak(0);
     setIsAnswered(true);
     setIsCorrect(false);
     setWrongCount((w) => {
@@ -91,7 +93,9 @@ export default function DigitGame() {
     setIsCorrect(ok);
     if (ok) {
       setCorrectCount((c) => c + 1);
+      setStreak((n) => n + 1);
     } else {
+      setStreak(0);
       setWrongCount((w) => {
         const nw = w + 1;
         if (nw >= MAX_WRONG) setGameStatus("results");
@@ -107,6 +111,7 @@ export default function DigitGame() {
     setLevel(1);
     setCorrectCount(0);
     setWrongCount(0);
+    setStreak(0);
     setSessionTime(SESSION_TIME);
     setGameStatus("playing");
     setIsAnswered(false);
@@ -124,7 +129,7 @@ export default function DigitGame() {
         <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
       </div> */}
       <>
-        <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)} lives={Math.max(0, MAX_WRONG - wrongCount)}>
+        <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)} lives={Math.max(0, MAX_WRONG - wrongCount)} streak={streak}>
           <DigitChallengeUI
             problem={problem}
             userDigits={userDigits}

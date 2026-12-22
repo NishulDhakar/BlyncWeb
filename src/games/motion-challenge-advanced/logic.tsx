@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MotionChallengeUI from "./ui";
 import { useGameSession } from "@/games/hooks/useGameSession";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
 
 export type MotionGameStatus = "playing" | "results";
 export type MotionEntityType = "ball" | "block" | "rock";
@@ -319,6 +320,10 @@ export default function MotionChallengeGame() {
   // Persists the finished run to the leaderboard exactly once.
   // Shared with every other game — see src/games/hooks/useGameSession.ts.
   useGameSession({ gameSlug: "motion-challenge-advanced", score: state.score, finished: state.gameStatus === "results" });
+  useSoundOnChange(state.isLevelWon, (now) => (now ? "levelWin" : null));
+  useSoundOnChange(state.moves, (now, before) => (now > before && !state.isLevelWon ? "move" : null));
+  useSoundOnChange(state.wrong, (now, before) => (now > before ? "skip" : null));
+  useSoundOnChange(state.gameStatus, (now) => (now === "results" ? "gameOver" : null));
   const transitionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const level = useMemo(() => getLevel(state.level - 1), [state.level]);

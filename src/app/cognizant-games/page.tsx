@@ -69,10 +69,15 @@ const faq = [
     },
 ];
 
+const cognizantGames = gamesForCompany("cognizant");
+const puzzleGames = cognizantGames.filter((game) => game.category !== "communication");
+const speakingRounds = cognizantGames.filter((game) => game.category === "communication");
+
 export default function CognizantGamesPage() {
     return (
         <CognizantGamesClient>
-            <GameGrid games={gamesForCompany("cognizant")} heading="Cognizant practice games" />
+            <GameGrid games={puzzleGames} heading="Cognizant practice games" />
+            <GameGrid games={speakingRounds} heading="Cognizant communication rounds" />
             <CompanyFaq heading="Cognizant games: common questions" entries={faq} />
         </CognizantGamesClient>
     );

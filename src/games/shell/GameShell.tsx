@@ -2,12 +2,14 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, CircleHelp, Maximize2, Minimize2, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CircleHelp, Maximize2, Minimize2, Trophy, Volume2, VolumeX } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import Music from "@/components/common/music";
 import ThemeToggle from "@/components/common/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { getGame, relatedGames } from "@/games/registry";
+import { useSoundEffectsMuted } from "@/lib/useGameSounds";
+import { RunProvider } from "./RunContext";
 import GameSession, { type SessionProps } from "./GameSession";
 import "./game-theme.css";
 
@@ -18,6 +20,16 @@ export interface GameShellProps extends SessionProps {
   title?: string;
   children: React.ReactNode;
   wide?: boolean;
+}
+
+function SoundToggle() {
+  const [muted, setMuted] = useSoundEffectsMuted();
+  const label = muted ? "Turn sound effects on" : "Turn sound effects off";
+  return (
+    <button type="button" className="game-icon-button" title={label} aria-label={label} onClick={() => setMuted(!muted)}>
+      {muted ? <VolumeX aria-hidden="true" className="size-4" /> : <Volume2 aria-hidden="true" className="size-4" />}
+    </button>
+  );
 }
 
 /** A single arena host for native, memory, and framed games. */
@@ -54,16 +66,19 @@ export default function GameShell({ slug, title, children, wide = false, ...sess
 
   return (
     <InGameEnvironment.Provider value={true}>
+      <RunProvider slug={slug}>
       <MotionConfig reducedMotion="user">
         <div ref={root} className={cn("game-environment relative mx-auto flex min-h-[calc(100dvh-5rem)] w-full flex-col gap-4 pb-10 pt-20 sm:gap-5 sm:pt-24", wide ? "max-w-6xl" : "max-w-5xl")}>
           {/* One row: way out, what you are playing, and the few controls. */}
-          <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <header className="flex items-center gap-3">
             <Link href="/dashboard/games" className="game-button game-button-secondary !px-3" aria-label="Back to all games"><ArrowLeft aria-hidden="true" className="size-4" /></Link>
-            <h1 className="min-w-[12rem] flex-1 basis-0 truncate font-heading text-lg font-bold leading-7 tracking-tight sm:text-2xl">{heading}</h1>
-            <div className="ml-auto flex items-center gap-0.5 rounded-xl border border-border bg-card p-0.5" aria-label="Game controls">
-              <Music />
+            <h1 className="line-clamp-2 min-w-0 flex-1 font-heading text-base font-bold leading-tight tracking-tight sm:text-2xl">{heading}</h1>
+            <div className="ml-auto flex items-center gap-0.5 rounded-xl border border-border bg-card p-0.5" role="group" aria-label="Game controls">
+              <SoundToggle />
+              {/* Phones keep the essentials so the title and controls share one row. */}
+              <span className="hidden sm:contents"><Music /></span>
               <ThemeToggle className="!size-10 !rounded-lg !border-0 !bg-transparent text-muted-foreground hover:!bg-muted hover:text-foreground" />
-              {canFullscreen && <button type="button" className="game-icon-button" aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}</button>}
+              {canFullscreen && <button type="button" className="game-icon-button max-sm:!hidden" aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}</button>}
               <details className="relative">
                 <summary className="game-icon-button list-none"><CircleHelp aria-hidden="true" className="size-4" /><span className="sr-only">How to play</span></summary>
                 <div className="absolute right-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-3rem))] space-y-3 rounded-2xl border border-border bg-card p-5 text-sm leading-6 shadow-lg">
@@ -72,19 +87,20 @@ export default function GameShell({ slug, title, children, wide = false, ...sess
                   <p className="text-xs text-muted-foreground">Session timers continue while these instructions are open.</p>
                 </div>
               </details>
-              <Link href="/dashboard/leaderboard" className="game-icon-button" aria-label="Leaderboard"><Trophy aria-hidden="true" className="size-4" /></Link>
+              <Link href="/dashboard/leaderboard" className="game-icon-button max-sm:!hidden" aria-label="Leaderboard"><Trophy aria-hidden="true" className="size-4" /></Link>
             </div>
           </header>
           {fullscreenError && <p role="status" className="text-sm text-danger">{fullscreenError}</p>}
           <section aria-label={`${heading} workspace`} className="game-stage relative min-w-0 rounded-3xl border border-border p-4 sm:p-6 lg:p-8">
             <GameSession {...session}>{children}</GameSession>
           </section>
-          {related.length > 0 && <nav aria-label="Try another game" className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-muted-foreground">
+          {related.length > 0 && <nav aria-label="Try another game" className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm text-muted-foreground">
             <span className="font-medium">Explore next</span>
             {related.map((item) => <Link key={item.slug} href={`/games/${item.category}/${item.slug}`} className="inline-flex min-h-9 items-center gap-1 hover:text-foreground">{item.name}<ArrowUpRight aria-hidden="true" className="size-3" /></Link>)}
           </nav>}
         </div>
       </MotionConfig>
+      </RunProvider>
     </InGameEnvironment.Provider>
   );
 }

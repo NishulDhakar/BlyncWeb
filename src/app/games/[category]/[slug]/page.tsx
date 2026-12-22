@@ -4,6 +4,7 @@ import { getPracticeGuide } from "@/data/practiceGuides";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Clock, Gauge, Play, Sparkles } from "lucide-react";
+import GameArt from "@/games/art/GameArt";
 import { siteConfig } from "@/config/site";
 import { getGame, liveGames, playHref, relatedGames, seoHref } from "@/games/registry";
 import {
@@ -88,6 +89,8 @@ export default async function GameLandingPage({ params }: Props) {
             <li className="font-medium text-foreground" aria-current="page">{game.name}</li>
           </ol>
         </nav>
+
+        <GameArt slug={game.slug} className="mb-8 aspect-[5/2] rounded-2xl border border-border sm:aspect-[3/1]" />
 
         {/* Exactly one h1, carrying the primary keyword. */}
         <h1 className="mb-4 text-3xl font-bold md:text-4xl">{game.seo.headline}</h1>
@@ -191,13 +194,15 @@ export default async function GameLandingPage({ params }: Props) {
                 <li key={item.slug}>
                   <Link
                     href={seoHref(item)}
-                    className="flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:bg-accent"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/60"
                   >
-                    <span className="text-sm font-medium">{item.name}</span>
-                    <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                      {item.tagline}
+                    <GameArt slug={item.slug} />
+                    <span className="flex flex-col p-4">
+                      <span className="font-heading text-base font-bold">{item.name}</span>
+                      <span className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                        {item.tagline}
+                      </span>
                     </span>
-                    <span className="mt-2 text-xs font-medium text-primary">View challenge →</span>
                   </Link>
                 </li>
               ))}
