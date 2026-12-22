@@ -35,6 +35,7 @@ type Props = {
   onConfirm: () => void;
   onRetry: () => void;
   onResetLevel: () => void;
+  onFinish: () => void;
   onRestart: () => void;
 };
 
@@ -248,7 +249,7 @@ function ControlButton({
       disabled={disabled}
       onClick={onClick}
       title={title}
-      className="h-14 rounded-2xl border border-border bg-card px-4 font-heading text-2xl text-card-foreground shadow-sm hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
+      className="h-14 rounded-2xl border border-border bg-card px-3 text-sm font-semibold text-card-foreground shadow-sm hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
     >
       {children}
     </Button>
@@ -288,7 +289,7 @@ function ControlPanel({
   return (
     <div
       className={cn(
-        "rounded-lg border-4 bg-card p-4 text-card-foreground shadow-sm",
+        "rounded-2xl border-2 bg-card p-4 text-card-foreground",
         phase === "failed"
           ? "border-danger-ink"
           : phase === "animating"
@@ -300,7 +301,7 @@ function ControlPanel({
         <div>
           <p
             className={cn(
-              "font-heading text-3xl leading-none",
+              "text-base font-semibold leading-6",
               phase === "failed"
                 ? "text-danger"
                 : phase === "animating"
@@ -310,7 +311,7 @@ function ControlPanel({
           >
             {message}
           </p>
-          <p className="mt-2 font-inter text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {levelTitle} · moves {moves} · checks {attempts}
             {selectedBlock
               ? ` · block ${selectedBlock.row + 1},${selectedBlock.col + 1}${selectedBlockIsEditable ? "" : " decoy"}`
@@ -330,16 +331,16 @@ function ControlPanel({
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <ControlButton disabled={!canEdit} onClick={onRotate} title="Rotate selected block">
-          <RefreshCw className="size-6" />
+          <RefreshCw className="size-5" />Rotate
         </ControlButton>
         <ControlButton disabled={!canEdit} onClick={onChangeDirection} title="Change selected block arrows">
-          <Shuffle className="size-6" />
+          <Shuffle className="size-5" />Turn arrows
         </ControlButton>
         <ControlButton disabled={phase !== "playing"} onClick={onConfirm} title="Validate path">
-          <Check className="size-7" />
+          <Check className="size-5" />Check route
         </ControlButton>
         <ControlButton onClick={onResetLevel} title="Reset current level">
-          <RotateCcw className="size-6" />
+          <RotateCcw className="size-5" />New board
         </ControlButton>
       </div>
     </div>
@@ -360,7 +361,7 @@ function ResultScreen({
       streak={streak}
       timeLeft={0}
     >
-      <GameResultScreen title="Routes complete" score={score} levelsCleared={highestLevel} onRestart={onRestart}><p className="mt-3 text-sm text-muted-foreground">Final streak: {streak}</p></GameResultScreen>
+      <GameResultScreen title="Routes complete" score={score} levelsCleared={highestLevel} onRestart={onRestart}><p className="mt-3 text-sm text-muted-foreground">Boards solved in a row: {streak}</p></GameResultScreen>
     </GameShell>
   );
 }
@@ -392,6 +393,7 @@ export default function PathFinderUI({
   onConfirm,
   onRetry,
   onResetLevel,
+  onFinish,
   onRestart,
 }: Props) {
   if (phase === "results") {
@@ -407,7 +409,7 @@ export default function PathFinderUI({
 
   return (
     <GameShell
-      phaseLabel="Select a 3x3 block, rotate or change arrows, then validate."
+      phaseLabel="Connect the rocket to the pin."
       level={level}
       score={score}
       streak={streak}
@@ -446,6 +448,9 @@ export default function PathFinderUI({
           onRetry={onRetry}
           onResetLevel={onResetLevel}
         />
+        <button type="button" onClick={onFinish} disabled={phase === "animating"} className="game-button game-button-secondary self-center">
+          Finish and save score
+        </button>
       </section>
     </GameShell>
   );

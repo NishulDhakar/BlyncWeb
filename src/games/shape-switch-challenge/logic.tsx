@@ -19,9 +19,14 @@
  *   output[3] = input[0]  (digit 1 → index 0)
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import GameSession from "@/games/shell/GameSession";
-import { GameFeedback } from "@/games/shell/GameScreens";
+import { GameResultScreen, QuestionStatus } from "@/games/shell/GameScreens";
+import { useGameSession } from "@/games/hooks/useGameSession";
+import { useKeyShortcuts } from "@/games/hooks/useKeyShortcuts";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
+import { formatTime } from "@/lib/gameUtils";
+import { cn } from "@/lib/utils";
 
 // ─── Shape definitions ────────────────────────────────────────────────────────
 
@@ -134,7 +139,7 @@ function ShapeSVG({ shape, size = 44 }: { shape: Shape; size?: number }) {
 // ─── Funnel SVG ───────────────────────────────────────────────────────────────
 
 function Funnel({ direction }: { direction: "down" | "up" }) {
-  const W = 120, H = 60;
+  const W = 120, H = 44;
   const wideW = W, narrowW = 34;
   const topW  = direction === "down" ? wideW : narrowW;
   const botW  = direction === "down" ? narrowW : wideW;
@@ -177,7 +182,7 @@ function ShapeRow({ shapes }: { shapes: Shape[] }) {
       {shapes.map((shape, i) => (
         <div
           key={`${shape.id}-${i}`}
-          className="flex aspect-square min-w-0 items-center justify-center rounded-xl border border-border bg-muted/50"
+          className="flex aspect-square min-w-0 items-center justify-center rounded-xl border border-border bg-muted/50 sm:aspect-[5/4]"
         >
           <span className="sr-only">Position {i + 1}: {shape.id}</span><span aria-hidden="true"><ShapeSVG shape={shape} size={42} /></span>
         </div>
@@ -250,48 +255,118 @@ function NumbersRow({
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
+const TIME_PER_QUESTION = 20;
+const SESSION_TIME = 180;
+const NEXT_DELAY_MS = 1100;
+
+const freshRound = () => ({
+  puzzle: makePuzzle(),
+  selected: null as string | null,
+  isAnswered: false,
+  isCorrect: null as boolean | null,
+  timeLeft: TIME_PER_QUESTION,
+});
+
+const freshRun = () => ({
+  ...freshRound(),
+  finished: false,
+  level: 1,
+  correct: 0,
+  wrong: 0,
+  streak: 0,
+  bestStreak: 0,
+  sessionTime: SESSION_TIME,
+});
+
+type RunState = ReturnType<typeof freshRun>;
+
+/** Marks the current puzzle. `op` is null when the question clock ran out. */
+function answer(state: RunState, op: string | null): RunState {
+  if (state.isAnswered || state.finished) return state;
+  const isCorrect = op !== null && checkAnswer(state.puzzle.input, state.puzzle.output, op);
+  const streak = isCorrect ? state.streak + 1 : 0;
+  return {
+    ...state,
+    selected: op,
+    isAnswered: true,
+    isCorrect,
+    correct: state.correct + (isCorrect ? 1 : 0),
+    wrong: state.wrong + (isCorrect ? 0 : 1),
+    streak,
+    bestStreak: Math.max(state.bestStreak, streak),
+  };
+}
+
 export default function ShapeSwitchGame() {
-  const [puzzle, setPuzzle]     = useState(() => makePuzzle());
-  const [selected, setSelected] = useState<string | null>(null);
-  const [isAnswered, setIsAnswered] = useState(false);
-  const [isCorrect, setIsCorrect]   = useState<boolean | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [state, setState] = useState(freshRun);
+  const { puzzle, selected, isAnswered, isCorrect, timeLeft, sessionTime, finished } = state;
 
-  const next = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setPuzzle(makePuzzle());
-      setSelected(null);
-      setIsAnswered(false);
-      setIsCorrect(null);
-    }, 1000);
-  }, []);
+  const { reset } = useGameSession({ gameSlug: "shape-switch-challenge", score: state.correct, finished });
+  useSoundOnChange(isAnswered, (now) => (now ? (isCorrect ? "correct" : "wrong") : null));
+  useSoundOnChange(finished, (now) => (now ? "gameOver" : null));
+  useSoundOnChange(timeLeft, (now, before) => (now < before && now <= 5 && now > 0 ? "tick" : null));
 
-  const handleSelect = useCallback(
-    (op: string) => {
-      if (isAnswered) return;
-      const correct = checkAnswer(puzzle.input, puzzle.output, op);
-      setSelected(op);
-      setIsAnswered(true);
-      setIsCorrect(correct);
-      next();
-    },
-    [isAnswered, puzzle, next]
-  );
+  // Session clock.
+  useEffect(() => {
+    if (finished) return;
+    const t = setTimeout(() => setState((s) => (s.sessionTime <= 1 ? { ...s, sessionTime: 0, finished: true } : { ...s, sessionTime: s.sessionTime - 1 })), 1000);
+    return () => clearTimeout(t);
+  }, [finished, sessionTime]);
 
-  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+  // Question clock.
+  useEffect(() => {
+    if (finished || isAnswered) return;
+    const t = setTimeout(() => setState((s) => (s.timeLeft <= 1 ? answer({ ...s, timeLeft: 0 }, null) : { ...s, timeLeft: s.timeLeft - 1 })), 1000);
+    return () => clearTimeout(t);
+  }, [finished, isAnswered, timeLeft]);
+
+  // Next puzzle.
+  useEffect(() => {
+    if (finished || !isAnswered) return;
+    const t = setTimeout(() => setState((s) => ({ ...s, ...freshRound(), level: s.level + 1 })), NEXT_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [finished, isAnswered]);
+
+  const handleSelect = (op: string) => setState((s) => answer(s, op));
+
+  // 1-3 pick the options in order, for keyboard players.
+  useKeyShortcuts((event) => {
+    const option = puzzle.options[Number(event.key) - 1];
+    if (option) handleSelect(option);
+  });
+
+  if (finished) {
+    return (
+      <GameResultScreen
+        score={state.correct}
+        scoreLabel="Correct answers"
+        correct={state.correct}
+        wrong={state.wrong}
+        bestStreak={state.bestStreak}
+        onRestart={() => { reset(); setState(freshRun()); }}
+      />
+    );
+  }
 
   return (
-    <GameSession instruction="Select the operator that maps the input positions to the output positions." hud={<span>Continuous practice · A new puzzle follows each answer</span>}>
-      <GameFeedback active={isAnswered} correct={isCorrect} />
-      <div className="mx-auto flex w-full max-w-xl select-none flex-col items-center rounded-2xl border border-border bg-card p-4 sm:p-7">
-        <p className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Input positions</p>
-        <ShapeRow shapes={puzzle.input} />
-        <Funnel direction="down" />
-        <NumbersRow options={puzzle.options} answer={puzzle.answer} selected={selected} isAnswered={isAnswered} isCorrect={isCorrect} onSelect={handleSelect} />
-        <Funnel direction="up" />
-        <ShapeRow shapes={puzzle.output} />
-        <p className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Output positions</p>
+    <GameSession level={state.level} score={state.correct} timer={formatTime(sessionTime)} timerLabel="Session" streak={state.streak}>
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+        <QuestionStatus
+          timeLeft={timeLeft}
+          timeLimit={TIME_PER_QUESTION}
+          isAnswered={isAnswered}
+          isCorrect={isCorrect}
+          message={isCorrect ? "Correct. Next round loading." : `${selected ? "Not quite" : "Time is up"}. The answer was ${puzzle.answer}.`}
+        />
+        <div className={cn("flex w-full select-none flex-col items-center rounded-2xl border-2 bg-card p-4 transition-colors duration-300 sm:p-6", isAnswered ? (isCorrect ? "border-success" : "border-danger") : "border-border")}>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Input</p>
+          <ShapeRow shapes={puzzle.input} />
+          <Funnel direction="down" />
+          <NumbersRow options={puzzle.options} answer={puzzle.answer} selected={selected} isAnswered={isAnswered} isCorrect={isCorrect} onSelect={handleSelect} />
+          <Funnel direction="up" />
+          <ShapeRow shapes={puzzle.output} />
+          <p className="mt-2 text-xs font-medium text-muted-foreground">Output</p>
+        </div>
       </div>
     </GameSession>
   );

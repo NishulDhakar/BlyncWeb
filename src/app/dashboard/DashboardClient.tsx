@@ -5,15 +5,11 @@ import {
   ArrowRight,
   Clock,
   Flame,
-  ArrowRightLeft,
-  LayoutGrid,
-  Calculator,
-  Move,
-  Puzzle,
   Gamepad2,
   BookOpen,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import GameArt from "@/games/art/GameArt";
+import { isFreeTrialGame } from "@/games/freeTrial";
 import { CompanyCard } from "@/components/dashboard/CompanyCard";
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { useUser } from "@/context/UserContext";
@@ -24,14 +20,6 @@ import type {
   RecentActivityItem,
 } from "./dashboard-utils";
 import type { StreakData } from "@/features/streak/actions";
-
-const GAME_ICON_MAP: Record<string, LucideIcon> = {
-  "switch-challenge": ArrowRightLeft,
-  "grid-challenge": LayoutGrid,
-  "digit-challenge": Calculator,
-  "motion-challenge": Move,
-  "deductive-challenge": Puzzle,
-};
 
 const GAME_DESCRIPTIONS: Record<string, string> = {
   "switch-challenge": "Trace the pattern and find the operator that rearranges each sequence.",
@@ -112,22 +100,21 @@ export default function DashboardClient({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {continuePractice.map((game) => {
-              const Icon = GAME_ICON_MAP[game.slug] ?? Gamepad2;
               const description = GAME_DESCRIPTIONS[game.slug] ?? "Build your reasoning skills with a focused challenge.";
+              const playable = isPro || isFreeTrialGame(game.slug);
               return (
-                <Link key={game.slug} href={isPro ? game.href : `/games/cognitive/${game.slug}`} className="group flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary"><Icon aria-hidden="true" className="size-5" /></span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock aria-hidden="true" className="size-3.5" />{game.duration}</span>
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold tracking-tight">{game.name}</h3>
-                  <p className="mt-1.5 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/70 pt-4">
-                    <span className="text-xs text-muted-foreground">{game.attempts > 0 ? `${game.attempts} ${game.attempts === 1 ? "round" : "rounds"} played` : "New to you"}</span>
-                    <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-                      {isPro ? (game.attempts > 0 ? "Continue" : "Start practice") : "Read guide"}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </span>
+                <Link key={game.slug} href={playable ? game.href : `/games/cognitive/${game.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <GameArt slug={game.slug} />
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-heading text-lg font-bold tracking-tight">{game.name}</h3>
+                    <p className="mt-1 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock aria-hidden="true" className="size-3.5" />{game.attempts > 0 ? `${game.attempts} ${game.attempts === 1 ? "round" : "rounds"} played` : game.duration}</span>
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                        {playable ? (game.attempts > 0 ? "Play again" : "Play") : "Read guide"}
+                        <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               );

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import KeyDoorUI from "./ui";
 import { useGameSession } from "@/games/hooks/useGameSession";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
 
 export type Direction = "up" | "down" | "left" | "right";
 export type KeyDoorPhase = "playing" | "locked" | "level-complete" | "results";
@@ -238,6 +239,9 @@ export default function KeyDoorGame() {
   // Persists the finished run to the leaderboard exactly once.
   // Shared with every other game — see src/games/hooks/useGameSession.ts.
   useGameSession({ gameSlug: "key-and-door", score: state.score, finished: state.phase === "results" });
+  useSoundOnChange(state.phase, (now) => (now === "locked" ? "wrong" : now === "level-complete" ? "levelWin" : null));
+  useSoundOnChange(state.collectedKeys.length, (now, before) => (now > before ? "correct" : null));
+  useSoundOnChange(state.position, () => (state.phase === "playing" ? "move" : null));
   const transitionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currentLevel = LEVELS[state.level - 1] ?? LEVELS[0];
 

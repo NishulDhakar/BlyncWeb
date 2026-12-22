@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import {
   MessageSquare,
@@ -31,13 +32,19 @@ interface ChatMessage {
 
 const STARTER_QUESTIONS = [
   "What is the Capgemini Game Round?",
-  "Which 26+ games are on Blync?",
+  "Which games are on Blync?",
   "What is included in Blync Pro (₹49)?",
   "Tips to solve the Switch Challenge",
   "Accenture vs Capgemini round differences",
 ];
 
+/** The floating button would sit on top of the game controls during a round. */
 export default function BlyncChatbot() {
+  const pathname = usePathname();
+  return pathname.startsWith("/play") ? null : <Chatbot />;
+}
+
+function Chatbot() {
   const { data: session } = authClient.useSession();
   const user = session?.user as { name?: string | null; email?: string; isPro?: boolean } | undefined;
 
@@ -69,7 +76,7 @@ export default function BlyncChatbot() {
               role: "bot",
               text: `Hey ${firstName}! 👋 I am **BlyncBot**, your personalized cognitive & placement mentor.\n\n${
                 user.isPro
-                  ? "🌟 **Blync Pro is Active** — You have full access to all 26+ games, official test timers, and solution guides!\n\n"
+                  ? "🌟 **Blync Pro is Active** — You have full access to all games, official test timers, and solution guides!\n\n"
                   : "Ready to prepare for **Capgemini, Accenture, TCS & Cognizant** rounds? Let's get you placed!\n\n"
               }Ask me anything about game strategies, test patterns, or winning shortcuts.`,
               timestamp: "Just now",

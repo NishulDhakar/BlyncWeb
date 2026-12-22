@@ -67,7 +67,7 @@ export function AccountPlanCard({
             <p className="text-xs text-muted-foreground mt-0.5">
               {isPro
                 ? expiryStr
-                : "Upgrade to Blync Pro to unlock all 26+ games, exam simulations, and analytics."}
+                : "Upgrade to Blync Pro to unlock every game, exam simulations, and analytics."}
             </p>
           </div>
         </div>

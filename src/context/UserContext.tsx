@@ -28,13 +28,14 @@ export const UserProvider = ({
   const [user, setUser] = useState<User | null>(initialUser);
   const [streak, setStreak] = useState<StreakData>(initialStreak ?? DEFAULT_STREAK);
 
-  const { data: session } = authClient.useSession();
+  const { data: session, error } = authClient.useSession();
 
   useEffect(() => {
-    if (session !== undefined) {
-      setUser((session?.user as User) ?? null);
-    }
-  }, [session]);
+    // A failed or rate-limited session check is not a sign-out. Keep the user the
+    // server sent, or a Pro player suddenly sees the free plan.
+    if (session === undefined || error) return;
+    setUser((session?.user as User) ?? null);
+  }, [session, error]);
 
   return (
     <UserContext.Provider value={{ user, setUser, streak, setStreak }}>

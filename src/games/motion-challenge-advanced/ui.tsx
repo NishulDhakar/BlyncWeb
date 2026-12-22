@@ -37,8 +37,6 @@ function GameShell({
   totalLevels,
   timer,
   score,
-  correct,
-  wrong,
 }: {
   children: React.ReactNode;
   phaseLabel: string;
@@ -46,12 +44,10 @@ function GameShell({
   totalLevels: number;
   timer: string;
   score: number;
-  correct: number;
-  wrong: number;
 }) {
   const progress = Math.min(100, Math.round(((levelNumber - 1) / totalLevels) * 100));
 
-  return <GameSession level={`${levelNumber}/${totalLevels}`} score={score} timer={timer} progress={progress} hud={<><span>{correct} solved</span><span>{wrong} skipped</span></>} instruction={phaseLabel}>{children}</GameSession>;
+  return <GameSession level={`${levelNumber}/${totalLevels}`} score={score} timer={timer} progress={progress} instruction={phaseLabel}>{children}</GameSession>;
 }
 
 function LevelCard({
@@ -125,8 +121,6 @@ export default function MotionChallengeUI({
         totalLevels={totalLevels}
         timer={timer}
         score={score}
-        correct={correct}
-        wrong={wrong}
       >
         <GameResultScreen score={score} correct={correct} wrong={wrong} levelsCleared={levelNumber} onRestart={onResetGame} />
       </GameShell>
@@ -140,8 +134,6 @@ export default function MotionChallengeUI({
       totalLevels={totalLevels}
       timer={timer}
       score={score}
-      correct={correct}
-      wrong={wrong}
     >
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:gap-4">
         <div className="grid gap-3 lg:grid-cols-[1fr_250px] lg:gap-4">

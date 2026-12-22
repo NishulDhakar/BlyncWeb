@@ -9,8 +9,8 @@ export interface GameIntroConfig {
   steps: string[];
   /** Quick facts, shown as small tiles. */
   facts: { label: string; value: string }[];
-  /** Optional worked example, shown in a monospace block. */
-  example?: { caption: string; lines: string[] };
+  /** Optional worked example, drawn as rows of tiles beside the steps. */
+  example?: { caption: string; rows: { label: string; tiles: string[]; tone?: "operator" }[] };
 }
 
 export const GAME_INTROS: Record<string, GameIntroConfig> = {
@@ -28,7 +28,11 @@ export const GAME_INTROS: Record<string, GameIntroConfig> = {
     ],
     example: {
       caption: "Operator 4 1 3 2 takes the 4th, 1st, 3rd and 2nd symbol:",
-      lines: ["Input    A C F B", "Operator 4 1 3 2", "Output   B A F C"],
+      rows: [
+        { label: "Input", tiles: ["A", "C", "F", "B"] },
+        { label: "Operator", tiles: ["4", "1", "3", "2"], tone: "operator" },
+        { label: "Output", tiles: ["B", "A", "F", "C"] },
+      ],
     },
   },
   "digit-challenge": {
@@ -94,6 +98,84 @@ export const GAME_INTROS: Record<string, GameIntroConfig> = {
       { label: "Per question", value: "20 sec" },
       { label: "Session", value: "3 min" },
       { label: "Score", value: "Correct answers" },
+    ],
+  },
+  "bubble-math": {
+    goal: "Solve each bubble, then pop them in the order asked for.",
+    steps: [
+      "Check the order first: lowest to highest, or highest to lowest.",
+      "Work out the value of every bubble in your head.",
+      "Pop them in order. A wrong pop or a timeout costs one life.",
+    ],
+    facts: [
+      { label: "First rounds", value: "18 sec each" },
+      { label: "Lives", value: "3" },
+      { label: "Each round", value: "+10 points" },
+    ],
+  },
+  "grid-puzzle": {
+    goal: "Remember the dots in order while mirror questions try to distract you.",
+    steps: [
+      "Watch a dot blink and remember where it was.",
+      "Answer a quick question: is the right pattern a mirror of the left?",
+      "After the last dot, tap all of them back in the same order.",
+    ],
+    facts: [
+      { label: "Lives", value: "3" },
+      { label: "Dots to recall", value: "3, up to 8" },
+      { label: "Each dot", value: "+10 points" },
+    ],
+  },
+  "path-finder": {
+    goal: "Turn the arrows until the rocket has a clear path to the pin.",
+    steps: [
+      "Tap a 3x3 block of the board to select it.",
+      "Rotate the block, or change the direction of its arrows.",
+      "Press the check button when the route runs from rocket to pin.",
+    ],
+    facts: [
+      { label: "Time", value: "Per board" },
+      { label: "Each board", value: "+80 and bonuses" },
+      { label: "Failed check", value: "-5 points" },
+    ],
+  },
+  "key-and-door": {
+    goal: "Collect the key and reach the door through walls you cannot see.",
+    steps: [
+      "Move one cell at a time with the arrow keys or the on-screen arrows.",
+      "Some sides are locked. Hit one and you go back to the start of the level.",
+      "Remember the safe moves, take the key, then head for the door.",
+    ],
+    facts: [
+      { label: "Levels", value: "5" },
+      { label: "Each key", value: "+15 points" },
+      { label: "Locked side", value: "-8 points" },
+    ],
+  },
+  "shape-switch-challenge": {
+    goal: "Find the code that reorders the top shapes into the bottom shapes.",
+    steps: [
+      "Each digit says which top shape comes next. 3241 starts with the 3rd shape.",
+      "Pick the code that gives the bottom row.",
+      "Answer quickly. The faster you go, the more puzzles you see.",
+    ],
+    facts: [
+      { label: "Per question", value: "20 sec" },
+      { label: "Session", value: "3 min" },
+      { label: "Score", value: "Correct answers" },
+    ],
+  },
+  "motion-challenge-advanced": {
+    goal: "Clear a path and bring the red ball to the hole in as few moves as you can.",
+    steps: [
+      "Drag a piece, or tap it and use the arrows.",
+      "Blocks only slide along their own track.",
+      "Finish close to the target number of moves for bonus points.",
+    ],
+    facts: [
+      { label: "Session", value: "4 min" },
+      { label: "Boards", value: "10" },
+      { label: "Each board", value: "+10 and bonus" },
     ],
   },
 };

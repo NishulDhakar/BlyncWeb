@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BubbleMathUI from "./ui";
 import { useGameSession } from "@/games/hooks/useGameSession";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
 
 export type BubbleOrder = "asc" | "desc";
 export type BubblePhase = "playing" | "round-success" | "round-failed" | "results";
@@ -40,12 +41,13 @@ type GameState = {
 
 const MAX_LIVES = 3;
 const COLORS: MathBubble["color"][] = ["gold", "green", "rose", "blue", "violet"];
+// Far enough apart that bubbles never touch on a phone-width board.
 const POSITIONS = [
-  { x: 22, y: 30 },
-  { x: 50, y: 22 },
-  { x: 77, y: 36 },
-  { x: 34, y: 70 },
-  { x: 66, y: 72 },
+  { x: 24, y: 22 },
+  { x: 74, y: 27 },
+  { x: 49, y: 51 },
+  { x: 24, y: 77 },
+  { x: 74, y: 77 },
 ];
 
 function randomInt(min: number, max: number) {
@@ -217,6 +219,9 @@ export default function BubbleMathGame() {
   // Persists the finished run to the leaderboard exactly once.
   // Shared with every other game — see src/games/hooks/useGameSession.ts.
   useGameSession({ gameSlug: "bubble-math", score: state.score, finished: state.phase === "results" });
+  useSoundOnChange(state.phase, (now) => (now === "round-success" ? "correct" : now === "round-failed" ? "wrong" : now === "results" ? "gameOver" : null));
+  useSoundOnChange(state.selectedIds.length, (now, before) => (now > before && state.phase === "playing" ? "keypress" : null));
+  useSoundOnChange(state.timeLeft, (now, before) => (now < before && now <= 5 && now > 0 ? "tick" : null));
   const transitionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const expectedIds = useMemo(() => {
@@ -251,7 +256,7 @@ export default function BubbleMathGame() {
           if (lives <= 0) return { ...latest, phase: "results" };
           return startRound(latest.level, { ...latest, lives });
         });
-      }, 900);
+      }, 1900);
 
       return {
         ...current,
@@ -305,7 +310,7 @@ export default function BubbleMathGame() {
             if (lives <= 0) return { ...latest, phase: "results" };
             return startRound(latest.level, { ...latest, lives });
           });
-        }, 900);
+        }, 1900);
 
         return {
           ...current,

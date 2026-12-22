@@ -9,6 +9,11 @@ import { getUserIsPro } from "@/lib/subscription";
 import GamePaywall from "@/components/games/GamePaywall";
 import { FREE_TRIAL_GAME_SLUGS } from "@/games/freeTrial";
 
+/** The last path segment is the game slug on every /play route. */
+function gameSlugFromPath(path: string | null): string | undefined {
+  return path?.split("?")[0].split("/").filter(Boolean).pop();
+}
+
 function isFreeTrialPath(path: string | null): boolean {
   if (!path) return false;
   const pathname = path.split("?")[0].replace(/\/+$/, "");
@@ -60,7 +65,7 @@ export default async function DashboardLayout({
       <Header />
 
       <main className="relative z-10 min-h-dvh flex-1 bg-muted/20 px-3 sm:px-6">
-        {!isPro && !isFreeTrial ? <GamePaywall /> : children}
+        {!isPro && !isFreeTrial ? <GamePaywall gameSlug={gameSlugFromPath(requestHeaders.get("x-blync-request-path"))} className="pt-24 sm:pt-28" /> : children}
       </main>
     </UserProvider>
   );

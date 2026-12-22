@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Play, Search, X } from "lucide-react";
-import { activeCategories, liveGames, seoHref } from "@/games/registry";
-import { isFreeTrialGame } from "@/games/freeTrial";
+import { Play, Search, X } from "lucide-react";
+import { activeCategories, liveGames } from "@/games/registry";
+import GameArt from "@/games/art/GameArt";
+import GameCard from "./GameCard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,15 +44,16 @@ export default function GamesHubClient() {
         </p>
       </header>
 
-      <section aria-labelledby="start-heading" className="mb-12 flex flex-col gap-5 rounded-2xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div>
+      <section aria-labelledby="start-heading" className="mb-12 grid overflow-hidden rounded-2xl bg-primary text-primary-foreground md:grid-cols-[1.5fr_1fr]">
+        <div className="p-6 sm:p-8">
           <h2 id="start-heading" className="font-heading text-xl font-bold">New here? Start with the Switch Challenge.</h2>
           <p className="mt-1 text-sm leading-6 text-primary-foreground/80">It is free, takes three minutes and shows you how timed rounds feel.</p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Button asChild variant="secondary" className="min-h-11 rounded-xl px-5 font-semibold"><Link href="/play/switch-challenge"><Play aria-hidden="true" />Play free</Link></Button>
           <Button asChild variant="ghost" className="min-h-11 rounded-xl px-4 font-semibold text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link href="/rules/switch-challenge">Read the rules</Link></Button>
         </div>
+        </div>
+        <GameArt slug="switch-challenge" className="hidden h-full md:block" />
       </section>
 
       <section aria-labelledby="library-heading">
@@ -80,25 +82,7 @@ export default function GamesHubClient() {
           </div>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((game) => (
-              <li key={game.slug}>
-                <Link href={seoHref(game)} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <p className="text-xs font-medium capitalize text-muted-foreground">{game.company === "general" ? "Brain training" : game.company} · {game.category}</p>
-                    {isFreeTrialGame(game.slug) || !game.pro
-                      ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Free to try</span>
-                      : <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Pro</span>}
-                  </div>
-                  <h3 className="font-heading text-xl font-bold tracking-tight">{game.name}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
-                  <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="size-3.5" />{game.duration}</span>
-                    <span className="capitalize">{game.difficulty}</span>
-                  </div>
-                  <span className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold group-hover:text-primary">Open guide <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
-                </Link>
-              </li>
-            ))}
+            {filtered.map((game) => <li key={game.slug}><GameCard game={game} /></li>)}
           </ul>
         )}
       </section>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Music2 } from "lucide-react";
 
 export default function Music() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -40,15 +41,12 @@ export default function Music() {
     <button
       type="button"
       onClick={toggleMusic}
-      title={isPlaying ? "Mute music" : "Play music"}
-      aria-label={isPlaying ? "Mute music" : "Play music"}
+      title={isPlaying ? "Stop music" : "Play music"}
+      aria-label={isPlaying ? "Stop music" : "Play music"}
       aria-pressed={isPlaying}
-      className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn("flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", isPlaying ? "text-primary" : "text-muted-foreground")}
     >
-      {isPlaying
-        ? <Volume2 size={16} aria-hidden="true" />
-        : <VolumeX size={16} aria-hidden="true" />
-      }
+      <Music2 size={16} aria-hidden="true" />
     </button>
   );
 }

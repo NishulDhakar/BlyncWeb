@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import GridChallangeUi from "./ui";
 import { useGameSession } from "@/games/hooks/useGameSession";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
 
 export type GridPhase = "blinking" | "symmetry" | "recall" | "results";
 
@@ -153,6 +154,11 @@ export default function GridGame() {
   // Persists the finished run to the leaderboard exactly once.
   // Shared with every other game — see src/games/hooks/useGameSession.ts.
   useGameSession({ gameSlug: "grid-puzzle", score: state.score, finished: state.phase === "results" });
+  useSoundOnChange(state.phase, (now) => (now === "results" ? "gameOver" : null));
+  useSoundOnChange(state.symCorrect, (now, before) => (now > before ? "correct" : null));
+  useSoundOnChange(state.symWrong, (now, before) => (now > before ? "wrong" : null));
+  useSoundOnChange(state.lives, (now, before) => (now < before ? "wrong" : null));
+  useSoundOnChange(state.recallClicks.length, (now, before) => (now <= before ? null : now === state.dotsToRemember ? "levelWin" : "keypress"));
   const levelAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recallResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

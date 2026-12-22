@@ -8,6 +8,7 @@ import { CoolMode } from "@/components/ui/cool-mode";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { liveGames } from "@/games/registry";
 
 declare global {
   interface Window {
@@ -31,7 +32,7 @@ const FREE_FEATURES = [
   { text: "Company Assessment Directories & Guides", included: true },
   { text: "Game Rules, Mechanics & Solutions", included: true },
   { text: "Public Candidate Leaderboards", included: true },
-  { text: "All 26+ Cognitive & Placement Games", included: false },
+  { text: `All ${liveGames().length} Cognitive & Placement Games`, included: false },
   { text: "Timed Exam Simulation Drills", included: false },
   { text: "Full Performance Trajectory Analytics", included: false },
   { text: "Speed & Error Cognitive Breakdown", included: false },
@@ -39,7 +40,7 @@ const FREE_FEATURES = [
 ];
 
 const PRO_FEATURES = [
-  { text: "All 26+ Cognitive & Placement Games (Unlimited)", included: true },
+  { text: `All ${liveGames().length} Cognitive & Placement Games (Unlimited)`, included: true },
   { text: "Capgemini Switch, Grid, Digit & Motion Challenges", included: true },
   { text: "Deductive & Inductive Reasoning Tests", included: true },
   { text: "Authentic Exam Timers & Real Scoring Rules", included: true },

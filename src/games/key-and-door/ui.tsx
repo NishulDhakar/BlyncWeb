@@ -54,24 +54,18 @@ function formatTime(seconds: number) {
 
 function GameShell({
   children,
-  phaseLabel,
   level,
   score,
   streak,
   elapsedSeconds,
-  hasKey,
-  keysLeft,
 }: {
   children: React.ReactNode;
-  phaseLabel: string;
   level: number;
   score: number;
   streak: number;
   elapsedSeconds: number;
-  hasKey: boolean;
-  keysLeft: number;
 }) {
-  return <GameSession level={level} score={score} streak={streak} timer={formatTime(elapsedSeconds)} hud={<span>{hasKey ? "Key collected" : `${keysLeft} keys remaining`}</span>} instruction={phaseLabel}>{children}</GameSession>;
+  return <GameSession level={level} score={score} streak={streak} timer={formatTime(elapsedSeconds)}>{children}</GameSession>;
 }
 
 function DirectionButton({
@@ -248,7 +242,7 @@ export default function KeyDoorUI({
             title={`${option} key mode`}
             onClick={() => onKeyGoalChange(option)}
             className={cn(
-              "h-9 rounded-sm border-0 px-3 font-inter text-xs font-black uppercase tracking-wide",
+              "h-9 rounded-sm border-0 px-3 text-sm font-semibold",
               selected
                 ? "bg-primary text-primary-foreground hover:bg-primary"
                 : "bg-transparent text-muted-foreground hover:bg-card hover:text-card-foreground"
@@ -265,13 +259,10 @@ export default function KeyDoorUI({
   if (phase === "results") {
     return (
       <GameShell
-        phaseLabel="Run complete"
         level={level}
         score={score}
         streak={streak}
         elapsedSeconds={elapsedSeconds}
-        hasKey={hasKey}
-        keysLeft={keysLeft}
       >
         <GameResultScreen title="All locks cleared" score={score} levelsCleared={highestLevel} onRestart={onReset}><p className="mt-3 text-sm text-muted-foreground">Elapsed time: {formatTime(elapsedSeconds)}</p></GameResultScreen>
       </GameShell>
@@ -282,18 +273,15 @@ export default function KeyDoorUI({
 
   return (
     <GameShell
-      phaseLabel={message}
       level={level}
       score={score}
       streak={streak}
       elapsedSeconds={elapsedSeconds}
-      hasKey={hasKey}
-      keysLeft={keysLeft}
     >
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-3 rounded-lg border-4 bg-card p-3 shadow-sm",
+            "flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 bg-card p-3",
             phase === "locked"
               ? "border-danger-ink text-danger"
               : phase === "level-complete"
@@ -301,7 +289,7 @@ export default function KeyDoorUI({
                 : "border-border text-card-foreground"
           )}
         >
-          <p className="flex items-center gap-2 font-inter text-sm font-black">
+          <p className="flex items-center gap-2 text-sm font-semibold" role="status">
             {phase === "level-complete" ? <CheckCircle2 className="size-5" /> : <KeyRound className="size-5" />}
             {message}
           </p>
@@ -311,15 +299,15 @@ export default function KeyDoorUI({
               <Button
                 type="button"
                 onClick={onToggleSolution}
-                className="h-10 rounded-xl border border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-success-ink hover:text-white"
+                className="h-10 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-card-foreground hover:bg-success-ink hover:text-white"
               >
-                {showSolution ? "Hide Solution" : "Show Solution"}
+                {showSolution ? "Hide solution" : "Show solution"}
               </Button>
             )}
             <Button
               type="button"
               onClick={onReset}
-              className="h-10 rounded-xl border border-border bg-card px-3 font-inter text-xs font-black uppercase tracking-wide text-card-foreground hover:bg-primary hover:text-primary-foreground"
+              className="h-10 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-card-foreground hover:bg-primary hover:text-primary-foreground"
             >
               <RotateCcw className="size-4" />
               Reset

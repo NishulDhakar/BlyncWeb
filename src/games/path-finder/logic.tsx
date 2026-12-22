@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PathFinderUI from "./ui";
 import { useGameSession } from "@/games/hooks/useGameSession";
+import { useSoundOnChange } from "@/games/hooks/useSoundOnChange";
 
 export type PathDirection = "up" | "down" | "left" | "right";
 export type PathPhase = "playing" | "animating" | "failed" | "results";
@@ -524,6 +525,9 @@ export default function PathFinderGame() {
   // Persists the finished run to the leaderboard exactly once.
   // Shared with every other game — see src/games/hooks/useGameSession.ts.
   useGameSession({ gameSlug: "path-finder", score: state.score, finished: state.phase === "results" });
+  useSoundOnChange(state.phase, (now) => (now === "animating" ? "levelWin" : now === "failed" ? "wrong" : now === "results" ? "gameOver" : null));
+  useSoundOnChange(state.moves, (now, before) => (now > before ? "move" : null));
+  useSoundOnChange(state.timeLeft, (now, before) => (now < before && now <= 5 && now > 0 ? "tick" : null));
   const transitionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const selectedBlockIsEditable = useMemo(() => {
@@ -550,8 +554,8 @@ export default function PathFinderGame() {
         if (current.timeLeft <= 1) {
           return {
             ...current,
-            phase: "failed",
-            streak: 0,
+            // The clock running out ends the run, which is what saves the score.
+            phase: "results",
             message: "Time up",
             timeLeft: 0,
             tracedPath: [],
@@ -692,16 +696,6 @@ export default function PathFinderGame() {
 
   const handleRetry = useCallback(() => {
     setState((current) => {
-      if (current.message === "Time up") {
-        return {
-          ...current,
-          phase: "playing",
-          timeLeft: Math.ceil(current.timeLimit / 2),
-          message: "Extra time added. Keep editing this puzzle.",
-          rocketStep: -1,
-        };
-      }
-
       return {
         ...current,
         phase: "playing",
@@ -715,6 +709,11 @@ export default function PathFinderGame() {
     if (transitionRef.current) clearTimeout(transitionRef.current);
     setState((current) => startPuzzle(current.gridSize, current.level, current));
   }, [startPuzzle]);
+
+  const handleFinish = useCallback(() => {
+    if (transitionRef.current) clearTimeout(transitionRef.current);
+    setState((current) => (current.phase === "animating" ? current : { ...current, phase: "results" }));
+  }, []);
 
   const handleRestart = useCallback(() => {
     if (transitionRef.current) clearTimeout(transitionRef.current);
@@ -749,6 +748,7 @@ export default function PathFinderGame() {
       onConfirm={handleConfirm}
       onRetry={handleRetry}
       onResetLevel={handleResetLevel}
+      onFinish={handleFinish}
       onRestart={handleRestart}
     />
   );

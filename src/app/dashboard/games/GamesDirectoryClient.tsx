@@ -2,77 +2,15 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import {
-  Search,
-  ArrowRight,
-  Clock,
-  BookOpen,
-  ArrowRightLeft,
-  Calculator,
-  LayoutGrid,
-  Move,
-  Puzzle,
-  Binary,
-  Route,
-  KeyRound,
-  HelpCircle,
-  Mic,
-  Headphones,
-  FileText,
-  MessageSquare,
-  Brain,
-  RotateCcw,
-  Hash,
-  Grid3X3,
-  Flag,
-  X,
-  Activity,
-  Layers,
-  Target,
-  Dices,
-  Gamepad2,
-  Crown,
-  Lock,
-  Play,
-  Sparkles,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { BookOpen, Clock, Crown, Gamepad2, Lock, Play, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/context/UserContext";
 import { isFreeTrialGame } from "@/games/freeTrial";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/base/badges/chip";
 import { PillTab, PillTabList } from "@/components/base/tabs/pill-tab";
+import GameArt from "@/games/art/GameArt";
 import type { GameDefinition } from "@/games/types";
-
-const GAME_ICON_MAP: Record<string, LucideIcon> = {
-  "switch-challenge": ArrowRightLeft,
-  "digit-challenge": Calculator,
-  "grid-challenge": LayoutGrid,
-  "motion-challenge": Move,
-  "motion-challenge-advanced": Move,
-  "deductive-challenge": Puzzle,
-  "bubble-math": Binary,
-  "grid-puzzle": LayoutGrid,
-  "path-finder": Route,
-  "key-and-door": KeyRound,
-  "accenture-technical-quiz": HelpCircle,
-  "read-aloud": Mic,
-  "listen-and-repeat": Headphones,
-  "grammar-round": BookOpen,
-  "comprehension-round": FileText,
-  "open-response": MessageSquare,
-  "inductive-challenge": Brain,
-  "recall-challenge": RotateCcw,
-  "sudoku": Hash,
-  "15-puzzle": Grid3X3,
-  "minesweeper": Flag,
-  "tic-tac-toe": X,
-  "snake": Activity,
-  "memory-match-pairs": Layers,
-  "ant-smasher": Target,
-  "dice-roller": Dices,
-};
 
 interface GameWithHref extends GameDefinition {
   href: string;
@@ -165,7 +103,7 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Games</h1>
-        <p className="text-body-regular text-text-secondary">
+        <p className="text-body-regular text-muted-foreground">
           {games.length} timed practice rounds modelled on Capgemini, Cognizant and Accenture assessments.
         </p>
       </header>
@@ -182,7 +120,7 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
             </div>
             <div>
               <p className="text-body-medium font-semibold text-text-primary">You are on the free plan</p>
-              <p className="mt-0.5 text-body-regular text-text-secondary">
+              <p className="mt-0.5 text-body-regular text-muted-foreground">
                 {freeGame ? `${freeGame.name} is free to play. ` : ""}Pro unlocks all {games.length} games.
               </p>
             </div>
@@ -215,7 +153,7 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
             </label>
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <input
               id="games-search"
@@ -279,7 +217,7 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
       </div>
 
       {/* ── Result count ───────────────────────────────────────────────── */}
-      <div className="-mt-2 flex items-center justify-between text-body-regular text-text-secondary">
+      <div className="-mt-2 flex items-center justify-between text-body-regular text-muted-foreground">
         <p role="status">
           {filteredGames.length === games.length
             ? `${games.length} games`
@@ -299,9 +237,9 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
       {/* ── Games grid ─────────────────────────────────────────────────── */}
       {filteredGames.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-button-default px-6 py-16 text-center">
-          <Gamepad2 className="mb-3 size-10 text-text-tertiary" aria-hidden="true" />
+          <Gamepad2 className="mb-3 size-10 text-muted-foreground" aria-hidden="true" />
           <h2 className="text-body-medium font-semibold text-text-primary">No games match</h2>
-          <p className="mt-1 max-w-sm text-body-regular text-text-secondary">
+          <p className="mt-1 max-w-sm text-body-regular text-muted-foreground">
             Try another search term or remove a filter.
           </p>
           <Button variant="outline" onClick={resetFilters} className="mt-4">
@@ -323,103 +261,58 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
 }
 
 function GameCard({ game, isPro }: { game: GameWithHref; isPro: boolean }) {
-  const Icon = GAME_ICON_MAP[game.slug] ?? Gamepad2;
   const free = isFreeTrialGame(game.slug);
   const playable = isPro || free;
-  const href = playable ? game.href : "/pricing";
-  const actionLabel = isPro ? "Play" : free ? "Play free" : "Unlock with Pro";
 
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-border-button-default bg-background-primary-default p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-button-hover hover:shadow-sm sm:p-5">
-      {/* Top: icon, name, meta */}
-      <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-            playable
-              ? "bg-accent-50 text-accent-600 dark:bg-accent-950 dark:text-accent-300"
-              : "bg-background-secondary-default text-text-secondary"
-          )}
-        >
-          <Icon className="size-5" aria-hidden="true" />
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-150 hover:border-primary/60">
+      <GameArt slug={game.slug} />
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="font-heading text-lg font-bold leading-6 tracking-tight">
+            {/* A locked game opens its own Pro page, which names the game and its price. */}
+            <Link
+              href={game.href}
+              className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+            >
+              {game.name}
+            </Link>
+          </h2>
+          {!isPro &&
+            (free ? (
+              <Chip color="lime" variant="caption" className="shrink-0">Free</Chip>
+            ) : (
+              <Chip color="soft" variant="caption" className="shrink-0 gap-1">
+                <Lock className="size-3" aria-hidden="true" />
+                Pro
+              </Chip>
+            ))}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-base font-semibold leading-6 tracking-tight text-text-primary">
-              <Link
-                href={href}
-                className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-border-focus-ring"
-              >
-                {game.name}
-              </Link>
-            </h2>
-            {!isPro &&
-              (free ? (
-                <Chip color="lime" variant="caption" className="shrink-0">
-                  Free
-                </Chip>
-              ) : (
-                <Chip color="soft" variant="caption" className="shrink-0 gap-1">
-                  <Lock className="size-3" aria-hidden="true" />
-                  Pro
-                </Chip>
-              ))}
-          </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption-1-medium text-text-secondary">
+        <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
+
+        <div className="mt-3 flex min-h-11 items-center gap-3">
+          <p className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>{companyLabel(game.company)}</span>
-            <span aria-hidden="true" className="text-text-tertiary">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3" aria-hidden="true" />
-              {game.duration}
-            </span>
-            <span aria-hidden="true" className="text-text-tertiary">·</span>
+            <span className="inline-flex items-center gap-1"><Clock className="size-3" aria-hidden="true" />{game.duration}</span>
             <span className="inline-flex items-center gap-1.5 capitalize">
               <span aria-hidden="true" className={cn("size-1.5 rounded-full", DIFFICULTY_DOT[game.difficulty])} />
               {game.difficulty}
             </span>
           </p>
-        </div>
-      </div>
-
-      {/* Body */}
-      <p className="mt-3 line-clamp-2 flex-1 text-body-regular text-text-secondary">{game.tagline}</p>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {game.skills.slice(0, 2).map((skill) => (
-          <Chip key={skill} color="soft" variant="caption">
-            {skill}
-          </Chip>
-        ))}
-      </div>
-
-      {/* Footer */}
-      <div className="mt-4 flex items-center gap-2 border-t border-border-button-default pt-4">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-2lg text-body-medium transition-colors",
-            free && !isPro
-              ? "bg-button-primary text-text-white shadow-xs"
-              : playable
-                ? "bg-button-ghost-background text-button-ghost-foreground group-hover:bg-button-ghost-hover"
-                : "border border-border-button-default text-text-primary group-hover:bg-background-primary-hover"
+          {game.hasRulesPage && (
+            <Link
+              href={`/rules/${game.slug}`}
+              aria-label={`Rules and guide for ${game.name}`}
+              title="Rules and guide"
+              className="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <BookOpen className="size-4" aria-hidden="true" />
+            </Link>
           )}
-        >
-          {playable ? <Play className="size-3.5" /> : <Lock className="size-3.5" />}
-          {actionLabel}
-          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-        </span>
-
-        {game.hasRulesPage && (
-          <Link
-            href={`/rules/${game.slug}`}
-            aria-label={`Rules and guide for ${game.name}`}
-            title="Rules and guide"
-            className="relative z-10 inline-flex size-9 items-center justify-center rounded-2lg border border-border-button-default text-text-secondary transition-colors hover:bg-background-primary-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
-            <BookOpen className="size-4" aria-hidden="true" />
-          </Link>
-        )}
+          <span aria-hidden="true" className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors", playable ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+            {playable ? <Play className="size-4 fill-current" /> : <Lock className="size-4" />}
+          </span>
+        </div>
       </div>
     </article>
   );
