@@ -10,8 +10,10 @@ const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID!;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET!;
 // Monthly plan: ₹49/month
 const RAZORPAY_PLAN_ID_MONTHLY = process.env.RAZORPAY_PLAN_ID!;
-// Biannual plan: ₹199/6 months — create this plan in Razorpay dashboard
-const RAZORPAY_PLAN_ID_6M = process.env.RAZORPAY_PLAN_ID_6M ?? process.env.RAZORPAY_PLAN_ID!;
+// Biannual plan: ₹199/6 months — create this plan in Razorpay dashboard.
+// Never fall back to the monthly plan: that charges ₹49 every month to people
+// who chose ₹199 for 6 months.
+const RAZORPAY_PLAN_ID_6M = process.env.RAZORPAY_PLAN_ID_6M;
 
 const razorpayAuth = Buffer.from(
   `${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`
@@ -32,6 +34,20 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const planType: "monthly" | "biannual" =
       body.plan === "monthly" ? "monthly" : "biannual";
+    const planId = planType === "monthly" ? RAZORPAY_PLAN_ID_MONTHLY : RAZORPAY_PLAN_ID_6M;
+
+    if (!planId) {
+      console.error(`Razorpay plan ID is not configured for the ${planType} plan`);
+      return NextResponse.json(
+        {
+          error:
+            planType === "biannual"
+              ? "The 6-month plan is unavailable right now. Please choose Monthly."
+              : "This plan is unavailable right now. Please try again later.",
+        },
+        { status: 503 }
+      );
+    }
 
     const { id: userId, email, name } = session.user;
 
@@ -64,8 +80,6 @@ export async function POST(req: Request) {
       customerId = customer.id;
       await db.update(users).set({ razorpayCustomerId: customerId }).where(eq(users.id, userId));
     }
-
-    const planId = planType === "monthly" ? RAZORPAY_PLAN_ID_MONTHLY : RAZORPAY_PLAN_ID_6M;
 
     const subRes = await fetch("https://api.razorpay.com/v1/subscriptions", {
       method: "POST",

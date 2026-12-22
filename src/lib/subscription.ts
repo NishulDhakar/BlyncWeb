@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { users, subscriptions } from "./schema";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, gt } from "drizzle-orm";
 import { cache } from "react";
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID!;
@@ -68,6 +68,32 @@ export const getUserIsPro = cache(async (userId: string): Promise<boolean> => {
       }
 
       return true;
+    }
+
+    // Cancelled, but the period they paid for has not ended yet. This also covers
+    // someone who cancelled and then opened a new checkout without paying.
+    if (user?.isPro === true) {
+      const [paidSub] = await db
+        .select({ id: subscriptions.id })
+        .from(subscriptions)
+        .where(
+          and(
+            eq(subscriptions.userId, userId),
+            eq(subscriptions.status, "cancelled"),
+            gt(subscriptions.expiresAt, new Date())
+          )
+        )
+        .limit(1);
+
+      if (paidSub) return true;
+
+      if (user.subscriptionStatus === "cancelled") {
+        await db
+          .update(users)
+          .set({ isPro: false, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        return false;
+      }
     }
 
     // Webhook may not have fired — verify directly with Razorpay
