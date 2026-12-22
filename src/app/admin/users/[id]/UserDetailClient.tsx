@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   updateUserPlan,
@@ -20,12 +20,8 @@ import {
   ShieldAlert,
   CreditCard,
   Gamepad2,
-  FileCheck2,
-  Calendar,
-  Flame,
   Save,
   Trash2,
-  CheckCircle,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -63,7 +59,7 @@ export interface UserDetailClientProps {
 
 export function UserDetailClient({ data }: UserDetailClientProps) {
   const router = useRouter();
-  const { user, stats, subscriptions: subs, payments: pmts, gameScores: scores, mockTests: mcks } = data;
+  const { user, stats, payments: pmts, gameScores: scores } = data;
   const [notes, setNotes] = useState(user.notes || "");
   const [savingNotes, setSavingNotes] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{

@@ -220,16 +220,6 @@ export default function MemoryChallengePage() {
     return (
         <div className="min-h-screen w-full relative">
             {/* Background */}
-            {/* <div className="fixed inset-0 z-0">
-                <Image
-                    src="/game.jpg"
-                    alt="Background"
-                    fill
-                    priority
-                    className="object-cover"
-                />
-                <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px]" />
-            </div> */}
 
             <div className="relative z-10">
                 <>

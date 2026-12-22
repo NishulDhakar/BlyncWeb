@@ -1,10 +1,10 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { mockTests, mockTestAttempts, companies, games } from "@/lib/schema";
+import { mockTests, mockTestAttempts, companies } from "@/lib/schema";
 import { requireAdmin } from "./auth";
 import { logAdminAction } from "./audit";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export interface MockTestItemWithStats {

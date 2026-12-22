@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { CoolMode } from "@/components/ui/cool-mode";
-import { Download, RefreshCcw, Home, Share2 } from "lucide-react";
-import Link from "next/link";
+import { RefreshCcw, Home, Share2 } from "lucide-react";
 import { iqTestQuestions } from "@/lib/iq-test-data";
 
 interface ResultScreenProps {

@@ -245,12 +245,6 @@ export default function TermsOfServicePage() {
                                         For technical support, account issues, or general inquiries, please visit our Help Center or contact our support team. We strive to respond to all inquiries within 48 hours.
                                     </p>
                                     <div className="mt-6">
-                                        {/* <a
-                                            href="/contact"
-                                            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
-                                        >
-                                            Contact Us
-                                        </a> */}
                                     </div>
                                 </div>
                             </CardContent>

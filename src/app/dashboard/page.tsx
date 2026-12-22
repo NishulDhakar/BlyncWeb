@@ -32,7 +32,6 @@ export default async function DashboardPage() {
 
   const overview = computePerformanceOverview(
     stats.totalGamesPlayed,
-    stats.gameStats,
     stats.scoreHistory
   );
   const continuePractice = buildContinuePractice(stats.gameStats, stats.scoreHistory);

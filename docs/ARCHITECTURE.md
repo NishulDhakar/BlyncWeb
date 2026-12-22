@@ -1,4 +1,4 @@
-# CLAUDE.md — Blync Cognitive Games Platform
+# Architecture
 
 ## Project Overview
 
@@ -12,9 +12,10 @@
 | Language | TypeScript 5 (strict) |
 | Styling | Tailwind CSS 4 + shadcn/ui |
 | Animation | Framer Motion 12 |
-| Auth | Better Auth (Google OAuth) |
+| Auth | Better Auth (email and Google OAuth) |
 | Database | PostgreSQL via Supabase + Drizzle ORM |
-| AI | Google Gemini |
+| Payments | Razorpay Subscriptions |
+| Chatbot | Groq |
 | Package manager | pnpm (use pnpm, NOT npm/yarn) |
 
 ## Project Structure
@@ -41,12 +42,12 @@ src/
 │   ├── GameMount.tsx     # Client dynamic-import map (per-game code splitting)
 │   ├── moduleRegistry.ts # Server-readable list of React game slugs
 │   ├── shell/            # GameShell, start/result screens, HTML frame
-│   ├── hooks/            # useCountdown, useDelayedTransition, useGameSession
-│   ├── lib/              # random.ts, format.ts — shared game helpers
+│   ├── hooks/            # useGameSession, useKeyShortcuts, useSoundOnChange
+│   ├── lib/              # format.ts — shared game helpers
 │   ├── html-assessments/ # Self-contained HTML assessment documents
 │   └── <slug>/           # One self-contained module per game
 ├── components/
-│   ├── Landing/          # Hero, About, FAQ, Testimonial, Poll
+│   ├── Landing/          # Hero, Games, FAQ, Testimonial
 │   ├── common/           # Header, Footer, Container, RulePage, etc.
 │   ├── games/            # GameGrid (registry-driven card grid), hub clients
 │   ├── ui/               # shadcn/ui primitives + custom atoms
@@ -58,7 +59,6 @@ src/
 ├── lib/                  # auth.ts, auth-client.ts, db.ts, utils.ts, schema.ts
 └── types/                # Global TypeScript types
 ```
-
 
 ## Dev Commands
 
@@ -73,14 +73,7 @@ pnpm db:studio    # Open Drizzle Studio UI
 
 ## Environment Variables
 
-Copy `.env.example` → `.env` and fill in:
-- `DATABASE_URL` — Supabase PostgreSQL connection string
-- `BETTER_AUTH_SECRET` — random secret for Better Auth
-- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — Google OAuth
-- `GEMINI_API_KEY` — Google Gemini AI
-- `NEXT_PUBLIC_UMAMI_ID` — Umami analytics ID
-- `NEXT_PUBLIC_GA_ID` — Google Analytics ID
-- `NEXT_PUBLIC_ADSENSE_ID` — Google AdSense publisher ID
+Copy `.env.example` to `.env`. The comments in that file say what each value is for.
 
 ## Architecture Decisions
 
@@ -108,20 +101,20 @@ Copy `.env.example` → `.env` and fill in:
 - Prefer AVIF/WebP; format order in config is `["image/avif", "image/webp"]`
 
 ### Fonts
-- Three custom fonts: Hanken Grotesk, Hanken Grotesk Italic, Press Start 2P
-- All are self-hosted in `/public/fonts/` as `.ttf` with `font-display: swap`
-- Use via CSS classes: `.font-one`, `.font-sec`, `.font-game`
+- Parkinsans (body), Space Grotesk (headings) and Instrument Serif (accents)
+- Self-hosted in `/public/fonts/` with `font-display: swap`
+- Use via `font-sans`, `font-heading` and `font-serif`
 
 ### Performance Rules
-- **Never** add `preload="auto"` on videos — and note `autoPlay` forces a fetch
-  regardless of `preload="none"`. Decorative video goes through `AmbientVideo`,
-  which paints the poster first and mounts the element on idle.
+- **Never** add `preload="auto"` on videos, and note that `autoPlay` forces a
+  fetch regardless of `preload="none"`.
 - **Never** use `<script>` tags directly in `<head>` for third-party scripts — use Next.js `<Script strategy="afterInteractive">`
 - **Never** double-apply blur (both Tailwind `blur-3xl` class AND inline `filter:blur(...)` style)
 - Background/decoration elements must have `aria-hidden="true"` and `pointer-events-none`
 
 ### Styling
-- Dark-only theme (enforced via `<html className="dark">`)
+- Public pages are light only. The dashboard, admin and play screens also have
+  dark mode (see `components/common/Providers.tsx`)
 - Tailwind v4 — no `tailwind.config.js`, config is in CSS via `@theme inline`
 - Use `cn()` from `@/lib/utils` for conditional class merging
 
@@ -161,13 +154,10 @@ per game drives all of this, with no other file to touch:
    search phrases — `keywords[0]` becomes the H1 and the `<title>`.
 2. Create `src/games/<slug>/logic.tsx` (client state machine) and `ui.tsx`
    (presentational). Import shared helpers rather than re-implementing them:
-   - `@/games/lib/random` — `randomInt`, `shuffle`, `pickOne`, `sample`, `roundTo`
-   - `@/games/lib/format` — `formatTime`, `formatClock`, `toPercent`
-   - `@/games/hooks/useCountdown` — one-second countdown, fires `onExpire` once
-   - `@/games/hooks/useDelayedTransition` — the "pause then advance" timer
+   - `@/games/lib/format` — `toPercent`
    - `@/games/hooks/useGameSession` — writes the final score exactly once
    - `@/games/shell/GameScreens` — `GameStartScreen`, `GameResultScreen`,
-     `LivesRow`, `StatTile`, `TimerBar`
+     `LivesRow`, `QuestionStatus`, `TimerBar`
 3. Register the lazy import in `src/games/GameMount.tsx` and add the slug to
    `src/games/moduleRegistry.ts`.
 4. Optionally add a rules page at `src/app/rules/<slug>/page.tsx` and set
@@ -195,14 +185,10 @@ That is it — no new route file, no sitemap edit, no new card component.
 
 ## Database
 
-All SQL lives in **`db/supabase-queries.sql`**, grouped by when to run it
-(one-time setup, per-migration, seed, runtime, ops) with the run order at the
-top of the file. Keep it in sync with `src/lib/schema.ts` when the schema
-changes.
+The schema lives in `src/lib/schema.ts`. Run `pnpm db:push` to apply it to the
+database in `DIRECT_URL`.
 
 ## Key External Services
 
-- **Video CDN**: `d8j0ntlcm91z4.cloudfront.net` — hosts Hero background video
 - **Auth callback**: configured in Google Cloud Console + Better Auth
 - **Supabase**: database + connection pooling via `DATABASE_URL`
-- **Vercel Analytics**: `@vercel/analytics` — no config needed, auto-injects

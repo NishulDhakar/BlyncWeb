@@ -1,12 +1,11 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { games, gameScores, gameAttempts } from "@/lib/schema";
+import { games, gameScores } from "@/lib/schema";
 import { requireAdmin } from "./auth";
 import { logAdminAction } from "./audit";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { randomUUID } from "crypto";
 
 export interface GameItemWithStats {
   id: string;

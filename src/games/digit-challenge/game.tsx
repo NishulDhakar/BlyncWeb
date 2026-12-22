@@ -125,9 +125,6 @@ export default function DigitGame() {
 
   return (
     <div>
-      {/* <div className="fixed inset-0">
-        <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
-      </div> */}
       <>
         <GamePage score={correctCount} title="Digit Challenge" level={level} timer={formatTime(sessionTime)} lives={Math.max(0, MAX_WRONG - wrongCount)} streak={streak}>
           <DigitChallengeUI

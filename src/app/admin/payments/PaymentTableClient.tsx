@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import type { PaymentItem } from "@/features/admin/paymentActions";
 import { getPayments, syncRazorpayPayments } from "@/features/admin/paymentActions";

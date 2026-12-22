@@ -8,7 +8,6 @@ import {
   MessageSquare,
   ArrowRight,
   Clock,
-  Sparkles,
   Building2,
   CheckCircle2,
 } from "lucide-react";

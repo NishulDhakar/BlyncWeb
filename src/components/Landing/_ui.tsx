@@ -4,14 +4,14 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 /** One heading scale for every landing section: Space Grotesk, tight, bold. */
-export const landingHeadingClass =
+const landingHeadingClass =
   "font-heading text-3xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-4xl lg:text-5xl";
 
-export const landingSubtitleClass =
+const landingSubtitleClass =
   "mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg";
 
 /** Small uppercase pill label that sits above every section heading. */
-export function Kicker({
+function Kicker({
   children,
   className,
 }: {
@@ -81,29 +81,6 @@ export function SectionHeading({
           {description}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/** Card surface used across the feature / step / testimonial grids. */
-export function PanelCard({
-  children,
-  className,
-  interactive = true,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  interactive?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300",
-        interactive && "hover:-translate-y-1 hover:shadow-md",
-        className,
-      )}
-    >
-      {children}
     </div>
   );
 }

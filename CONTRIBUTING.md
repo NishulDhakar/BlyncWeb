@@ -1,75 +1,19 @@
-# Contributing to Cognitive Games
+# Contributing to Blync
 
-Thank you for your interest in contributing to **Blync Cognitive Games**! This guide will help you get started.
+Thank you for your interest in contributing to **Blync**!
 
-## Prerequisites
+## Getting started
 
-- **Node.js** v18+ (recommended: v20)
-- **pnpm** (recommended) or npm
-- A **Supabase** account for the database
-- A **Google Cloud** account (for OAuth and Gemini AI, optional for local dev)
+Follow the [quick start](README.md#quick-start) in the README, using your own fork. Please use **pnpm**; lockfiles from other package managers are ignored.
 
-## Getting Started
-
-1. **Fork & Clone**
-   ```bash
-   git clone https://github.com/<your-username>/BlyncWeb.git
-   cd BlyncWeb
-   ```
-
-2. **Install Dependencies**
-   ```bash
-   pnpm install
-   # or
-   npm install
-   ```
-
-3. **Set Up Environment**
-   ```bash
-   cp .env.example .env
-   ```
-   Fill in the required values — see `.env.example` for documentation.
-
-4. **Set Up Database**
-   ```bash
-   npx prisma generate
-   npx prisma db push
-   ```
-
-5. **Start Development Server**
-   ```bash
-   pnpm dev
-   ```
-   Visit [http://localhost:3000](http://localhost:3000).
-
-## Project Structure
-
-```
-src/
-├── app/              # Next.js App Router (routes & pages)
-├── components/       # React components
-│   ├── ui/           # shadcn/ui primitives
-│   ├── layout/       # App shell (Header, Footer, Container)
-│   ├── marketing/    # Landing page sections
-│   ├── games/        # Game-specific UIs
-│   ├── shared/       # Shared/common components
-│   └── icons/        # SVG icon components
-├── features/         # Feature modules (auth, leaderboard, scoring, polls)
-├── hooks/            # Shared React hooks
-├── lib/              # Infrastructure (Prisma, auth, utils)
-├── config/           # App configuration & constants
-├── content/          # Static content data
-├── types/            # Shared TypeScript types
-└── utils/            # Pure utility functions
-```
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the project structure and the steps for adding a new game.
 
 ## Coding Guidelines
 
 - **TypeScript**: All new code must be written in TypeScript with strict mode
 - **Naming**:
   - Components: `PascalCase.tsx`
-  - Hooks: `use-kebab-case.ts`
-  - Utilities/config: `kebab-case.ts`
+  - Hooks: `useCamelCase.ts`
   - Route directories: `kebab-case` (lowercase)
 - **Imports**: Use the `@/` path alias (e.g., `import { siteConfig } from "@/config/site"`)
 - **Components**: Prefer server components by default; add `"use client"` only when needed

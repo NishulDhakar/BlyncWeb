@@ -29,7 +29,6 @@ function pickDistinctDigits(count: number): number[] {
   return pool.slice(0, count);
 }
 
-
 //   Evaluate token array where '_' are replaced by actual numbers.
 //   handles  with standard precedence: * and / first (left-to-right), then + and -.
 //  tokens example: [2, '*', 3, '+', 4]
@@ -73,7 +72,7 @@ function evaluateTokenArray(tokens: (number | string)[]): number {
  * Substitute digits into tokens, produce numeric token array and evaluate.
  * tokens example: ['_', '*', '_', '+', '_'] and digits [2,5,3] produce [2,'*',5,'+',3]
  */
-export function evaluateWithDigits(tokens: string[], digits: number[]): number {
+function evaluateWithDigits(tokens: string[], digits: number[]): number {
   const filled: (number | string)[] = [];
   let dIndex = 0;
   for (const t of tokens) {

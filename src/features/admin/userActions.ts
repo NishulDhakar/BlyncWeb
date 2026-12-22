@@ -6,7 +6,6 @@ import {
   subscriptions,
   payments,
   gameScores,
-  gameAttempts,
   userStreaks,
   mockTestAttempts,
 } from "@/lib/schema";

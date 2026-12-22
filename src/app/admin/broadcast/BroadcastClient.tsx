@@ -351,10 +351,6 @@ We're excited to announce brand new mock tests for your upcoming cognitive chall
                 {history.map((b) => {
                   const hasFailed = b.failedCount > 0;
                   const isRetrying = retryingId === b.id;
-                  const successRate =
-                    b.totalCount > 0
-                      ? Math.round((b.sentCount / b.totalCount) * 100)
-                      : 100;
 
                   return (
                     <div

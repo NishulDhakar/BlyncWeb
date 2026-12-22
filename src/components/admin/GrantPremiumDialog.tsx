@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { grantPremiumAccess } from "@/features/admin/userActions";
-import { Crown, Sparkles, Calendar, Tag, AlertCircle, CheckCircle2, RotateCw } from "lucide-react";
+import { Crown, Sparkles, Calendar, Tag, CheckCircle2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 

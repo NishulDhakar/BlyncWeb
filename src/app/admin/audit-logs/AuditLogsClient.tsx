@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { DataTable, type Column } from "@/components/admin/DataTable";
-import { ShieldAlert, ShieldCheck, Eye, Terminal } from "lucide-react";
+import { Eye, Terminal } from "lucide-react";
 import {
   Dialog,
   DialogContent,

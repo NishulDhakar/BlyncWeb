@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { updateTicketStatus } from "@/features/admin/supportActions";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { LifeBuoy, Star, Clock, CheckCircle2, MessageSquare } from "lucide-react";
+import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 

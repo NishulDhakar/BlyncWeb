@@ -1,10 +1,10 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { companies, games, mockTests, gameScores, mockTestAttempts } from "@/lib/schema";
+import { companies, games, mockTests, gameScores } from "@/lib/schema";
 import { requireAdmin } from "./auth";
 import { logAdminAction } from "./audit";
-import { eq, desc, sql, inArray, or } from "drizzle-orm";
+import { eq, sql, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function getCompanies() {

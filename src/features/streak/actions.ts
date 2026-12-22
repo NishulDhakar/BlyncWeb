@@ -30,7 +30,7 @@ function yesterdayUTC(): string {
  * Returns zeroes (silently) if the table doesn't exist yet — prevents
  * the whole page from crashing during initial DB setup.
  */
-export async function upsertStreak(userId: string): Promise<StreakData> {
+async function upsertStreak(userId: string): Promise<StreakData> {
   const today = todayUTC();
   const yesterday = yesterdayUTC();
 

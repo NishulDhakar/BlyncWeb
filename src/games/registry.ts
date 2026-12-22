@@ -990,7 +990,6 @@ export const GAMES: readonly GameDefinition[] = RAW_GAMES.map((game) => ({
   pro: !isFreeTrialGame(game.slug),
 }));
 
-
 // ── Derived lookups ─────────────────────────────────────────────────────────
 
 const BY_SLUG = new Map(GAMES.map((game) => [game.slug, game]));
@@ -1061,5 +1060,3 @@ export function relatedGames(slug: string): GameDefinition[] {
 export function activeCategories(): GameCategory[] {
   return Array.from(new Set(liveGames().map((g) => g.category)));
 }
-
-export const GAME_SLUGS = GAMES.map((g) => g.slug);

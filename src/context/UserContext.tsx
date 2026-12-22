@@ -14,7 +14,7 @@ interface UserContextType {
 
 const DEFAULT_STREAK: StreakData = { currentStreak: 0, longestStreak: 0 };
 
-export const UserContext = createContext<UserContextType | undefined>(undefined);
+const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider = ({
   user: initialUser,
@@ -63,7 +63,5 @@ export const useUser = () => useContext(UserContext)?.user ?? null;
 export const useStreak = () => useContext(UserContext)?.streak ?? DEFAULT_STREAK;
 
 const noop = () => {};
-
-export const useSetUser = () => useContext(UserContext)?.setUser ?? noop;
 
 export const useSetStreak = () => useContext(UserContext)?.setStreak ?? noop;

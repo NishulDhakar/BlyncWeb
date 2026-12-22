@@ -1,19 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import Container from "@/components/common/Container";
 import {
     Target,
     Users,
     Lightbulb,
-    TrendingUp,
     Brain,
     Zap,
     Award,
     BookOpen,
     Shield
 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { liveGames, activeCategories } from "@/games/registry";
@@ -76,7 +76,7 @@ export default function AboutPage() {
                         </h1>
 
                         <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-8">
-                            We're on a mission to democratize cognitive ability test preparation, making high-quality practice accessible to every student preparing for placement assessments.
+                            We&apos;re on a mission to democratize cognitive ability test preparation, making high-quality practice accessible to every student preparing for placement assessments.
                         </p>
                     </motion.div>
                 </Container>
@@ -125,7 +125,7 @@ export default function AboutPage() {
                         <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">Our Journey</h2>
                         <div className="prose prose-lg max-w-none text-muted-foreground">
                             <p className="leading-relaxed mb-6">
-                                Cognitive Games was born from a simple observation: students preparing for placement drives needed better resources to practice for cognitive ability assessments. Traditional study materials weren't cutting it, and there was a clear gap between what students needed and what was available.
+                                Cognitive Games was born from a simple observation: students preparing for placement drives needed better resources to practice for cognitive ability assessments. Traditional study materials weren&apos;t cutting it, and there was a clear gap between what students needed and what was available.
                             </p>
                             <p className="leading-relaxed mb-6">
                                 Our founder, having experienced the challenges of placement preparation firsthand, recognized that companies like Capgemini and Cognizant use sophisticated game-based assessments that test logical reasoning, pattern recognition, and problem-solving skills. These tests require specific practice that goes beyond textbook learning.
@@ -134,7 +134,7 @@ export default function AboutPage() {
                                 In 2025, we launched Cognitive Games with a clear mission: create an accessible, effective platform where students can practice cognitive ability tests in a realistic, engaging environment. We studied the actual assessment patterns used by top companies, consulted with cognitive psychology experts, and developed games that mirror real placement tests.
                             </p>
                             <p className="leading-relaxed">
-                                Today, students use our platform to prepare for their placements. We're just getting started. We continue to add new games, improve our algorithms, and enhance the learning experience based on student feedback.
+                                Today, students use our platform to prepare for their placements. We&apos;re just getting started. We continue to add new games, improve our algorithms, and enhance the learning experience based on student feedback.
                             </p>
                         </div>
                     </motion.div>
@@ -314,18 +314,12 @@ export default function AboutPage() {
                             Start your preparation journey today and build the cognitive skills you need to excel in placement assessments.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <a
+                            <Link
                                 href="/games/memory"
                                 className="inline-flex items-center justify-center px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
                             >
                                 Start Practicing
-                            </a>
-                            {/* <a
-                                href="/contact"
-                                className="inline-flex items-center justify-center px-8 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors font-medium"
-                            >
-                                Contact Us
-                            </a> */}
+                            </Link>
                         </div>
                     </motion.div>
                 </Container>

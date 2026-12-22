@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Question, iqTestQuestions, calculateIQ } from "@/lib/iq-test-data";
 
 export type GameState = 'start' | 'playing' | 'result';
@@ -104,7 +104,7 @@ export function useIQTest({ onFinish }: UseIQTestProps = {}) {
         setGameState('result');
         if (onFinish) {
             // Calculate final stats
-            const finalIQ = calculateIQ(score, 600 - timeLeft);
+            const finalIQ = calculateIQ(score);
             onFinish({
                 rawScore: score,
                 iq: finalIQ,

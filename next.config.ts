@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    optimizePackageImports: ["framer-motion", "lucide-react", "@phosphor-icons/react", "react-icons"],
+    optimizePackageImports: ["framer-motion", "lucide-react", "react-icons"],
     serverActions: {
       bodySizeLimit: "5mb",
     },

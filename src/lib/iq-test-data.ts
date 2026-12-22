@@ -1,4 +1,3 @@
-
 export type Category = 'pattern' | 'sequence' | 'spatial' | 'memory' | 'logic';
 
 export interface Question {
@@ -61,7 +60,6 @@ export const iqTestQuestions: Question[] = [
         options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
         correctAnswer: 3,
     },
-
 
     // --- Sequence Completion (4 Qs) ---
     {
@@ -137,7 +135,6 @@ export const iqTestQuestions: Question[] = [
         correctAnswer: 1,
     },
 
-
     // --- Memory Recall (4 Qs) ---
     {
         id: 14,
@@ -200,7 +197,7 @@ export const iqTestQuestions: Question[] = [
     }
 ];
 
-export const calculateIQ = (rawScore: number, totalTime: number) => {
+export const calculateIQ = (rawScore: number) => {
     // A simplified mock IQ calculation
     // Base IQ 100
     // +2 for every correct answer * difficulty modifier?

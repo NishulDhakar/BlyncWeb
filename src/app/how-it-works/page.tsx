@@ -15,7 +15,7 @@ import {
     Zap,
     CheckCircle
 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
@@ -221,7 +221,7 @@ export default function HowItWorksPage() {
                         viewport={{ once: true }}
                         className="text-center mb-12"
                     >
-                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Skills You'll Develop</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Skills You&apos;ll Develop</h2>
                         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                             Our games are designed to target the exact cognitive abilities tested in placement assessments.
                         </p>
@@ -265,7 +265,7 @@ export default function HowItWorksPage() {
                         <Badge variant="outline" className="mb-4 px-4 py-2">Research-Backed</Badge>
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">The Cognitive Science Behind Our Platform</h2>
                         <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                            Our approach is grounded in decades of cognitive psychology research and neuroscience. Here's why it works.
+                            Our approach is grounded in decades of cognitive psychology research and neuroscience. Here&apos;s why it works.
                         </p>
                     </motion.div>
 
@@ -308,7 +308,7 @@ export default function HowItWorksPage() {
                     >
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">What to Expect: Your Progress Timeline</h2>
                         <p className="text-lg text-muted-foreground">
-                            Consistent practice yields measurable results. Here's what students typically experience:
+                            Consistent practice yields measurable results. Here&apos;s what students typically experience:
                         </p>
                     </motion.div>
 

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, Building2, ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
+import { Search, Building2, ArrowRight, CheckCircle2 } from "lucide-react";
 import { CompanyLogo } from "@/components/dashboard/CompanyLogo";
-import { COMPANIES, isCompanyLive, type CompanyEntry } from "@/data/companies";
+import { COMPANIES, isCompanyLive } from "@/data/companies";
 
 export default function CompaniesDirectoryClient() {
   const [search, setSearch] = useState("");

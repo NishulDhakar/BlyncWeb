@@ -3,7 +3,7 @@
 import { Question } from "@/lib/iq-test-data";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye } from "lucide-react";
 
 interface QuestionCardProps {
     question: Question;
@@ -38,7 +38,6 @@ export default function QuestionCard({ question, onAnswer }: QuestionCardProps) 
         }
         return () => clearInterval(interval);
     }, [question.type, memoryMode, timeLeftInMemory]);
-
 
     const handleOptionClick = (index: number) => {
         if (memoryMode === 'view') return; // Cannot answer while viewing

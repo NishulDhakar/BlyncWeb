@@ -1,16 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import Container from "@/components/common/Container";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import {
   Mail,
   MessageSquare,
-  Send,
-  MapPin,
-  Phone,
   Clock,
   Instagram,
   Linkedin,
@@ -63,7 +60,7 @@ export default function ContactPage() {
             </h1>
 
             <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Have questions about cognitive games or placement preparation? We're here to help! Reach out to us through any of the channels below.
+              Have questions about cognitive games or placement preparation? We&apos;re here to help! Reach out to us through any of the channels below.
             </p>
           </motion.div>
         </Container>
@@ -88,7 +85,7 @@ export default function ContactPage() {
                   </div>
                   <h3 className="text-lg font-semibold mb-2">Email Us</h3>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Send us an email and we'll respond within 24-48 hours
+                    Send us an email and we&apos;ll respond within 24-48 hours
                   </p>
                   <a
                     href="mailto:blyncgames@gmail.com"
@@ -188,47 +185,47 @@ export default function ContactPage() {
                   <div className="space-y-4">
                     <h3 className="font-semibold text-foreground mb-3">Common Questions:</h3>
                     <div className="space-y-2">
-                      <a href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      <Link href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → How do the cognitive games work?
-                      </a>
-                      <a href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → What companies use these tests?
-                      </a>
-                      <a href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → How long should I practice?
-                      </a>
-                      <a href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/#faq" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → Is the platform free to use?
-                      </a>
+                      </Link>
                     </div>
                   </div>
 
                   <div className="space-y-4">
                     <h3 className="font-semibold text-foreground mb-3">Resources:</h3>
                     <div className="space-y-2">
-                      <a href="/blog" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      <Link href="/blog" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → Read our blog articles
-                      </a>
-                      <a href="/how-it-works" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/how-it-works" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → Learn how it works
-                      </a>
-                      <a href="/about" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/about" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → About our platform
-                      </a>
-                      <a href="/games/memory" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
+                      </Link>
+                      <Link href="/games/memory" className="block text-sm text-muted-foreground hover:text-primary transition-colors">
                         → Start practicing
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-8 text-center">
-                  <a
+                  <Link
                     href="/#faq"
                     className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm"
                   >
                     View All FAQs
-                  </a>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
