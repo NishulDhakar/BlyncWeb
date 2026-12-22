@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { users, subscriptions, payments } from "@/lib/schema";
+import { getPaidThrough } from "@/lib/paid-through";
 import { eq } from "drizzle-orm";
 import { createHmac } from "crypto";
 import { NextResponse } from "next/server";
@@ -152,14 +153,34 @@ async function handleEvent(
 
     case "subscription.cancelled":
     case "subscription.completed": {
-      await db
-        .update(subscriptions)
-        .set({ status: "cancelled", expiresAt: new Date(), updatedAt: new Date() })
-        .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId));
+      const [sub] = await db
+        .select({ expiresAt: subscriptions.expiresAt })
+        .from(subscriptions)
+        .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId))
+        .limit(1);
+
+      // Stopping renewals must not take away time that is already paid for.
+      const now = new Date();
+      const expiresAt = getPaidThrough(
+        sub?.expiresAt,
+        event.payload?.subscription?.entity?.current_end,
+        now
+      );
 
       await db
+        .update(subscriptions)
+        .set({ status: "cancelled", expiresAt, updatedAt: now })
+        .where(eq(subscriptions.razorpaySubscriptionId, subscriptionId));
+
+      // While paid time is left, keep isPro as it is. getUserIsPro turns it off
+      // once expiresAt has passed.
+      await db
         .update(users)
-        .set({ isPro: false, subscriptionStatus: "cancelled" })
+        .set(
+          expiresAt > now
+            ? { subscriptionStatus: "cancelled" }
+            : { isPro: false, subscriptionStatus: "cancelled" }
+        )
         .where(eq(users.razorpaySubscriptionId, subscriptionId));
       break;
     }

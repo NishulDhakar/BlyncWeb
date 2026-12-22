@@ -47,7 +47,11 @@ export default function UpgradeModal() {
     setError(null);
 
     try {
-      const res = await fetch("/api/subscription/create", { method: "POST" });
+      const res = await fetch("/api/subscription/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: "monthly" }),
+      });
       if (!res.ok) {
         const body = await res.json();
         setError(body.error ?? "Failed to start checkout. Try again.");
