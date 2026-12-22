@@ -589,17 +589,6 @@ export function isCompanyLive(company: CompanyEntry): boolean {
   return Boolean(company.registrySlug) && gamesForCompany(company.registrySlug!).length > 0;
 }
 
-export function companiesByRegion(region: CompanyRegion): CompanyEntry[] {
-  return COMPANIES.filter((c) => c.region === region);
-}
-
-/** Featured row for the dashboard home — live companies first, then the biggest names. */
-export function popularCompanies(limit = 6): CompanyEntry[] {
-  const live = COMPANIES.filter(isCompanyLive);
-  const rest = COMPANIES.filter((c) => !isCompanyLive(c));
-  return [...live, ...rest].slice(0, limit);
-}
-
 const SKILL_KEYWORDS: readonly { match: RegExp; skill: string }[] = [
   { match: /memory|recall|digit span|flashback/i, skill: "Memory" },
   { match: /numerical|numerosity|digits|math/i, skill: "Numerical Reasoning" },

@@ -1,18 +1,13 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useIQTest } from "./useIQTest";
 import QuestionCard from "./QuestionCard";
 import { motion } from "framer-motion";
 
 import { Clock } from "lucide-react";
-import ResultScreen from "./ResultScreen";
 
 interface QuizScreenProps {
-    // onFinish is now handled internally by switching view state in container
-    // via the hook callback, but we might pass it down or handle it here.
-    // Actually, the hook handles logic, but the View switching is in Container.
-    // Let's make QuizScreen receive the start props or lift state up? 
-    // Better: QuizScreen *uses* useIQTest and just tells parent when done.
     onFinish: (result: any) => void;
 }
 
@@ -24,10 +19,8 @@ export default function QuizScreen({ onFinish }: QuizScreenProps) {
         totalQuestions,
         timeLeft,
         handleAnswer,
-        retry,
-        startGame // calling start game inside useEffect on mount
+        startGame
     } = useIQTest({ onFinish });
-
 
     // Format time mm:ss
     const formatTime = (seconds: number) => {
@@ -36,37 +29,18 @@ export default function QuizScreen({ onFinish }: QuizScreenProps) {
         return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
 
-    // Start the game on mount
-    // We need to trigger the hook's start function. 
-    // Ideally this component is only mounted when game starts.
-    // useIQTest hook has internal state 'start', 'playing', 'result'
-    // But our container also has ViewState. 
-    // To avoid dup state, let's just assume this component is only rendered when playing
-    // and we call startGame immediately.
-
-    // Actually, useIQTest manages the whole flow. 
-    // If we render <QuizScreen> it should probably just use the hook.
-    // But wait, useIQTest returns 'gameState'.
-    // If useIQTest is local to this component, it will re-init every time Container unmounts it.
-    // That's fine because Container mounts QuizScreen only when Playing.
-    // So we call startGame on mount.
-
-    // Correction: React 18 strict mode might double invoke. 
-    // Let's use a ref or just rely on the fact that init state is 'start'.
-    // We need to call startGame() to start the timer.
-
-    // Effect to start game on mount
-    const startedRef = require("react").useRef(false);
-    require("react").useEffect(() => {
+    // Start the timer once on mount; the ref guards against Strict Mode's double effect.
+    const startedRef = useRef(false);
+    useEffect(() => {
         if (!startedRef.current) {
             startGame();
             startedRef.current = true;
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     if (gameState === 'result') {
-        // If the hook finishes, it calls onFinish prop. 
-        // We can render null here or a loading state while parent switches.
+        // The parent swaps in the result screen once onFinish fires.
         return null;
     }
 

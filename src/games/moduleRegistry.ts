@@ -8,7 +8,7 @@
  *
  * Keep in sync with GAME_MODULES in ./GameMount.tsx.
  */
-export const REACT_GAME_SLUGS = [
+const REACT_GAME_SLUGS = [
   "bubble-math",
   "grid-puzzle",
   "path-finder",

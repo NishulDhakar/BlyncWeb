@@ -20,7 +20,7 @@ export interface LevelConfig {
 /* Constants */
 /* ------------------------------------------------------------------ */
 
-export const COLOR_POOL: Omit<ColorItem, 'id'>[] = [
+const COLOR_POOL: Omit<ColorItem, 'id'>[] = [
     { colorName: 'Red', twClass: 'bg-rose-500' },
     { colorName: 'Blue', twClass: 'bg-blue-500' },
     { colorName: 'Green', twClass: 'bg-emerald-500' },

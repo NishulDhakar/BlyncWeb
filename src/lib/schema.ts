@@ -46,23 +46,28 @@ export const sessions = pgTable("session", {
     .references(() => users.id, { onDelete: "cascade" }),
 });
 
-export const accounts = pgTable("account", {
-  id: text("id").primaryKey(),
-  accountId: text("accountId").notNull(),
-  providerId: text("providerId").notNull(),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  accessToken: text("accessToken"),
-  refreshToken: text("refreshToken"),
-  idToken: text("idToken"),
-  accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
-  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
-  scope: text("scope"),
-  password: text("password"),
-  createdAt: timestamp("createdAt").notNull(),
-  updatedAt: timestamp("updatedAt").notNull(),
-});
+export const accounts = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("accountId").notNull(),
+    providerId: text("providerId").notNull(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("accessToken"),
+    refreshToken: text("refreshToken"),
+    idToken: text("idToken"),
+    accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
+    refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("createdAt").notNull(),
+    updatedAt: timestamp("updatedAt").notNull(),
+  },
+  // Better Auth looks accounts up by provider on every OAuth sign-in
+  (table) => [index("account_account_id_provider_idx").on(table.accountId, table.providerId)]
+);
 
 export const verifications = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -86,7 +91,11 @@ export const gameScores = pgTable(
     score: integer("score").notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  (table) => [index("game_score_user_game_idx").on(table.userId, table.gameId)]
+  (table) => [
+    index("game_score_user_game_idx").on(table.userId, table.gameId),
+    index("game_score_game_score_idx").on(table.gameId, table.score.desc()),
+    index("game_score_user_created_idx").on(table.userId, table.createdAt.desc()),
+  ]
 );
 
 // ── Game Attempts (free-tier daily limit tracking) ────────────────────────────

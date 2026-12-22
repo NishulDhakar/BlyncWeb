@@ -11,7 +11,7 @@ export interface KnowledgeItem {
   content: string;
 }
 
-export const KNOWLEDGE_BASE: KnowledgeItem[] = [
+const KNOWLEDGE_BASE: KnowledgeItem[] = [
   // ─── PLATFORM OVERVIEW ─────────────────────────────────────────────────────
   {
     id: "platform-overview",

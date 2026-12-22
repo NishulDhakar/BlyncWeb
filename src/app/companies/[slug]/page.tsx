@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Gamepad2, Sparkles, Building2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Gamepad2, Sparkles } from "lucide-react";
 import { CompanyLogo } from "@/components/dashboard/CompanyLogo";
 import { COMPANIES, getCompany, inferSkills, isCompanyLive } from "@/data/companies";
 import { gamesForCompany, playHref } from "@/games/registry";

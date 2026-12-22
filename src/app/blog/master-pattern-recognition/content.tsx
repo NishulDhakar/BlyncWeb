@@ -62,7 +62,7 @@ export default function PatternRecognitionPageContent() {
                             <section>
                                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Why Pattern Recognition Matters</h2>
                                 <p className="leading-relaxed mb-4">
-                                    Pattern recognition is the cornerstone of cognitive ability tests used by companies like Capgemini and Cognizant. It's the ability to identify logical sequences, relationships, and structures within seemingly random information. This skill directly correlates with problem-solving ability—a quality every employer seeks.
+                                    Pattern recognition is the cornerstone of cognitive ability tests used by companies like Capgemini and Cognizant. It&apos;s the ability to identify logical sequences, relationships, and structures within seemingly random information. This skill directly correlates with problem-solving ability—a quality every employer seeks.
                                 </p>
                                 <p className="leading-relaxed">
                                     The good news? Pattern recognition is a learnable skill that dramatically improves with targeted practice and the right strategies. This guide shares 10 proven techniques used by top performers.
@@ -128,10 +128,10 @@ export default function PatternRecognitionPageContent() {
                             <section>
                                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Final Thoughts</h2>
                                 <p className="leading-relaxed mb-4">
-                                    Pattern recognition isn't about being naturally talented—it's about having the right strategies and practicing them consistently. These 10 techniques form the foundation of expert-level pattern recognition.
+                                    Pattern recognition isn&apos;t about being naturally talented—it&apos;s about having the right strategies and practicing them consistently. These 10 techniques form the foundation of expert-level pattern recognition.
                                 </p>
                                 <p className="leading-relaxed">
-                                    Start implementing one strategy at a time in your practice sessions. With consistent effort and the right approach, you'll develop pattern recognition skills that help you excel at placement tests and enhance your life-long problem-solving abilities.
+                                    Start implementing one strategy at a time in your practice sessions. With consistent effort and the right approach, you&apos;ll develop pattern recognition skills that help you excel at placement tests and enhance your life-long problem-solving abilities.
                                 </p>
                             </section>
 

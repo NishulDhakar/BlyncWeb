@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { PixelButton, FloatingPlatform, PixelCoin } from "./PixelComponents";
-import { Gamepad2, Sparkles, Zap } from "lucide-react";
+import { Gamepad2, Sparkles } from "lucide-react";
 import GameBackgroundGrid from "@/components/common/GameBackgroundGrid";
 
 export default function Hero() {

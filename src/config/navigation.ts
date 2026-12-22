@@ -13,20 +13,6 @@ const FOOTER_GAMES = [
     "path-finder",
 ];
 
-/**
- * Navigation configuration for the app header and footer.
- */
-export const mainNavItems = [
-    { label: "Home", href: "/" },
-    { label: "Games", href: "/dashboard/games" },
-    { label: "Memory Games", href: "/games/memory" },
-    { label: "IQ Tests", href: "/iq-tests" },
-    { label: "Blog", href: "/blog" },
-    
-    { label: "Leaderboard", href: "/leaderboard" },
-    { label: "How It Works", href: "/how-it-works" },
-] as const;
-
 export const footerNavItems = {
     /**
      * Footer game links point at the indexable /games/<category>/<slug> pages,

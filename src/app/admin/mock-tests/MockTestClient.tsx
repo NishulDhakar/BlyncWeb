@@ -19,7 +19,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { FileCheck2, Plus, Edit2, Copy, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Edit2, Copy, Trash2, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 

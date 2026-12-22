@@ -126,7 +126,6 @@ function genShapeFill(n: number): { figures: ShapeRowFigure[]; oddIndex: number;
 
   // All figures share same fill pattern
   const baseFilled = selected.map(() => Math.random() < 0.5);
-  const filledCount = baseFilled.filter(Boolean).length;
 
   function makeRow(overrideIndex?: number): ShapeRowFigure {
     const shapes = selected.map((form, i) => ({

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { auditLogs, systemSettings, users } from "@/lib/schema";
 import { requireAdmin, type AdminRole } from "./auth";
 import { logAdminAction } from "./audit";
-import { eq, desc, inArray, and } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function getAuditLogsList(page = 1, pageSize = 30) {

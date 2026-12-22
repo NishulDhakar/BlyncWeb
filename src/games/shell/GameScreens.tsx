@@ -19,7 +19,7 @@ export function LivesRow({ lives, max = 3 }: { lives: number; max?: number }) {
   );
 }
 
-export function StatTile({ label, value, icon: Icon }: {
+function StatTile({ label, value, icon: Icon }: {
   label: string;
   value: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
@@ -46,7 +46,7 @@ export function TimerBar({ timeLeft, timeLimit }: { timeLeft: number; timeLimit:
  * Per-question countdown: a bar that drains and the seconds beside it.
  * Turns red (and the number gets heavier) for the last few seconds.
  */
-export function QuestionTimer({ timeLeft, timeLimit, warnAt = 5 }: { timeLeft: number; timeLimit: number; warnAt?: number }) {
+function QuestionTimer({ timeLeft, timeLimit, warnAt = 5 }: { timeLeft: number; timeLimit: number; warnAt?: number }) {
   const low = timeLeft <= warnAt;
   return (
     <div className="flex items-center gap-3">

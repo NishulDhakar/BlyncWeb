@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Building2, Gamepad2, FileCheck2, Globe, ExternalLink, Activity } from "lucide-react";
+import { ArrowLeft, Gamepad2, FileCheck2, Globe, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export interface CompanyDetailClientProps {

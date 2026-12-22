@@ -2,8 +2,8 @@ import { NextRequest } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { users, userStreaks, gameScores } from "@/lib/schema";
-import { eq, desc } from "drizzle-orm";
+import { users, userStreaks } from "@/lib/schema";
+import { eq } from "drizzle-orm";
 import { retrieveKnowledge } from "@/lib/chatbot/knowledge";
 import { searchWebForPlacementInfo } from "@/lib/chatbot/search";
 

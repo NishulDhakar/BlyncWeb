@@ -7,7 +7,6 @@ import * as schema from "./schema";
 // Without this, each invocation creates a new postgres connection pool, which
 // exhausts Supabase's PgBouncer Session-mode pool_size cap (MaxClientsInSessionMode).
 declare global {
-    // eslint-disable-next-line no-var
     var _pgClient: ReturnType<typeof postgres> | undefined;
 }
 

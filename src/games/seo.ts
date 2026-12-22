@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import type { GameDefinition } from "./types";
-import { getGame, playHref, seoHref } from "./registry";
+import { getGame, seoHref } from "./registry";
 
 /**
  * Metadata and structured data derived from the registry.
@@ -154,30 +154,4 @@ export function faqSchema(game: GameDefinition) {
       acceptedAnswer: { "@type": "Answer", text: entry.answer },
     })),
   };
-}
-
-/** schema.org/HowTo built from the game's rules — earns rich results. */
-export function howToSchema(game: GameDefinition, steps: readonly string[]) {
-  if (!steps.length) return null;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: `How to play ${game.name}`,
-    description: game.tagline,
-    totalTime: `PT${game.duration.replace(/[^0-9-]/g, "").split("-").pop() ?? "5"}M`,
-    step: steps.map((step, i) => ({
-      "@type": "HowToStep",
-      position: i + 1,
-      name: `Step ${i + 1}`,
-      text: step,
-      url: `${absolute(seoHref(game))}#step-${i + 1}`,
-    })),
-  };
-}
-
-/** Convenience for the play route CTA. */
-export function gamePlayUrl(slug: string): string {
-  const game = getGame(slug);
-  return game ? playHref(game) : `/play/${slug}`;
 }

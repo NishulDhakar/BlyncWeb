@@ -1,4 +1,4 @@
-import { GAMES, getGame, liveGames, playHref } from "@/games/registry";
+import { GAMES, liveGames } from "@/games/registry";
 import type { GameCategory } from "@/games/types";
 
 /**
@@ -118,13 +118,9 @@ export const siteConfig = {
 // below are the shapes the existing SEO pages already consume, rebuilt from
 // that registry so a new game appears everywhere without another edit here.
 
-/** All game slugs. */
-export const gameSlugs = GAMES.map((game) => game.slug);
-
 /** Rule/guide pages that exist under /rules/. */
 export const ruleSlugs = GAMES.filter((game) => game.hasRulesPage).map((game) => game.slug);
 
-export type GameSlug = (typeof gameSlugs)[number];
 export type RuleSlug = (typeof ruleSlugs)[number];
 
 export interface GameConfig {
@@ -153,9 +149,3 @@ export const gamesConfig: GameConfig[] = liveGames().map((game) => ({
 }));
 
 export type GameCategorySlug = GameCategory;
-
-/** Playable URL for a slug. Delegates to the registry so there is one mapping. */
-export function getGamePlayUrl(slug: string): string {
-  const game = getGame(slug);
-  return game ? playHref(game) : `/play/${slug}`;
-}

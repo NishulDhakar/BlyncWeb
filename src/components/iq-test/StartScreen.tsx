@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { CoolMode } from "@/components/ui/cool-mode";
 import { Brain, Clock, Activity, Zap, Layers, Grid3X3, ArrowRight } from "lucide-react";

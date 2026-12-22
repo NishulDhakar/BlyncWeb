@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { gamesData } from "@/data/BlogData";
-import { ArrowLeft, Clock, Brain, Gamepad2, ChevronDown, Lock } from "lucide-react";
+import { Clock, Brain, Gamepad2, ChevronDown, Lock } from "lucide-react";
 import BackToDashboard from "@/components/common/BackToDashboard";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card } from "@/components/ui/card";
@@ -105,7 +105,6 @@ export default function BlogPage() {
                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
                   </div>
                 </div>
-
 
                 <AnimatePresence>
                   {openGame === game.id && (

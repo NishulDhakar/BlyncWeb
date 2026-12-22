@@ -19,7 +19,7 @@ export interface SessionProps {
   progress?: number;
 }
 
-export function GameMetric({ label, value, note, className, icon: Icon }: {
+function GameMetric({ label, value, note, className, icon: Icon }: {
   label: string;
   /** Small text beside the value, such as the score to beat. */
   note?: ReactNode;

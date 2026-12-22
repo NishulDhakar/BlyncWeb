@@ -20,15 +20,8 @@ export interface LevelDef {
 
 export type Move = { dx: number; dy: number };
 
-export const DIRECTIONS: Record<string, Move> = {
-    up: { dx: 0, dy: -1 },
-    down: { dx: 0, dy: 1 },
-    left: { dx: -1, dy: 0 },
-    right: { dx: 1, dy: 0 },
-};
-
 // Return a 2D array indicating which entity ID occupies each cell, or empty string.
-export function getGridCache(level: LevelDef, entities: Entity[]): string[][] {
+function getGridCache(level: LevelDef, entities: Entity[]): string[][] {
     const grid = Array.from({ length: level.rows }, () =>
         Array(level.cols).fill('')
     );

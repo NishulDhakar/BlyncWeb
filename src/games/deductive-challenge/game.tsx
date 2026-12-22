@@ -94,9 +94,6 @@ export default function DeductiveGame() {
 
   return (
     <div>
-      {/* <div className="fixed inset-0">
-        <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
-      </div> */}
       <>
         <GamePage score={correct} title="Deductive Challenge" level={level} timer={formatTime(sessionTime)} streak={streak}>
           <DeductiveChallengeUI

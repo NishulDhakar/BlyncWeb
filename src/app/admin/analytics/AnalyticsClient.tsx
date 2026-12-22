@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { MetricCard } from "@/components/admin/MetricCard";
 import type { AnalyticsData } from "@/features/admin/analyticsActions";
 import {
@@ -9,10 +9,7 @@ import {
   UserCheck,
   TrendingUp,
   Percent,
-  Gamepad2,
-  Building2,
   IndianRupee,
-  Calendar,
   Layers,
 } from "lucide-react";
 

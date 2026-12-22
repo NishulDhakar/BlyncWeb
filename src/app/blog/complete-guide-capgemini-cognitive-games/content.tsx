@@ -43,7 +43,7 @@ export default function CapgeminiGuidePageContent() {
                         </h1>
 
                         <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-6">
-                            Everything you need to know about Capgemini's game-based aptitude tests, including detailed breakdowns of each game type, scoring strategies, and preparation tips that actually work.
+                            Everything you need to know about Capgemini&apos;s game-based aptitude tests, including detailed breakdowns of each game type, scoring strategies, and preparation tips that actually work.
                         </p>
 
                         <div className="flex items-center gap-4 pt-6 border-t border-border/40">
@@ -71,10 +71,10 @@ export default function CapgeminiGuidePageContent() {
                             <section>
                                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Introduction</h2>
                                 <p className="leading-relaxed mb-4">
-                                    Capgemini's cognitive ability games have become a crucial part of their recruitment process, replacing traditional aptitude tests with interactive, game-based assessments. These games are designed to evaluate your logical reasoning, pattern recognition, memory, and problem-solving skills in a more engaging format. Understanding how these games work and how to prepare for them can significantly improve your chances of success in Capgemini placements.
+                                    Capgemini&apos;s cognitive ability games have become a crucial part of their recruitment process, replacing traditional aptitude tests with interactive, game-based assessments. These games are designed to evaluate your logical reasoning, pattern recognition, memory, and problem-solving skills in a more engaging format. Understanding how these games work and how to prepare for them can significantly improve your chances of success in Capgemini placements.
                                 </p>
                                 <p className="leading-relaxed">
-                                    In this comprehensive guide, we'll break down each game type, provide proven strategies, and share insider tips that will help you perform at your best. Whether you're preparing for your first Capgemini assessment or looking to improve your scores, this guide has everything you need.
+                                    In this comprehensive guide, we&apos;ll break down each game type, provide proven strategies, and share insider tips that will help you perform at your best. Whether you&apos;re preparing for your first Capgemini assessment or looking to improve your scores, this guide has everything you need.
                                 </p>
                             </section>
 
@@ -86,7 +86,7 @@ export default function CapgeminiGuidePageContent() {
                                     <CardContent className="pt-6">
                                         <h3 className="text-xl font-bold text-foreground mb-3">1. Switch Challenge</h3>
                                         <p className="mb-3">
-                                            The Switch Challenge tests your ability to follow complex rules and switch between different patterns quickly. You'll be presented with tiles that need to be arranged according to specific switching rules.
+                                            The Switch Challenge tests your ability to follow complex rules and switch between different patterns quickly. You&apos;ll be presented with tiles that need to be arranged according to specific switching rules.
                                         </p>
                                         <p className="font-semibold text-foreground mb-2">Key Skills Tested:</p>
                                         <ul className="list-disc pl-6 space-y-1">
@@ -99,7 +99,7 @@ export default function CapgeminiGuidePageContent() {
                                             <li>Read the rules carefully before starting—understanding is more important than speed initially</li>
                                             <li>Practice recognizing patterns quickly through repetition</li>
                                             <li>Start with easier levels to build confidence and muscle memory</li>
-                                            <li>Don't panic if you make mistakes—learn from them and adjust your approach</li>
+                                            <li>Don&apos;t panic if you make mistakes—learn from them and adjust your approach</li>
                                         </ul>
                                     </CardContent>
                                 </Card>
@@ -108,7 +108,7 @@ export default function CapgeminiGuidePageContent() {
                                     <CardContent className="pt-6">
                                         <h3 className="text-xl font-bold text-foreground mb-3">2. Grid Challenge</h3>
                                         <p className="mb-3">
-                                            Grid Challenge evaluates your spatial reasoning and memory. You'll need to remember the positions of objects in a grid and recall them after they're hidden. This game directly tests your working memory capacity.
+                                            Grid Challenge evaluates your spatial reasoning and memory. You&apos;ll need to remember the positions of objects in a grid and recall them after they&apos;re hidden. This game directly tests your working memory capacity.
                                         </p>
                                         <p className="font-semibold text-foreground mb-2">Key Skills Tested:</p>
                                         <ul className="list-disc pl-6 space-y-1">
@@ -130,7 +130,7 @@ export default function CapgeminiGuidePageContent() {
                                     <CardContent className="pt-6">
                                         <h3 className="text-xl font-bold text-foreground mb-3">3. Digit Challenge</h3>
                                         <p className="mb-3">
-                                            The Digit Challenge tests your numerical memory and processing speed. You'll be shown sequences of digits that you need to remember and reproduce accurately, often in reverse order or with manipulations.
+                                            The Digit Challenge tests your numerical memory and processing speed. You&apos;ll be shown sequences of digits that you need to remember and reproduce accurately, often in reverse order or with manipulations.
                                         </p>
                                         <p className="font-semibold text-foreground mb-2">Key Skills Tested:</p>
                                         <ul className="list-disc pl-6 space-y-1">
@@ -175,7 +175,7 @@ export default function CapgeminiGuidePageContent() {
                             <section>
                                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Preparation Timeline: 4-Week Plan</h2>
                                 <p className="leading-relaxed mb-6">
-                                    Structured preparation is key to success. Here's a proven 4-week plan that thousands of students have used to ace their Capgemini cognitive games:
+                                    Structured preparation is key to success. Here&apos;s a proven 4-week plan that thousands of students have used to ace their Capgemini cognitive games:
                                 </p>
 
                                 <div className="space-y-6">
@@ -231,7 +231,7 @@ export default function CapgeminiGuidePageContent() {
                                 <div className="space-y-4">
                                     <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
                                         <p className="font-semibold text-foreground mb-2">1. Skipping the Practice Phase</p>
-                                        <p>Some students try to optimize too early without building foundational skills. You can't develop speed without first understanding the mechanics thoroughly. Spend Week 1 building a strong foundation.</p>
+                                        <p>Some students try to optimize too early without building foundational skills. You can&apos;t develop speed without first understanding the mechanics thoroughly. Spend Week 1 building a strong foundation.</p>
                                     </div>
 
                                     <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
@@ -246,7 +246,7 @@ export default function CapgeminiGuidePageContent() {
 
                                     <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
                                         <p className="font-semibold text-foreground mb-2">4. Inconsistent Practice</p>
-                                        <p>Cramming all practice into the week before the test doesn't work. Cognitive skills need consistent, distributed practice to develop. Practice daily for best results.</p>
+                                        <p>Cramming all practice into the week before the test doesn&apos;t work. Cognitive skills need consistent, distributed practice to develop. Practice daily for best results.</p>
                                     </div>
                                 </div>
                             </section>
@@ -272,7 +272,7 @@ export default function CapgeminiGuidePageContent() {
                                     <Card className="border-l-4 border-l-primary bg-card/40">
                                         <CardContent className="pt-6">
                                             <p className="font-semibold text-foreground mb-2">💡 Practice at Different Times of Day</p>
-                                            <p>You don't know when your actual test will be scheduled. Practice at various times to ensure you can perform well regardless of time. This also helps you identify your peak performance hours.</p>
+                                            <p>You don&apos;t know when your actual test will be scheduled. Practice at various times to ensure you can perform well regardless of time. This also helps you identify your peak performance hours.</p>
                                         </CardContent>
                                     </Card>
 
@@ -289,13 +289,13 @@ export default function CapgeminiGuidePageContent() {
                             <section>
                                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Conclusion</h2>
                                 <p className="leading-relaxed mb-4">
-                                    Capgemini's cognitive ability games are challenging but entirely conquerable with the right preparation strategy. Success in these games comes down to three factors: understanding the game mechanics, consistent targeted practice, and maintaining the right mindset under pressure.
+                                    Capgemini&apos;s cognitive ability games are challenging but entirely conquerable with the right preparation strategy. Success in these games comes down to three factors: understanding the game mechanics, consistent targeted practice, and maintaining the right mindset under pressure.
                                 </p>
                                 <p className="leading-relaxed mb-4">
-                                    Remember that improvement takes time. Don't get discouraged if your initial scores are low—that's completely normal. With the 4-week preparation plan outlined in this guide and regular practice on our platform, you'll see significant improvement in your cognitive abilities and game performance.
+                                    Remember that improvement takes time. Don&apos;t get discouraged if your initial scores are low—that&apos;s completely normal. With the 4-week preparation plan outlined in this guide and regular practice on our platform, you&apos;ll see significant improvement in your cognitive abilities and game performance.
                                 </p>
                                 <p className="leading-relaxed">
-                                    The cognitive skills you develop through this preparation extend far beyond placement tests. You're building critical thinking, problem-solving, and mental agility that will benefit your entire career. Start practicing today, track your progress, and trust the process. Thousands of students have successfully cleared Capgemini's cognitive games using these strategies—you can too!
+                                    The cognitive skills you develop through this preparation extend far beyond placement tests. You&apos;re building critical thinking, problem-solving, and mental agility that will benefit your entire career. Start practicing today, track your progress, and trust the process. Thousands of students have successfully cleared Capgemini&apos;s cognitive games using these strategies—you can too!
                                 </p>
                             </section>
 

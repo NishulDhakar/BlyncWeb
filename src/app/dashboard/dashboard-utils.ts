@@ -12,7 +12,6 @@ export interface PerformanceOverview {
 
 export function computePerformanceOverview(
   totalGamesPlayed: number,
-  gameStats: readonly GameStat[],
   scoreHistory?: Record<string, ScoreEntry[]>
 ): PerformanceOverview {
   let accuracy = 0;
@@ -126,42 +125,6 @@ export interface PlacementReadinessData {
   milestoneTarget: number;
 }
 
-export function computePlacementReadiness(
-  totalGamesPlayed: number,
-  averageAccuracy: number
-): PlacementReadinessData {
-  if (totalGamesPlayed === 0) {
-    return {
-      score: 0,
-      gamesCompleted: 0,
-      gamesTotal: 20,
-      mockTestsCompleted: 0,
-      mockTestsTotal: 0,
-      accuracy: 0,
-      consistency: "Getting Started",
-      milestoneTitle: "Complete your first game",
-      milestoneProgress: 0,
-      milestoneTarget: 5,
-    };
-  }
-
-  const gamesCompleted = Math.min(20, totalGamesPlayed);
-  const score = Math.min(100, Math.round((gamesCompleted / 20) * 50 + (averageAccuracy / 100) * 50));
-
-  return {
-    score,
-    gamesCompleted,
-    gamesTotal: 20,
-    mockTestsCompleted: 0,
-    mockTestsTotal: 0,
-    accuracy: averageAccuracy,
-    consistency: gamesCompleted >= 10 ? "Strong" : gamesCompleted >= 5 ? "Good" : "Building",
-    milestoneTitle: "Complete 5 more games",
-    milestoneProgress: totalGamesPlayed % 5,
-    milestoneTarget: 5,
-  };
-}
-
 export interface CompanyPrepItem {
   company: CompanyEntry;
   totalGames: number;
@@ -267,41 +230,9 @@ export interface PersonalRecommendationData {
   actionHref: string;
 }
 
-export function buildPersonalRecommendation(continuePractice: ContinuePracticeItem[]): PersonalRecommendationData {
-  const played = continuePractice.filter((g) => g.attempts > 0);
-  if (played.length > 0) {
-    const lowest = [...played].sort((a, b) => a.accuracy - b.accuracy)[0];
-    return {
-      insight: `Your ${lowest.name} accuracy is ${lowest.accuracy}%.`,
-      rationale: `Practice 2 more rounds to sharpen your speed and score consistency.`,
-      actionLabel: `Practice ${lowest.name} →`,
-      actionHref: lowest.href,
-    };
-  }
-
-  return {
-    insight: "Begin your placement preparation with Switch Challenge.",
-    rationale: "Switch Challenge is the primary cognitive flexibility test in Capgemini and Cognizant rounds.",
-    actionLabel: "Start Switch Challenge →",
-    actionHref: "/play/switch-challenge",
-  };
-}
-
 export interface UserGoalData {
   goalTitle: string;
   progressPercent: number;
   nextStep: string;
   planHref: string;
-}
-
-export function buildUserGoal(readinessScore: number): UserGoalData {
-  return {
-    goalTitle: "Ace your target company assessment round.",
-    progressPercent: readinessScore,
-    nextStep:
-      readinessScore === 0
-        ? "Complete your first 3 cognitive game drills."
-        : "Practice daily to reach 90%+ readiness.",
-    planHref: "/games",
-  };
 }

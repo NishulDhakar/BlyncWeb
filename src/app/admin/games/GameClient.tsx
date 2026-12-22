@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
-  Gamepad2,
   Plus,
   Edit2,
   Copy,
