@@ -3,30 +3,37 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Play, Search, X } from "lucide-react";
-import { activeCategories, liveGames } from "@/games/registry";
+import { COMPANY_GROUPS, companyNamesFor, groupByCompany, isInCompanySet } from "@/games/companies";
+import { liveGames } from "@/games/registry";
+import type { CompanySlug } from "@/games/types";
 import GameArt from "@/games/art/GameArt";
+import CompanyGameSections from "./CompanyGameSections";
 import GameCard from "./GameCard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const games = liveGames();
-const categories = activeCategories();
+const companyTabs: { id: "all" | CompanySlug; label: string; count: number }[] = [
+  { id: "all", label: "All companies", count: games.length },
+  ...COMPANY_GROUPS.map(({ slug, label }) => ({ id: slug, label, count: games.filter((game) => isInCompanySet(game, slug)).length })),
+];
 
 export default function GamesHubClient() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+  const [company, setCompany] = useState<"all" | CompanySlug>("all");
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return games.filter((game) =>
-      (category === "all" || game.category === category) &&
-      [game.name, game.tagline, game.company, ...game.skills].join(" ").toLowerCase().includes(term)
+      (company === "all" || isInCompanySet(game, company)) &&
+      [game.name, game.tagline, game.category, ...companyNamesFor(game), ...game.skills].join(" ").toLowerCase().includes(term)
     );
-  }, [query, category]);
+  }, [query, company]);
+  const selected = COMPANY_GROUPS.find(({ slug }) => slug === company);
 
   function reset() {
     setQuery("");
-    setCategory("all");
+    setCompany("all");
   }
 
   return (
@@ -58,21 +65,24 @@ export default function GamesHubClient() {
 
       <section aria-labelledby="library-heading">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-          <h2 id="library-heading" className="font-heading text-2xl font-bold tracking-tight">All games</h2>
+          <h2 id="library-heading" className="font-heading text-2xl font-bold tracking-tight">Games by company</h2>
           <div className="relative w-full sm:w-80">
             <label htmlFor="game-search" className="sr-only">Search by game, company or skill</label>
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" />
             <Input id="game-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search games, companies or skills" className="h-11 bg-card pl-10" />
           </div>
         </div>
-        <div aria-label="Filter games by category" className="mb-4 flex flex-wrap gap-2">
-          {["all", ...categories].map((item) => (
-            <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium capitalize transition-colors", category === item ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground")}>
-              {item === "all" ? "All games" : item} <span className="ml-1 tabular-nums">{item === "all" ? games.length : games.filter((game) => game.category === item).length}</span>
+        <div role="group" aria-label="Filter games by company" className="mb-4 flex flex-wrap gap-2">
+          {companyTabs.map(({ id, label, count }) => (
+            <button key={id} type="button" aria-pressed={company === id} onClick={() => setCompany(id)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium transition-colors", company === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground")}>
+              {label} <span className="ml-1 tabular-nums">{count}</span>
             </button>
           ))}
         </div>
-        <p role="status" className="mb-5 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "challenge" : "challenges"}{category !== "all" ? ` in ${category}` : " available"}</p>
+        <p role="status" className="mb-8 text-sm text-muted-foreground">
+          {filtered.length} {filtered.length === 1 ? "game" : "games"}{selected ? ` in ${selected.label}` : ""}
+          {selected?.href && <>{" · "}<Link href={selected.href} className="font-medium text-foreground underline underline-offset-4">About the {selected.label} round</Link></>}
+        </p>
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
             <Search aria-hidden="true" className="mx-auto mb-4 size-7 text-muted-foreground" />
@@ -80,9 +90,11 @@ export default function GamesHubClient() {
             <p className="mt-2 text-sm text-muted-foreground">Try a game name, company or skill such as memory.</p>
             <Button variant="outline" onClick={reset} className="mt-5 min-h-11"><X aria-hidden="true" />Clear search and filters</Button>
           </div>
+        ) : company === "all" ? (
+          <CompanyGameSections groups={groupByCompany(filtered)} />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((game) => <li key={game.slug}><GameCard game={game} /></li>)}
+            {filtered.map((game) => <li key={game.slug}><GameCard game={game} showCompany={false} /></li>)}
           </ul>
         )}
       </section>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { gamesInCategory } from "@/games/registry";
 import type { GameCategory, GameDefinition } from "@/games/types";
+import { groupByCompany } from "@/games/companies";
+import CompanyGameSections from "./CompanyGameSections";
 import GameCard from "./GameCard";
 
 /**
@@ -35,12 +37,18 @@ export default function GameGrid({
     );
   }
 
+  // A category can mix companies, so split it. A list passed in is already one company's.
+  const groups = games ? [] : groupByCompany(items);
+  if (groups.length > 1) {
+    return <div className="mb-16"><CompanyGameSections groups={groups} /></div>;
+  }
+
   return (
     <section className="mb-16">
       {heading && <h2 className="mb-6 text-2xl font-semibold">{heading}</h2>}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((game) => (
-          <li key={game.slug}><GameCard game={game} /></li>
+          <li key={game.slug}><GameCard game={game} showCompany={!games} /></li>
         ))}
       </ul>
     </section>

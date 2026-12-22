@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/base/badges/chip";
 import { PillTab, PillTabList } from "@/components/base/tabs/pill-tab";
 import GameArt from "@/games/art/GameArt";
-import type { GameDefinition } from "@/games/types";
+import { COMPANY_GROUPS, companyNamesFor, groupByCompany, isInCompanySet } from "@/games/companies";
+import type { CompanySlug, GameDefinition } from "@/games/types";
 
 interface GameWithHref extends GameDefinition {
   href: string;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const CATEGORIES: { id: string; label: string }[] = [
-  { id: "all", label: "All" },
+  { id: "all", label: "All types" },
   { id: "cognitive", label: "Cognitive" },
   { id: "memory", label: "Memory" },
   { id: "quiz", label: "Quizzes" },
@@ -30,12 +31,9 @@ const CATEGORIES: { id: string; label: string }[] = [
   { id: "brain", label: "Brain & strategy" },
 ];
 
-const COMPANIES: { id: string; label: string }[] = [
+const COMPANIES: { id: "all" | CompanySlug; label: string }[] = [
   { id: "all", label: "All companies" },
-  { id: "capgemini", label: "Capgemini" },
-  { id: "cognizant", label: "Cognizant" },
-  { id: "accenture", label: "Accenture" },
-  { id: "general", label: "General" },
+  ...COMPANY_GROUPS.map(({ slug, label }) => ({ id: slug, label })),
 ];
 
 const DIFFICULTIES = ["all", "easy", "medium", "hard"] as const;
@@ -49,8 +47,8 @@ const DIFFICULTY_DOT: Record<string, string> = {
 const selectClass =
   "h-10 w-full min-w-0 cursor-pointer rounded-2lg border border-border-button-default bg-background-primary-default px-3 text-body-medium text-text-primary shadow-xs transition-colors hover:border-border-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring sm:w-auto";
 
-function companyLabel(company: string) {
-  return company === "general" ? "General" : company.charAt(0).toUpperCase() + company.slice(1);
+function companyLabel(company: CompanySlug) {
+  return COMPANY_GROUPS.find(({ slug }) => slug === company)?.label ?? company;
 }
 
 export default function GamesDirectoryClient({ games, initialSearch = "" }: Props) {
@@ -58,26 +56,25 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
   const isPro = user?.isPro ?? false;
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedCompany, setSelectedCompany] = useState("all");
+  const [selectedCompany, setSelectedCompany] = useState<"all" | CompanySlug>("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
 
   const freeGame = useMemo(() => games.find((g) => isFreeTrialGame(g.slug)), [games]);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: games.length };
-    for (const g of games) counts[g.category] = (counts[g.category] ?? 0) + 1;
-    return counts;
-  }, [games]);
+  const companyCounts = useMemo(
+    () => new Map(COMPANIES.map(({ id }) => [id, id === "all" ? games.length : games.filter((g) => isInCompanySet(g, id)).length])),
+    [games],
+  );
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = games.filter((game) => {
       if (q) {
-        const haystack = [game.name, game.tagline, game.company, ...game.skills].join(" ").toLowerCase();
+        const haystack = [game.name, game.tagline, game.category, ...companyNamesFor(game), ...game.skills].join(" ").toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       if (selectedCategory !== "all" && game.category !== selectedCategory) return false;
-      if (selectedCompany !== "all" && game.company !== selectedCompany) return false;
+      if (selectedCompany !== "all" && !isInCompanySet(game, selectedCompany)) return false;
       if (selectedDifficulty !== "all" && game.difficulty !== selectedDifficulty) return false;
       return true;
     });
@@ -87,6 +84,9 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
     }
     return list;
   }, [games, searchQuery, selectedCategory, selectedCompany, selectedDifficulty, isPro]);
+
+  // One company shows as a single list. Otherwise each company gets its own block.
+  const groups = selectedCompany === "all" ? groupByCompany(filteredGames) : [{ slug: selectedCompany, label: companyLabel(selectedCompany), description: "", games: filteredGames }];
 
   const hasFilters =
     searchQuery !== "" || selectedCategory !== "all" || selectedCompany !== "all" || selectedDifficulty !== "all";
@@ -165,16 +165,16 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
             />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex">
-            <label className="sr-only" htmlFor="games-company">
-              Company
+            <label className="sr-only" htmlFor="games-type">
+              Type
             </label>
             <select
-              id="games-company"
-              value={selectedCompany}
-              onChange={(e) => setSelectedCompany(e.target.value)}
+              id="games-type"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
               className={selectClass}
             >
-              {COMPANIES.map((c) => (
+              {CATEGORIES.filter((c) => c.id === "all" || games.some((g) => g.category === c.id)).map((c) => (
                 <option key={c.id} value={c.id} className="bg-popover text-popover-foreground">
                   {c.label}
                 </option>
@@ -198,18 +198,18 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
           </div>
         </div>
 
-        {/* Category pills scroll sideways on small screens instead of wrapping into rows */}
+        {/* Company pills scroll sideways on small screens instead of wrapping into rows */}
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <PillTabList aria-label="Filter by category" className="min-w-max">
-            {CATEGORIES.filter((c) => (categoryCounts[c.id] ?? 0) > 0).map((cat) => (
+          <PillTabList aria-label="Filter by company" className="min-w-max">
+            {COMPANIES.map(({ id, label }) => (
               <PillTab
-                key={cat.id}
-                isSelected={selectedCategory === cat.id}
-                onSelect={() => setSelectedCategory(cat.id)}
+                key={id}
+                isSelected={selectedCompany === id}
+                onSelect={() => setSelectedCompany(id)}
                 className="px-3 py-1.5"
               >
-                {cat.label}
-                <span className="ml-1.5 tabular-nums opacity-60">{categoryCounts[cat.id]}</span>
+                {label}
+                <span className="ml-1.5 tabular-nums opacity-60">{companyCounts.get(id)}</span>
               </PillTab>
             ))}
           </PillTabList>
@@ -248,13 +248,21 @@ export default function GamesDirectoryClient({ games, initialSearch = "" }: Prop
           </Button>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
-          {filteredGames.map((game) => (
-            <li key={game.slug}>
-              <GameCard game={game} isPro={isPro} />
-            </li>
+        <div className="flex flex-col gap-10">
+          {groups.map(({ slug, label, description, games: companyGames }) => (
+            <section key={slug} aria-labelledby={`${slug}-games`}>
+              <h2 id={`${slug}-games`} className="font-heading text-xl font-bold tracking-tight text-text-primary">{label}</h2>
+              {description && <p className="mt-1 text-body-regular text-muted-foreground">{description}</p>}
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+                {companyGames.map((game) => (
+                  <li key={game.slug}>
+                    <GameCard game={game} isPro={isPro} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
@@ -269,7 +277,7 @@ function GameCard({ game, isPro }: { game: GameWithHref; isPro: boolean }) {
       <GameArt slug={game.slug} />
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="font-heading text-lg font-bold leading-6 tracking-tight">
+          <h3 className="font-heading text-lg font-bold leading-6 tracking-tight">
             {/* A locked game opens its own Pro page, which names the game and its price. */}
             <Link
               href={game.href}
@@ -277,7 +285,7 @@ function GameCard({ game, isPro }: { game: GameWithHref; isPro: boolean }) {
             >
               {game.name}
             </Link>
-          </h2>
+          </h3>
           {!isPro &&
             (free ? (
               <Chip color="lime" variant="caption" className="shrink-0">Free</Chip>
@@ -292,7 +300,6 @@ function GameCard({ game, isPro }: { game: GameWithHref; isPro: boolean }) {
 
         <div className="mt-3 flex min-h-11 items-center gap-3">
           <p className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span>{companyLabel(game.company)}</span>
             <span className="inline-flex items-center gap-1"><Clock className="size-3" aria-hidden="true" />{game.duration}</span>
             <span className="inline-flex items-center gap-1.5 capitalize">
               <span aria-hidden="true" className={cn("size-1.5 rounded-full", DIFFICULTY_DOT[game.difficulty])} />

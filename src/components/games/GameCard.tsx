@@ -18,15 +18,17 @@ const COMPANY_LABEL: Record<GameDefinition["company"], string | null> = {
  * you do in it, and how long it takes. The whole card opens the guide, and the
  * play button goes straight to the round. Safe in server and client trees.
  */
-export default function GameCard({ game, headingLevel: Heading = "h3", showPlay = true, className }: {
+export default function GameCard({ game, headingLevel: Heading = "h3", showPlay = true, showCompany = true, className }: {
   game: GameDefinition;
   headingLevel?: "h2" | "h3";
   /** Hide the direct play link where the card only introduces the game. */
   showPlay?: boolean;
+  /** Hide the company name where the list is already for one company. */
+  showCompany?: boolean;
   className?: string;
 }) {
   const free = isFreeTrialGame(game.slug) || !game.pro;
-  const company = COMPANY_LABEL[game.company];
+  const company = showCompany && COMPANY_LABEL[game.company];
 
   return (
     <article className={cn("group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/60 hover:shadow-[0_16px_40px_-24px_rgb(15_40_90/0.45)]", className)}>
