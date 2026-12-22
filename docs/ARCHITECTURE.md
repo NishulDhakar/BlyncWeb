@@ -188,6 +188,10 @@ That is it — no new route file, no sitemap edit, no new card component.
 The schema lives in `src/lib/schema.ts`. Run `pnpm db:push` to apply it to the
 database in `DIRECT_URL`.
 
+Every table definition must end with `.enableRLS()`. Without it, `pnpm db:push`
+turns row-level security off and the table becomes readable through Supabase's
+public API. The app connects as the table owner, so no policies are needed.
+
 ## Key External Services
 
 - **Auth callback**: configured in Google Cloud Console + Better Auth
