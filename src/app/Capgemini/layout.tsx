@@ -1,8 +1,5 @@
 import { Metadata } from "next";
-import { getCachedSession } from "@/lib/auth";
-import { getUserIsPro } from "@/lib/subscription";
-import { UserProvider } from "@/context/UserContext";
-import Header from "@/components/common/Header";
+import PublicShell from "@/components/common/PublicShell";
 
 export const metadata: Metadata = {
   description:
@@ -16,33 +13,11 @@ export const metadata: Metadata = {
     "game based aptitude test capgemini",
     "capgemini assessment test pattern",
     "capgemini aptitude questions",
-    "capgemini previous year questions",
     "capgemini online test papers with answers",
     "capgemini technical assessment questions"
   ],
 };
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  let user: any = null;
-
-  try {
-    const session = await getCachedSession();
-    if (session?.user) {
-      const isPro = await getUserIsPro(session.user.id);
-      user = { ...session.user, isPro };
-    }
-  } catch {
-    // DB unreachable or unauthenticated
-  }
-
-  return (
-    <UserProvider user={user}>
-      <Header />
-      <main className="flex-1 p-6">{children}</main>
-    </UserProvider>
-  );
+export default function CapgeminiLayout({ children }: { children: React.ReactNode }) {
+  return <PublicShell>{children}</PublicShell>;
 }

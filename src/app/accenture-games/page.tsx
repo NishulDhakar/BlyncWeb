@@ -1,11 +1,14 @@
 import { Metadata } from "next";
+import CompanyFaq from "@/components/seo/CompanyFaq";
+import GameGrid from "@/components/games/GameGrid";
 import { siteConfig } from "@/config/site";
+import { gamesForCompany } from "@/games/registry";
 import AccentureGamesClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Accenture Cognitive Assessment Games 2026 | Pattern & Logic Practice",
+  title: "Accenture Games Practice: Bubble & Path Finder",
   description:
-    "Prepare for the Accenture cognitive assessment & game-based round. Practice critical thinking, abstract reasoning, deductive puzzles, and memory challenges with Blync Pro.",
+    "Practise Accenture-style cognitive games: Bubble Math, Path Finder, Key & Door and Grid Puzzle. Free guides with worked examples, timed rounds with Blync Pro.",
   keywords: [
     "accenture cognitive assessment",
     "accenture game based aptitude test",
@@ -20,9 +23,9 @@ export const metadata: Metadata = {
     canonical: `${siteConfig.url}/accenture-games`,
   },
   openGraph: {
-    title: "Accenture Cognitive Assessment Games 2026 | Blync Pro",
+    title: "Accenture Games Practice: Bubble & Path Finder | Blync",
     description:
-      "Practice Accenture cognitive assessment & game rounds with Blync Pro. Pattern recognition, deductive logic, and memory challenges for 2026 placements.",
+      "Accenture-style bubble game, Path Finder, Key & Door and memory grid practice. Free guides, timed rounds with Blync Pro.",
     url: `${siteConfig.url}/accenture-games`,
     type: "website",
     images: [
@@ -36,73 +39,40 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Accenture Cognitive Assessment Games 2026 | Blync Pro",
-    description: "Practice Accenture placement games online. Deductive logic, memory, and cognitive challenges with Blync Pro.",
+    title: "Accenture Games Practice: Bubble & Path Finder | Blync",
+    description: "Accenture-style bubble game, Path Finder, Key & Door and memory grid practice. Free guides, timed rounds with Blync Pro.",
     images: [`${siteConfig.url}/og-logo.png`],
   },
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
+const faq = [
     {
-      "@type": "Question",
-      name: "What games are asked in the Accenture cognitive assessment?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "The Accenture cognitive round assesses critical thinking, abstract reasoning, numerical ability, and spatial memory through interactive challenge modules.",
-      },
+        question: "Which Accenture games can I practise here?",
+        answer:
+            "Bubble Math, where you pop sums in order. Path Finder, where you rotate blocks to complete a route. Key & Door, where you collect a key and leave through one-way doors. Grid Puzzle, where you remember blinking dots between symmetry questions.",
     },
     {
-      "@type": "Question",
-      name: "Is the Accenture cognitive assessment an elimination round?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes, the cognitive assessment is an elimination stage. Clearing the sectional cutoffs is mandatory to qualify for the technical assessment and interview.",
-      },
+        question: "How does the Accenture bubble game work?",
+        answer:
+            "Each bubble holds a small calculation. Work out all the values, then tap the bubbles in ascending or descending order, as the round asks, before the timer runs out.",
     },
     {
-      "@type": "Question",
-      name: "How can I prepare for Accenture placement games on Blync?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Practice actual placement games on Blync simulating time pressure, pattern inference, and spatial recall to maximize your score.",
-      },
+        question: "Is the Accenture cognitive assessment an elimination round?",
+        answer:
+            "It depends on the role and the hiring drive. Check your assessment invitation or ask your placement cell for the rules that apply to you.",
     },
-  ],
-};
-
-const softwareSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Blync Accenture Prep",
-  operatingSystem: "Web",
-  applicationCategory: "EducationalApplication",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: 4.9,
-    reviewCount: 1140,
-  },
-  offers: {
-    "@type": "Offer",
-    price: "49",
-    priceCurrency: "INR",
-  },
-};
+    {
+        question: "Can I practise Accenture games for free?",
+        answer:
+            "The guides and worked examples are free and need no account. The timed games need Blync Pro, from ₹49 per month. Switch Challenge is free to play with an account.",
+    },
+];
 
 export default function AccentureGamesPage() {
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
-      />
-      <AccentureGamesClient />
-    </>
-  );
+    return (
+        <AccentureGamesClient>
+            <GameGrid games={gamesForCompany("accenture")} heading="Accenture practice games" />
+            <CompanyFaq heading="Accenture games: common questions" entries={faq} />
+        </AccentureGamesClient>
+    );
 }

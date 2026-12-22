@@ -60,13 +60,13 @@ export const gridChallengeRules: RuleData = {
 export const inductiveChallengeRules: RuleData = {
   title: "Inductive Challenge",
   description:
-    "Evaluate abstract geometric diagrams to discover the underlying transformation rule. Identify which figure or pair of figures logically satisfies the derived rule.",
+    "You see a set of figures. All but one follow the same rule, such as the number of lines or which shapes are filled. Find the rule, then pick the figure that breaks it.",
   howToPlay: [
-    "Examine the top set of paired diagrams to understand the relationship (rotation, shading, count, inversion, or scale).",
-    "Formulate an inductive rule that applies universally to the valid diagrams.",
-    "Compare the question diagram against your rule to determine the missing pair or figure.",
-    "Eliminate options that violate even a single geometric constraint.",
-    "Focus on rule consistency across shape count, orientation, and color fills.",
+    "Look at all the figures and count something simple first: lines, shapes or filled cells.",
+    "If the counts match, compare details such as which line is broken or which shape is filled.",
+    "Tap the figure that does not follow the rule the others share.",
+    "The rule is shown after each answer, so you can learn the pattern types as you go.",
+    "You have 30 seconds per question and 3 minutes in total.",
   ],
   playLink: "/play/inductive-challenge",
 };

@@ -12,7 +12,7 @@ import PublicShell from "@/components/common/PublicShell";
  * which keeps it out of the index entirely.
  */
 export const metadata: Metadata = {
-  title: "Online IQ Assessment & Cognitive Breakdown | Blync Pro",
+  title: "Online IQ Assessment & Cognitive Breakdown",
   description:
     "Take an in-depth IQ-style test measuring logical reasoning, pattern recognition and spatial ability. Timed rounds, instant scoring, and percentile metrics with Blync Pro.",
   keywords: ["iq test online", "iq test with results", "logical reasoning test online", "pattern recognition iq test", "cognitive test"],

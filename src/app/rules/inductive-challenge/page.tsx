@@ -3,8 +3,8 @@ import { inductiveChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Inductive Challenge Practice Guide 2026 — Capgemini Prep | Blync",
-  description: "Master Inductive Challenge for Capgemini cognitive test. Abstract reasoning practice, pattern tips, rules & expert guide with Blync Pro.",
+  title: "Inductive Challenge Rules: How to Play, With Examples",
+  description: "Inductive Challenge rules in plain words: how to find the rule most figures share, a worked example and the mistakes to avoid.",
   keywords: [
     "inductive challenge",
     "inductive challenge practice",
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
     canonical: "https://www.gamifiedaptitude.com/rules/inductive-challenge",
   },
   openGraph: {
-    title: "Inductive Challenge Practice Guide 2026 — Capgemini Prep",
-    description: "Inductive Challenge practice guide for Capgemini placement. Abstract reasoning tips & mock tests with Blync Pro.",
+    title: "Inductive Challenge Rules: How to Play, With Examples",
+    description: "Inductive Challenge rules in plain words: how to find the rule most figures share, a worked example and the mistakes to avoid.",
     url: "https://www.gamifiedaptitude.com/rules/inductive-challenge",
     type: "article",
   },

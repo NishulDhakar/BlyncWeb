@@ -12,15 +12,15 @@ import PublicShell from "@/components/common/PublicShell";
  * which keeps it out of the index entirely.
  */
 export const metadata: Metadata = {
-  title: "About Blync — Free Game-Based Aptitude Practice for Placements",
+  title: "About Blync: Game-Based Aptitude Practice for Placements",
   description:
-    "Blync is a free platform for practising the game-based cognitive aptitude rounds used by Capgemini, Cognizant and Accenture. Learn who builds it and why it stays free.",
-  keywords: ["about blync", "cognitive games platform", "free aptitude practice platform", "game based aptitude test website"],
+    "Blync helps students practise the game-based aptitude rounds used in campus hiring by Capgemini, Cognizant and Accenture. See who builds it and how it works.",
+  keywords: ["about blync", "cognitive games platform", "aptitude practice platform", "game based aptitude test website"],
   alternates: { canonical: `${siteConfig.url}/about` },
   openGraph: {
-    title: "About Blync — Free Game-Based Aptitude Practice for Placements | Blync",
+    title: "About Blync: Game-Based Aptitude Practice for Placements | Blync",
     description:
-      "Blync is a free platform for practising the game-based cognitive aptitude rounds used by Capgemini, Cognizant and Accenture. Learn who builds it and why it stays free.",
+      "Blync helps students practise the game-based aptitude rounds used in campus hiring by Capgemini, Cognizant and Accenture. See who builds it and how it works.",
     url: `${siteConfig.url}/about`,
     type: "website",
     siteName: siteConfig.name,
@@ -29,15 +29,15 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "About Blync — Free Game-Based Aptitude Practice for Placements — Blync",
+        alt: "About Blync: Game-Based Aptitude Practice for Placements — Blync",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Blync — Free Game-Based Aptitude Practice for Placements | Blync",
+    title: "About Blync: Game-Based Aptitude Practice for Placements | Blync",
     description:
-      "Blync is a free platform for practising the game-based cognitive aptitude rounds used by Capgemini, Cognizant and Accenture. Learn who builds it and why it stays free.",
+      "Blync helps students practise the game-based aptitude rounds used in campus hiring by Capgemini, Cognizant and Accenture. See who builds it and how it works.",
     images: [siteConfig.ogImage],
   },
 };

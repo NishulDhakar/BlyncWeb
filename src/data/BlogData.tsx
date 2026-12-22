@@ -13,14 +13,14 @@ export const gamesData: GameData[] = [
     id: 5,
     name: "Switch Challenge",
     typeOfQuestions:
-      "Match the displayed color names with their actual colors as quickly as possible",
+      "Find the operator that rearranged the input row into the output row.",
     duration: "6 mins",
     description:
-      "Sequence of geometrical shapes or color names goes through a switch code. The challenge is match the correct output or actual colors, not the misleading text.",
+      "A row of symbols goes through a switch code and comes out in a new order. Work out which code, such as 3241, produced the output.",
     howToPlay: [
-      "You will see color names shown in different font colors.",
-      "Click the option that matches the actual color (not the text meaning).",
-      "Gain points for correct matches. Wrong selections reduce your score.",
+      "Compare the input row with the output row.",
+      "Each number in the operator says which input symbol to take, in order.",
+      "Tap the operator that matches. Later rounds chain two operators.",
     ],
     playLink: "/play/switch-challenge",
   },
@@ -43,14 +43,14 @@ export const gamesData: GameData[] = [
     id: 2,
     name: "Inductive Challenge",
     typeOfQuestions:
-      "Visual reasoning where you identify the figure that continues a sequence or matches a given rule.",
+      "Visual reasoning where you find the figure that breaks the rule.",
     duration: "6 mins",
     description:
-      "You are shown a sequence of figures that follow a logical pattern. Your task is to pick the figure that best completes the sequence.",
+      "You are shown a set of figures. All but one follow the same rule. Find the rule and pick the figure that breaks it.",
     howToPlay: [
-      "Observe the figure sequence carefully.",
-      "Identify the logical rule behind the sequence.",
-      "Select the figure that best continues the sequence.",
+      "Compare the figures and look for what most of them share.",
+      "Check counts first, then details such as fill or broken lines.",
+      "Select the figure that does not follow the rule.",
       "The faster and more accurate you are, the better your score.",
     ],
     playLink: "/play/inductive-challenge",
@@ -62,12 +62,11 @@ export const gamesData: GameData[] = [
       "Tests multitasking ability — compare grids and remember positions of coordinates.",
     duration: "6 mins",
     description:
-      "Memorize a matrix of characters and determine if the rows remain in non-decreasing order after sorting each row alphabetically.",
+      "Remember where dots blink on a grid while you answer symmetry questions, then tap the dots in the order they appeared.",
     howToPlay: [
-      "You will be shown a grid of letters.",
-      "Sort each row alphabetically.",
-      "Check if the columns are also in alphabetical order from top to bottom.",
-      "Select 'YES' or 'NO' based on your answer.",
+      "Watch each dot blink and remember its position.",
+      "Between dots, decide quickly whether the figure is symmetrical.",
+      "At the end, tap the remembered dots in the order they appeared.",
     ],
     playLink: "/play/grid-challenge",
   },

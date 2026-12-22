@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site";
 import CognitiveGamesProblemSolvingContent from "./content";
 
 export const metadata: Metadata = {
-  title: "How Cognitive Games Improve Your Problem-Solving Skills | Blync",
+  title: "How Cognitive Games Improve Your Problem-Solving Skills",
   description:
     "Discover the neuroscience and cognitive psychology behind game-based training. Learn how playing cognitive games enhances problem solving, fluid intelligence, and placement aptitude test scores.",
   keywords: [

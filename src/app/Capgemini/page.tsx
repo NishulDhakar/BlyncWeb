@@ -3,9 +3,9 @@ import { siteConfig } from "@/config/site";
 import CapgeminiClient from "./CapgeminiClient";
 
 export const metadata: Metadata = {
-  title: "Capgemini Game Based Aptitude Test 2026 — Practice & Prep | Blync Pro",
+  title: "Capgemini Game Based Aptitude Test 2026: Guide",
   description:
-    "Complete guide to Capgemini's game-based aptitude test. Practice all 6 cognitive games — Switch, Grid, Digit, Motion, Inductive & Deductive with Blync Pro. 5,000+ students prepared.",
+    "How the Capgemini game-based aptitude round works, with free guides to all 6 games: Switch, Grid, Digit, Motion, Inductive and Deductive. Timed play with Blync Pro.",
   keywords: [
     "capgemini game based aptitude test",
     "capgemini game based aptitude",

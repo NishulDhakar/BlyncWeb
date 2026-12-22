@@ -11,6 +11,12 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+const DEDICATED_HUBS: Record<string, string | undefined> = {
+  capgemini: "/Capgemini",
+  cognizant: "/cognizant-games",
+  accenture: "/accenture-games",
+};
+
 export function generateStaticParams() {
   return COMPANIES.map((c) => ({ slug: c.slug }));
 }
@@ -23,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Company Assessment" };
   }
 
-  const title = `${company.name} Game-Based Aptitude & Placement Assessment 2026 | Blync`;
+  const title = `${company.name} Game-Based Aptitude & Placement Assessment 2026`;
   const description = `Prepare for the ${company.name} recruitment round. Practice ${company.assessmentLabel} games (${company.games.slice(0, 3).join(", ")}) with real placement drills.`;
 
   return {
@@ -35,9 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${company.name.toLowerCase()} placement 2026`,
       ...company.games.map((g) => `${company.name.toLowerCase()} ${g.toLowerCase()}`),
     ],
+    // Capgemini, Cognizant and Accenture each have a full hub, so their short
+    // directory page points there. Companies with no games yet are only a
+    // placeholder, so they stay out of the index until games exist.
     alternates: {
-      canonical: `${siteConfig.url}/companies/${company.slug}`,
+      canonical: `${siteConfig.url}${DEDICATED_HUBS[company.slug] ?? `/companies/${company.slug}`}`,
     },
+    ...(isCompanyLive(company) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,
@@ -57,14 +67,7 @@ export default async function PublicCompanyPage({ params }: Props) {
   const skills = inferSkills(company.games);
 
   // Dedicated landing pages
-  const dedicatedHub =
-    company.slug === "capgemini"
-      ? "/Capgemini"
-      : company.slug === "cognizant"
-      ? "/cognizant-games"
-      : company.slug === "accenture"
-      ? "/accenture-games"
-      : null;
+  const dedicatedHub = DEDICATED_HUBS[company.slug] ?? null;
 
   return (
     <div className="min-h-screen bg-background text-foreground py-10 px-4 sm:px-6 lg:px-8">

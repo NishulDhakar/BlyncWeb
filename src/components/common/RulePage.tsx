@@ -7,6 +7,7 @@ import { useUser } from "@/context/UserContext";
 import { liveGames, playHref, seoHref } from "@/games/registry";
 import PracticeGuideSection from "@/components/games/PracticeGuideSection";
 import { Button } from "@/components/ui/button";
+import { isFreeTrialGame } from "@/games/freeTrial";
 
 export interface RuleData {
   title: string;
@@ -19,6 +20,8 @@ export interface RuleData {
 export default function RulePage({ data }: { data: RuleData }) {
   const user = useUser();
   const game = liveGames().find((entry) => playHref(entry) === data.playLink);
+  const free = game ? isFreeTrialGame(game.slug) : false;
+  const canPlay = free || Boolean(user?.isPro);
   const guideHref = game ? seoHref(game) : "/games";
 
   return (
@@ -58,9 +61,10 @@ export default function RulePage({ data }: { data: RuleData }) {
         )}
         <section aria-labelledby="next-heading" className="mt-8 rounded-2xl border border-border bg-secondary/40 p-5 sm:p-7">
           <h2 id="next-heading" className="text-xl font-semibold">Ready for a timed session?</h2>
-          <p className="mt-2 text-sm leading-7 text-muted-foreground">This guide is free to read. Timed games require an active Blync Pro subscription. Review the plans before you choose.</p>
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">{free ? `${data.title} is free to play. You only need an account.` : "This guide is free to read. Timed games require an active Blync Pro subscription. Review the plans before you choose."}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild className="min-h-11"><Link href={user?.isPro ? data.playLink : "/pricing"}>{user?.isPro ? <Play aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}{user?.isPro ? "Start timed practice" : "View Pro plans"}</Link></Button>
+            <Button asChild className="min-h-11"><Link href={canPlay ? data.playLink : "/pricing"}>{canPlay ? <Play aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}{canPlay ? "Start timed practice" : "View Pro plans"}</Link></Button>
+            {game && <Button asChild variant="outline" className="min-h-11"><Link href={guideHref}>{data.title} practice page</Link></Button>}
             <Button asChild variant="outline" className="min-h-11"><Link href="/games">Explore other challenges</Link></Button>
           </div>
         </section>

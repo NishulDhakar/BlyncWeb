@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Page Not Found | Blync",
+  title: "Page Not Found",
   description:
     "The page you're looking for doesn't exist. Explore our cognitive games and aptitude practice challenges.",
 };

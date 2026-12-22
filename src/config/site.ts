@@ -43,7 +43,6 @@ export const siteConfig = {
     "capgemini aptitude test",
     "capgemini technical assessment questions",
     "aptitude questions for capgemini",
-    "capgemini previous year questions",
     "capgemini online test papers with answers",
     "capgemini assessment test",
     "capgemini syllabus",

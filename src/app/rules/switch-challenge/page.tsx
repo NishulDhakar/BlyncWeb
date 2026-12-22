@@ -3,8 +3,8 @@ import { SwitchChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Switch Challenge Practice Guide 2026 — Capgemini Test Prep | Blync",
-  description: "Master Switch Challenge for Capgemini cognitive test. Rules, pattern recognition tips & expert strategies. Practice unlimited with Blync Pro!",
+  title: "Switch Challenge Rules: How to Play, With Examples",
+  description: "Switch Challenge rules in plain words: what an operator like 3241 means, how two-operator rounds work, a worked example and the mistakes to avoid.",
   keywords: [
     "switch challenge",
     "switch challenge practice",
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
     canonical: "https://www.gamifiedaptitude.com/rules/switch-challenge",
   },
   openGraph: {
-    title: "Switch Challenge Practice Guide 2026 — Capgemini Test Prep",
-    description: "Switch Challenge rules and practice guide for Capgemini placement. Pattern recognition tips, mock tests with Blync Pro.",
+    title: "Switch Challenge Rules: How to Play, With Examples",
+    description: "Switch Challenge rules in plain words: what an operator like 3241 means, how two-operator rounds work, a worked example and the mistakes to avoid.",
     url: "https://www.gamifiedaptitude.com/rules/switch-challenge",
     type: "article",
   },
