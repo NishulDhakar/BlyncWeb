@@ -39,7 +39,7 @@ export default function CapgeminiClient() {
           Pick a game to play it or read its guide. Every guide is free and covers the rules, a worked example and common mistakes.
         </p>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {capgeminiGames.map((game) => <li key={game.slug}><GameCard game={game} /></li>)}
+          {capgeminiGames.map((game) => <li key={game.slug}><GameCard game={game} showCompany={false} /></li>)}
         </ul>
       </section>
 
