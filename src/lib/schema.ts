@@ -9,6 +9,10 @@ import {
   jsonb,
 } from "drizzle-orm/pg-core";
 
+// Every table must end with .enableRLS(). Supabase exposes tables in the public
+// schema through its API, and `pnpm db:push` turns row-level security off on any
+// table that does not declare it. The app connects as the table owner, so it is
+// not restricted and no policies are needed.
 
 // ── Better Auth Tables ──────────────────────────────────────────────────────
 // Column names match the existing DB (Prisma without @map = camelCase columns)
@@ -31,7 +35,7 @@ export const users = pgTable("user", {
   role: text("role").default("user").notNull(), // 'super_admin' | 'admin' | 'support' | 'user'
   status: text("status").default("active").notNull(), // 'active' | 'suspended' | 'cancelled'
   notes: text("notes"),
-});
+}).enableRLS();
 
 export const sessions = pgTable("session", {
   id: text("id").primaryKey(),
@@ -44,7 +48,7 @@ export const sessions = pgTable("session", {
   userId: text("userId")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-});
+}).enableRLS();
 
 export const accounts = pgTable(
   "account",
@@ -67,7 +71,7 @@ export const accounts = pgTable(
   },
   // Better Auth looks accounts up by provider on every OAuth sign-in
   (table) => [index("account_account_id_provider_idx").on(table.accountId, table.providerId)]
-);
+).enableRLS();
 
 export const verifications = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -76,7 +80,7 @@ export const verifications = pgTable("verification", {
   expiresAt: timestamp("expiresAt").notNull(),
   createdAt: timestamp("createdAt"),
   updatedAt: timestamp("updatedAt"),
-});
+}).enableRLS();
 
 // ── App Tables ───────────────────────────────────────────────────────────────
 
@@ -96,7 +100,7 @@ export const gameScores = pgTable(
     index("game_score_game_score_idx").on(table.gameId, table.score.desc()),
     index("game_score_user_created_idx").on(table.userId, table.createdAt.desc()),
   ]
-);
+).enableRLS();
 
 // ── Game Attempts (free-tier daily limit tracking) ────────────────────────────
 export const gameAttempts = pgTable(
@@ -120,7 +124,7 @@ export const gameAttempts = pgTable(
       table.date
     ),
   ]
-);
+).enableRLS();
 
 export const polls = pgTable("poll", {
   id: text("id").primaryKey(),
@@ -128,7 +132,7 @@ export const polls = pgTable("poll", {
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").notNull(),
-});
+}).enableRLS();
 
 export const pollOptions = pgTable("poll_option", {
   id: text("id").primaryKey(),
@@ -138,7 +142,7 @@ export const pollOptions = pgTable("poll_option", {
   pollId: text("pollId")
     .notNull()
     .references(() => polls.id, { onDelete: "cascade" }),
-});
+}).enableRLS();
 
 // ── User Streaks ─────────────────────────────────────────────────────────────
 // One row per user. currentStreak resets to 1 if lastActivityDate is not yesterday.
@@ -151,7 +155,7 @@ export const userStreaks = pgTable("user_streak", {
   // YYYY-MM-DD in UTC — timezone-agnostic day comparison
   lastActivityDate: text("lastActivityDate").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 // ── Email Broadcasts ──────────────────────────────────────────────────────────
 export const broadcasts = pgTable("broadcast", {
@@ -163,7 +167,7 @@ export const broadcasts = pgTable("broadcast", {
   sentCount: integer("sentCount").default(0).notNull(),
   failedCount: integer("failedCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 export const broadcastRecipients = pgTable(
   "broadcast_recipient",
@@ -182,7 +186,7 @@ export const broadcastRecipients = pgTable(
     index("broadcast_recipient_broadcast_idx").on(t.broadcastId),
     index("broadcast_recipient_status_idx").on(t.broadcastId, t.status),
   ]
-);
+).enableRLS();
 
 // ── Premium Subscriptions ─────────────────────────────────────────────────────
 // One row per subscription purchase. Users may have multiple over time.
@@ -204,7 +208,7 @@ export const subscriptions = pgTable(
     updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   },
   (t) => [index("subscription_user_idx").on(t.userId)]
-);
+).enableRLS();
 
 // ── Payments Table ────────────────────────────────────────────────────────────
 export const payments = pgTable(
@@ -233,7 +237,7 @@ export const payments = pgTable(
     index("payment_status_idx").on(t.status),
     index("payment_created_idx").on(t.createdAt),
   ]
-);
+).enableRLS();
 
 // ── Companies Table ───────────────────────────────────────────────────────────
 export const companies = pgTable("company", {
@@ -250,7 +254,7 @@ export const companies = pgTable("company", {
   accent: text("accent"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 // ── Games Table ───────────────────────────────────────────────────────────────
 export const games = pgTable("game", {
@@ -271,7 +275,7 @@ export const games = pgTable("game", {
   pro: boolean("pro").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 // ── Mock Tests & Assessment Table ─────────────────────────────────────────────
 export const mockTests = pgTable("mock_test", {
@@ -287,7 +291,7 @@ export const mockTests = pgTable("mock_test", {
   status: text("status").default("published").notNull(), // 'published' | 'draft' | 'archived'
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 export const mockTestAttempts = pgTable(
   "mock_test_attempt",
@@ -309,7 +313,7 @@ export const mockTestAttempts = pgTable(
     index("mock_attempt_user_idx").on(t.userId),
     index("mock_attempt_test_idx").on(t.mockTestId),
   ]
-);
+).enableRLS();
 
 // ── Content Management Table ──────────────────────────────────────────────────
 export const contentItems = pgTable("content_item", {
@@ -322,7 +326,7 @@ export const contentItems = pgTable("content_item", {
   status: text("status").default("published").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
 
 // ── Support & Feedback Table ──────────────────────────────────────────────────
 export const supportTickets = pgTable(
@@ -343,7 +347,7 @@ export const supportTickets = pgTable(
     updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   },
   (t) => [index("support_status_idx").on(t.status)]
-);
+).enableRLS();
 
 // ── Audit Logs Table (Immutable) ──────────────────────────────────────────────
 export const auditLogs = pgTable(
@@ -365,7 +369,7 @@ export const auditLogs = pgTable(
     index("audit_action_idx").on(t.action),
     index("audit_created_idx").on(t.createdAt),
   ]
-);
+).enableRLS();
 
 // ── System Settings Table ─────────────────────────────────────────────────────
 export const systemSettings = pgTable("system_setting", {
@@ -373,4 +377,4 @@ export const systemSettings = pgTable("system_setting", {
   value: jsonb("value").notNull(),
   updatedBy: text("updatedBy"),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+}).enableRLS();
