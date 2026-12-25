@@ -1,22 +1,8 @@
 // Server Component — no client JS shipped
 
+import { landingSteps } from "@/data/landing";
 import Container from "../common/Container";
 import { SectionHeading } from "./_ui";
-
-const steps = [
-  {
-    title: "Read the guide",
-    desc: "Every game has a free page with the rules, a worked example and the traps people fall into.",
-  },
-  {
-    title: "Play a timed round",
-    desc: "Rounds run on the same clock as the assessment, so speed and accuracy improve together.",
-  },
-  {
-    title: "Check your score",
-    desc: "See your accuracy after every round and where you sit on the leaderboard. Repeat the weak games.",
-  },
-];
 
 export default function HowItWorks() {
   return (
@@ -24,7 +10,7 @@ export default function HowItWorks() {
       <Container>
         <SectionHeading kicker="How it works" title="Three steps, every day." />
         <ol className="mx-auto mt-12 grid max-w-5xl gap-8 sm:grid-cols-3 sm:gap-6">
-          {steps.map((step, index) => (
+          {landingSteps.map((step, index) => (
             <li key={step.title} className="text-center sm:text-left">
               <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary font-heading text-base font-bold text-primary-foreground sm:mx-0">
                 {index + 1}

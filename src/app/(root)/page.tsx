@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import FAQ, { faqData } from "@/components/Landing/FAQ";
+import FAQ from "@/components/Landing/FAQ";
 import Hero from "@/components/Landing/Hero";
 import HowItWorks from "@/components/Landing/Howitwork";
 import Testimonial from "@/components/Landing/Testimonial";
 import GamesSection from "@/components/Landing/GamesSection";
 import PlansTeaser from "@/components/Landing/PlansTeaser";
 import CtaBanner from "@/components/Landing/CtaBanner";
-import { getPlatformStats } from "@/features/stats/platformStats";
 import { siteConfig } from "@/config/site";
+import { faqData } from "@/data/landing";
 
 // Generate FAQPage schema for AI search engine citation
 const faqPageSchema = {
@@ -66,8 +66,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  const stats = await getPlatformStats();
+export default function Home() {
   return (
     <>
       <script
@@ -77,7 +76,7 @@ export default async function Home() {
       <div>
         {/* One job per section: show the game, explain the loop, price it,
             answer doubts, ask once more. */}
-        <Hero stats={stats} />
+        <Hero />
         <GamesSection />
         <HowItWorks />
         <PlansTeaser />

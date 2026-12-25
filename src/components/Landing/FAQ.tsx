@@ -6,41 +6,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { faqData } from "@/data/landing";
 import Container from "../common/Container";
 import { SectionHeading } from "./_ui";
-
-export const faqData = [
-  {
-    question: "What are Capgemini Cognitive Ability Games?",
-    answer:
-      "Game-based assessments Capgemini uses during placements to test logical reasoning, problem-solving, memory and pattern recognition.",
-  },
-  {
-    question: "Can I practice the exact same games here?",
-    answer:
-      "Blync provides practice challenges built to mirror the real games. They are not identical, but the logic, difficulty and format track the actual rounds closely.",
-  },
-  {
-    question: "Do I need an account to practice?",
-    answer:
-      "Yes. Create a Blync account to track your progress, build your streak, and unlock the assessment games.",
-  },
-  {
-    question: "How should I prepare for the actual assessment?",
-    answer:
-      "Practice regularly, focus on speed and accuracy, and rotate through every challenge type — Switch, Grid, Inductive and Deductive especially.",
-  },
-  {
-    question: "How does pricing work?",
-    answer:
-      "Company guides, game rules, and public candidate leaderboards are free. Full interactive assessment games and timed challenge rounds are unlocked with Blync Pro starting at just ₹49/month.",
-  },
-  {
-    question: "Will practicing here improve my chances?",
-    answer:
-      "Consistent practice builds confidence, improves reaction time and strengthens logical problem-solving — the skills these rounds score directly.",
-  },
-];
 
 export default function FAQ() {
   return (
