@@ -24,12 +24,14 @@
 src/
 ├── app/                  # Next.js App Router — routes only, kept thin
 │   ├── (root)/           # Main site layout (Header + Footer + UserProvider)
-│   ├── (auth)/           # Auth layout (login / register)
-│   ├── play/             # Gameplay routes (noindex, auth-gated)
-│   │   ├── [slug]/       # Every React game module — one dynamic route
-│   │   ├── assessments/  # HTML quiz + debugging assessments
-│   │   ├── communication/# Cognizant communication rounds
-│   │   └── brain-games/  # Embedded third-party puzzles
+│   ├── (app)/            # Pages that show a loading spinner (loading.tsx)
+│   │   ├── (auth)/       # Auth layout (login / register)
+│   │   ├── dashboard/    # Signed-in area; admin/, leaderboard/ and memory-game/ sit beside it
+│   │   └── play/         # Gameplay routes (noindex, auth-gated)
+│   │       ├── [slug]/       # Every React game module — one dynamic route
+│   │       ├── assessments/  # HTML quiz + debugging assessments
+│   │       ├── communication/# Cognizant communication rounds
+│   │       └── brain-games/  # Embedded third-party puzzles
 │   ├── games/            # SEO landing pages (static, indexable)
 │   │   ├── [category]/          # Category hub
 │   │   └── [category]/[slug]/    # Per-game landing page
@@ -175,6 +177,9 @@ That is it — no new route file, no sitemap edit, no new card component.
   in a layout. Doing so makes the whole subtree bail out to client-side
   rendering — every page then prerenders to an empty document. `LenisProvider`
   sits *beside* the content for exactly this reason.
+- **Never** add a `loading.tsx` at `src/app/`. It wraps every page in a Suspense
+  boundary, and Next then sends the page text inside a `hidden` element that only
+  JavaScript reveals. Pages that need the spinner go in `src/app/(app)/`.
 - **Never** read the session (`getCachedSession`, `getUserIsPro`, `getStreak`)
   in a layout that wraps public `/games/*` pages. It forces dynamic rendering on
   the pages the site ranks with, and `getUserIsPro` can make an outbound

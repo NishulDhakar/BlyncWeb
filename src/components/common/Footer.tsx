@@ -96,6 +96,9 @@ export default function Footer() {
             <Link href="/sitemap.xml" className="transition-colors hover:text-foreground">
               Sitemap
             </Link>
+            <a href="/llms.txt" className="transition-colors hover:text-foreground">
+              llms.txt
+            </a>
             <span aria-hidden="true" className="text-border">
               •
             </span>
