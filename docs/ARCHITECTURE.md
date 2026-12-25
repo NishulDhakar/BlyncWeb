@@ -127,6 +127,10 @@ Copy `.env.example` to `.env`. The comments in that file say what each value is 
   It is deliberately absent from the root layout.
 - Only mark up FAQ content in JSON-LD when the same questions are visible on the
   page — marking up hidden content violates Google's structured data policy.
+- `/llms.txt` and the Markdown versions of the homepage and game pages come from
+  `src/features/markdown/pages.ts`. `rewrites` in `next.config.ts` serves the
+  Markdown when a request sends `Accept: text/markdown`. Homepage copy that both
+  versions use lives in `src/data/landing.ts`.
 
 ## Game architecture
 

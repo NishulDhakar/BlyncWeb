@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// Pages that also exist as Markdown (src/app/md), served to clients that ask
+// for it with `Accept: text/markdown`. Browsers never send that.
+const markdownPages = ["/", "/games/:category/:slug"];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -37,9 +41,26 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // Long-lived cache headers for static assets
+  async rewrites() {
+    return {
+      beforeFiles: markdownPages.map((source) => ({
+        source,
+        has: [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }],
+        destination: source === "/" ? "/md" : `/md${source}`,
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async headers() {
     return [
+      // Tell caches that these URLs have an HTML and a Markdown version
+      ...markdownPages.map((source) => ({
+        source,
+        headers: [{ key: "Vary", value: "Accept" }],
+      })),
+      // Long-lived cache headers for static assets
       {
         source: "/fonts/(.*)",
         headers: [

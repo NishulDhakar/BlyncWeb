@@ -3,21 +3,10 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { freePlanFeatures, proPlanFeatures } from "@/data/landing";
 import Container from "../common/Container";
 import { Button } from "../ui/button";
 import { SectionHeading } from "./_ui";
-
-const FREE = [
-  "Rules, guides and worked examples for every game",
-  "Switch Challenge, fully playable",
-  "Public leaderboards",
-];
-
-const PRO = [
-  "Every assessment game, unlimited rounds",
-  "Timed rounds with real scoring rules",
-  "Score history and speed breakdown",
-];
 
 export default function PlansTeaser() {
   return (
@@ -32,7 +21,7 @@ export default function PlansTeaser() {
             <p className="text-sm font-semibold text-muted-foreground">Free</p>
             <p className="mt-2 font-heading text-4xl font-bold">₹0</p>
             <ul className="mt-6 flex-1 space-y-3 text-sm">
-              {FREE.map((item) => (
+              {freePlanFeatures.map((item) => (
                 <li key={item} className="flex gap-3">
                   <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   {item}
@@ -51,7 +40,7 @@ export default function PlansTeaser() {
             </p>
             <p className="mt-1 text-sm text-muted-foreground">or ₹199 for 6 months</p>
             <ul className="mt-6 flex-1 space-y-3 text-sm">
-              {PRO.map((item) => (
+              {proPlanFeatures.map((item) => (
                 <li key={item} className="flex gap-3">
                   <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
                   {item}
