@@ -23,7 +23,7 @@ import StreakSync from "@/components/common/StreakSync";
  * server fetch loses nothing and lets these pages ship as static HTML.
  *
  * Auth-gated routes (/play, /profile) still resolve the session server-side —
- * see src/app/play/layout.tsx.
+ * see src/app/(app)/play/layout.tsx.
  */
 export default function GamesLayout({ children }: { children: React.ReactNode }) {
   return (

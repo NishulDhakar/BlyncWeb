@@ -5,7 +5,7 @@ import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import GameSession from '@/games/shell/GameSession';
 import { GameFeedback, GameResultScreen, GameStartScreen } from '@/games/shell/GameScreens';
-import type { ColorItem } from '@/app/memory-game/recall-challenge/gameLogic';
+import type { ColorItem } from '@/app/(app)/memory-game/recall-challenge/gameLogic';
 
 interface Props {
   level: number;
