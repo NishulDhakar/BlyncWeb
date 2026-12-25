@@ -55,11 +55,6 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
-      // Tell caches that these URLs have an HTML and a Markdown version
-      ...markdownPages.map((source) => ({
-        source,
-        headers: [{ key: "Vary", value: "Accept" }],
-      })),
       // Long-lived cache headers for static assets
       {
         source: "/fonts/(.*)",
