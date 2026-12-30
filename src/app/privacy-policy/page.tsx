@@ -15,7 +15,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 const EFFECTIVE_DATE = "June 17, 2026";
-const LAST_UPDATED = "December 10, 2026";
+const LAST_UPDATED = "December 30, 2026";
 const APP_NAME = "Blync";
 const PACKAGE_NAME = "com.nishuldhakar.blync";
 const DEVELOPER_NAME = "Nishul Dhakar";
@@ -43,23 +43,39 @@ const sections = [
         content: [
             {
                 subtitle: "Account Information",
-                text: `When you sign up with email and password or with Google, we collect your name, email address, profile picture URL (if you use Google) and a hashed password (email sign-up only). Your password is never stored in readable form.`,
+                text: `When you sign up with email and password or with Google, we collect your name, email address, profile picture URL (if you use Google), a hashed password (email sign-up only) and, for Google sign-in, the sign-in tokens Google issues. Your password is never stored in readable form.`,
+            },
+            {
+                subtitle: "Optional Profile Details",
+                text: `On the website you can choose to add your college, graduation year, target role, target companies and a short bio, and save settings such as reminder and display preferences. The app does not ask for these.`,
             },
             {
                 subtitle: "Game Activity",
-                text: `We store the scores you earn, which game you played, when you played, your daily streak, and your daily free-play attempt counts. This is used to show your progress and the public leaderboard, which displays your name, profile picture and score.`,
+                text: `We store the scores you earn, which game you played, when you played, your mock test results, your daily streak, and your daily free-play attempt counts. This is used to show your progress and the public leaderboard, which displays your name, profile picture and score.`,
             },
             {
                 subtitle: "Subscription Information",
-                text: `If you buy ${APP_NAME} Pro on the website, our payment provider Razorpay processes the payment. We receive and store only the subscription identifier, plan, status and dates. We never receive or store your card, UPI or bank details.`,
+                text: `If you buy ${APP_NAME} Pro on the website, our payment provider Razorpay processes the payment. We send Razorpay your name and email. We store the customer, subscription and payment identifiers, plan, amount, status, dates, payment method type (such as UPI or card), and the email and phone number used for the payment. We never receive or store your card number, UPI PIN or bank login details. The app does not take payments.`,
             },
             {
                 subtitle: "Technical Data",
                 text: `Our servers keep standard session records (such as IP address and browser or device user-agent) to keep you signed in and protect against abuse. The app does not collect your precise location, contacts, photos, microphone or advertising ID.`,
             },
             {
+                subtitle: "Website Cookies and Analytics",
+                text: `The website (not the app) loads Google Analytics, Umami and Ahrefs to measure visits, and Google AdSense. These services receive data such as the pages you view, your IP address and your browser or device type, and Google may set cookies or similar identifiers.`,
+            },
+            {
+                subtitle: "Website Chat Assistant",
+                text: `If you use the chat assistant on the website, your messages are sent to our AI provider Groq to generate a reply. If you are signed in, your name, plan and streak are sent too. Questions about recent hiring news may also be sent to the DuckDuckGo search service. We do not save chat messages in our database. The app has no chat assistant.`,
+            },
+            {
+                subtitle: "Website Speaking Practice",
+                text: `The website's speaking exercises ask for microphone permission and use your browser's built-in speech recognition, which may send audio to your browser's provider (for example Google in Chrome). We do not record or store your audio. The app does not use the microphone.`,
+            },
+            {
                 subtitle: "Data Stored On Your Device",
-                text: `The app stores your sign-in session in the device's secure storage, and your local score total and sound preferences in app storage.`,
+                text: `The app stores your sign-in session in the device's secure storage, and your local score total, level and theme in app storage.`,
             },
         ],
     },
@@ -69,7 +85,7 @@ const sections = [
         content: [
             {
                 subtitle: "Purposes",
-                text: `We use your information to create and secure your account, save your game results, run the leaderboard, provide Pro access, send a welcome email and important service messages, prevent abuse, and fix problems. We do not sell your personal information.`,
+                text: `We use your information to create and secure your account, save your game results, run the leaderboard, provide Pro access, send a welcome email, service messages and occasional product updates, answer chat questions, understand how the website is used, prevent abuse, and fix problems. We do not sell your personal information.`,
             },
         ],
     },
@@ -79,11 +95,11 @@ const sections = [
         content: [
             {
                 subtitle: "Service Providers",
-                text: `We rely on these providers to run ${APP_NAME}: Google (optional Google sign-in), Razorpay (website payments), Vercel (hosting and website analytics), our database host, and an email delivery service for account emails. They process data only to provide their service to us and under their own privacy policies.`,
+                text: `We rely on these providers to run ${APP_NAME}: Google (optional Google sign-in), Razorpay (website payments), Vercel (hosting), Supabase (database hosting), and an email delivery service. The website also uses Google Analytics, Umami and Ahrefs (analytics), Google AdSense (advertising), and Groq and DuckDuckGo (chat assistant). They handle data under their own privacy policies.`,
             },
             {
                 subtitle: "Advertising",
-                text: `${APP_NAME} shows no advertisements and does not use advertising SDKs or track you for advertising.`,
+                text: `The ${APP_NAME} app shows no advertisements, contains no advertising or analytics SDKs and does not track you for advertising. The website loads Google AdSense, which may show ads and use cookies to select and measure them. You can manage ad personalisation at https://myadcenter.google.com.`,
             },
         ],
     },
@@ -107,7 +123,7 @@ const sections = [
             },
             {
                 subtitle: "Retention",
-                text: `We keep your account data until you delete your account. When you delete it, your profile, sessions, linked sign-in accounts, scores, streaks and subscription records are permanently removed from our database. Payment records may be retained by Razorpay as required by law.`,
+                text: `We keep your account data until you delete your account. When you delete it, your profile, sessions, linked sign-in accounts, scores, mock test results, streaks and subscription records are permanently removed from our database. We keep payment records (including the email and phone number used to pay) for accounting, refunds and disputes, and a log of update emails sent to your address. Razorpay keeps its own payment records as required by law. Optional profile details and settings saved on the website are removed when you delete your account on the website; if you delete it in the app, email ${CONTACT_EMAIL} and we will remove them, along with anything else we are not required to keep.`,
             },
         ],
     },
@@ -121,7 +137,7 @@ const sections = [
             },
             {
                 subtitle: "Access and Correction",
-                text: `You can view and update your name and profile in the app and website. For a copy of your data, or for rights under laws such as the GDPR or CCPA, email ${CONTACT_EMAIL}. If you have an active Pro subscription, cancel it on the website before deleting your account.`,
+                text: `You can view your name and email in the app, and update your name and profile on the website. For a copy of your data, or for rights under laws such as the GDPR or CCPA, email ${CONTACT_EMAIL}. If you have an active Pro subscription, cancel it on the website before deleting your account.`,
             },
         ],
     },
@@ -230,12 +246,13 @@ export default function PrivacyPolicyPage() {
                                 Simple Summary
                             </p>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                                We collect only what {APP_NAME} needs: your
-                                account details and game scores. We do not
-                                sell your data, show ads or use tracking for
-                                advertising. You can delete your account and
-                                all its data any time from the app or the
-                                website.
+                                The {APP_NAME} app collects your account
+                                details and game scores, and has no ads or
+                                analytics SDKs. The website also uses
+                                analytics and Google AdSense. We do not sell
+                                your data. You can delete your account any
+                                time from the app or the website; section 6
+                                lists the few records we keep.
                             </p>
                         </div>
                     </motion.div>
