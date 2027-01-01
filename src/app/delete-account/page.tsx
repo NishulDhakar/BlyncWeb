@@ -36,9 +36,17 @@ export default function DeleteAccountPage() {
       <p className="mt-3 text-muted-foreground">
         Your profile (name, email, picture), sign-in sessions and linked Google sign-in, game
         scores, streaks, daily attempt counts and subscription records are permanently removed
-        from our database straight away. This cannot be undone. Payment records held by our
-        payment provider Razorpay may be kept as required by law. If you have an active Pro
+        from our database straight away. This cannot be undone. If you have an active Pro
         subscription, cancel it first so it does not renew.
+      </p>
+
+      <h2 className="mt-10 text-xl font-semibold">What is kept</h2>
+      <p className="mt-3 text-muted-foreground">
+        If you paid for Pro, we keep the payment record (including the email and phone number used
+        to pay) for accounting, refunds and disputes, and Razorpay keeps its own records as
+        required by law. We also keep a log of update emails sent to your address. Optional
+        profile details and settings saved on the website are removed when you delete on the
+        website. If you delete in the app, email us and we will remove them.
       </p>
 
       <h2 className="mt-10 text-xl font-semibold">Cannot sign in?</h2>
